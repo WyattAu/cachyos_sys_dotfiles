@@ -47,6 +47,28 @@ Prefer MCP tools over guessing:
   session start when hunting for a tool; anything interesting gets the
   penthera-style safety audit before install.
 
+## Estate data standard (estate.data v1) — MANDATORY for persisted state
+
+Every JSON file written as durable runtime state (configs, caches,
+indexes, session stores — anything a tool saves and reads back later)
+MUST use the estate data envelope, never a bare payload blob:
+
+```json
+{"fmt":"estate.data","ver":1,"kind":"<crate>.<purpose>","updated_at":"RFC3339","data":{…}}
+```
+
+- `kind` is a namespaced identifier; loaders validate it (a file of one
+  kind is never loaded as another).
+- `ver` is the payload schema version — bump on breaking payload
+  changes; loaders reject newer versions than they know.
+- Atomic writes (tmp + rename); corrupt/unknown files start empty but
+  LOUD (log it — state loss is never silent).
+- Deterministic serialization: maps as BTreeMap, so equal state equals
+  equal bytes.
+- Rust: use `clawdius-core`'s `datafmt` module (`save`/`load`) — do not
+  hand-roll serde_json state files. New state files without the
+  envelope are review blockers.
+
 ## Session hygiene
 
 - Context is finite: paginate, cap output lengths, and avoid dumping large tool results.
