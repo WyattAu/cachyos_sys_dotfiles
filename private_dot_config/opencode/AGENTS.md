@@ -73,3 +73,33 @@ MUST use the estate data envelope, never a bare payload blob:
 
 - Context is finite: paginate, cap output lengths, and avoid dumping large tool results.
 - Old tool outputs may be pruned by compaction — re-read a file before editing it after long gaps.
+
+## Estate devices & access (hardware, keys, services)
+
+The homelab estate (TrueNAS NAS + R730 Proxmox + guests) has a full
+device/access map in
+`~/dev/src/github.com/WyattAu/SimpleInfrastructureStack/AGENTS.md`
+(every opencode session under that tree reads it automatically). The key
+paths: NAS `~/.ssh/id_ed25519_ferro_test` → truenas_admin@192.168.1.3;
+R730/guests `~/.config/opencode/keys/hosting01-deploy-ed25519` →
+root/wyatt@192.168.0.x; PVE/Forgejo/Cloudflare API tokens under
+`~/.config/opencode/keys/`. Never paste key contents — paths only.
+
+## Compute offloading to hosting01 (R730)
+
+For cargo builds and test suites expected to exceed ~5 minutes on this
+workstation, offload to hosting01 (32 threads, 39G RAM, 3.2T scratch on
+/var/tmp, rust stable + 1.96):
+
+1. Sync source: `git push` to the repo, then
+   `ssh root@192.168.0.120 "cd <repo-dir> && git pull"` (repos are
+   cloned under /root/src/ on hosting01).
+2. Build/test: `ssh root@192.168.0.120 "cd <repo-dir> && cargo
+   build/test --release"` — cold compile of a 36-crate workspace is
+   ~10-15 min, incremental ~1-3 min.
+3. Pull artifacts: `scp root@192.168.0.120:<path> .` for binaries.
+
+Do NOT offload: quick `cargo check` (<1 min), small single-crate tests,
+anything needing GPU, or anything with interactive prompts. The R730
+also hosts PVE VMs (docker01 tenant-prod is on it) — do not run
+memory-heavy (>8G) builds there without checking `free -g` first.
