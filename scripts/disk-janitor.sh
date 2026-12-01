@@ -182,7 +182,10 @@ fixed=0
 # shellcheck disable=SC2044
 for cm in $(find "$HOME/dev/src" -maxdepth 4 -name Cargo.toml 2>/dev/null); do
   d=$(dirname "$cm"); cfg="$d/.cargo/config.toml"
-  grep -q "target-dir" "$cfg" 2>/dev/null && continue
+  # only a real key line counts: comments that merely mention target-dir
+  # (e.g. fresco's "intentionally NOT set" note) defeated the old grep and
+  # let a 60G in-repo target grow (2026-11-30)
+  grep -q "^[[:space:]]*target-dir" "$cfg" 2>/dev/null && continue
   mkdir -p "$d/.cargo"
   printf '[build]\ntarget-dir = "%s"\n' "$SHARED_TARGET" > "$cfg" && fixed=$((fixed+1))
   # the absolute path is machine-specific — keep it out of git locally
