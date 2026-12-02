@@ -47,6 +47,41 @@ Prefer MCP tools over guessing:
   session start when hunting for a tool; anything interesting gets the
   penthera-style safety audit before install.
 
+## Estate loops — clawdius (code evolution) + crawlkit (SEO/AEO)
+
+Two standard loops exist; dispatch them for a repo instead of hand-
+rolling scripts:
+
+**clawdius evolution loop** (optimize code in a repo, verified):
+```bash
+clawdius evolve --seed <file.rs> --evaluator 'cargo test-script …' \
+  --mutator llm --sandbox --workers 4 --islands 2 \
+  --max-evaluations 200 --rng-seed 7 --print-champion
+```
+- Sandbox mode runs candidates in isolated git worktrees; the LLM
+  mutator routes through the configured provider; cost-capped via
+  ResourceGovernor. State persists to the estate.data envelope.
+- Fleet variant: `clawdius fleet work . <slug> -- 'run clawdius evolve …'`
+  dispatches it as a worktree task with collect/publish gates.
+
+**crawlkit SEO/AEO loop** (site quality + AI-engine visibility):
+```bash
+crawlkit crawl https://site.example --max-pages 200 -o crawl-out/
+crawlkit crawl https://site.example --max-pages 200 -o crawl-out2/   # later
+crawlkit compare crawl-out/ crawl-out2/ --output diff.json
+crawlkit report crawl-out/ --format html --output report.html
+```
+- Analyzers cover SEO (meta/schema/structured-data), AEO (agent
+  discovery + agent readiness for AI engines), accessibility, and
+  security headers — 271 registered analyzers.
+- Recurring: `crawlkit schedule` on a crawlkit-api server, or a
+  systemd timer running the crawl+compare pair.
+
+**When to run which**: code too slow or flaky → clawdius evolve loop.
+Public site quality/AEO visibility drifting → crawlkit loop. Both
+write estate.data-enveloped state; both are gate-compatible (fleet
+collect runs the gates).
+
 ## Estate data standard (estate.data v1) — MANDATORY for persisted state
 
 Every JSON file written as durable runtime state (configs, caches,
