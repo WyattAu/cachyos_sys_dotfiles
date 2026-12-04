@@ -437,6 +437,51 @@ for tc in "$HOME"/dev/src/github.com/WyattAu/*/lean-toolchain; do
 done
 shopt -u nullglob
 
+# Part 8 O-3: tmpfs watermark. The 16G /tmp tmpfs filled twice in one
+# week (kani/solver scratch + long builds), failing builds with ENOSPC.
+# 90% = error: builds die unpredictably past this point.
+if df --output=pcent /tmp 2>/dev/null | tail -1 | tr -dc '0-9' | grep -q '^9[0-9]$' ; then
+    echo "  ✗ /tmp tmpfs >= 90% full - builds will ENOSPC (clean /tmp/opencode/*-target scratch dirs)"
+    ERRORS=$((ERRORS + 1))
+else
+    echo "  ✓ /tmp tmpfs below watermark"
+fi
+
+# Part 8 O-3: dev-tree tracked-artifact detection. Three repos shipped
+# with hundreds of committed target/ files and two with
+# workstation-absolute .cargo/config.toml (the accessctl-incident
+# pattern) - invisible until a build wrote into them. Cheap git
+# ls-files probes per repo; error names the offender.
+DEV_TREE="$HOME/dev/src/github.com/WyattAu"
+if [[ -d "$DEV_TREE" ]]; then
+    ARTIFACT_REPOS=0
+    for d in "$DEV_TREE"/*/; do
+        [[ -d "$d/.git" || -f "$d/.git" ]] || continue
+        if [[ -n "$(git -C "$d" ls-files target 2>/dev/null | head -1)" ]]; then
+            echo "  ✗ $(basename "$d"): target/ files are tracked in git (founding-commit hygiene bug)"
+            ERRORS=$((ERRORS + 1))
+            ARTIFACT_REPOS=$((ARTIFACT_REPOS + 1))
+        fi
+        if git -C "$d" ls-files --error-unmatch .cargo/config.toml >/dev/null 2>&1; then
+            echo "  ✗ $(basename "$d"): .cargo/config.toml is tracked (absolute target-dir, accessctl-incident pattern)"
+            ERRORS=$((ERRORS + 1))
+            ARTIFACT_REPOS=$((ARTIFACT_REPOS + 1))
+        fi
+    done
+    [[ $ARTIFACT_REPOS -eq 0 ]] && echo "  ✓ dev tree: no tracked build artifacts or absolute cargo configs"
+fi
+
+# Part 8 O-3: runaway-process report (WARN-only - a false positive
+# here would page hourly). Signature: >24h old AND currently burning
+# >= 50% CPU, which is how the 15-process orphan flock from a foreign
+# project presented before it starved agent builds.
+RUNAWAYS=$(ps -eo etimes,pcpu,args --no-headers 2>/dev/null | awk '$1 >= 86400 && $2 >= 50.0' | wc -l)
+if [[ $RUNAWAYS -gt 0 ]]; then
+    echo "  ⚠ $RUNAWAYS runaway-signature process(es) (>24h old, >=50% CPU) - inspect with: ps -eo pid,etimes,pcpu,args --sort=-pcpu | awk '\$2>=86400 && \$3>=50'"
+else
+    echo "  ✓ no runaway-signature processes"
+fi
+
 if [[ $ERRORS -eq 0 ]]; then
     echo ">> All checks passed."
 else
