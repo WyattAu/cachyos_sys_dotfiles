@@ -82,6 +82,14 @@ Public site quality/AEO visibility drifting → crawlkit loop. Both
 write estate.data-enveloped state; both are gate-compatible (fleet
 collect runs the gates).
 
+**Blast-radius triage** (before choosing rigor): classify changes —
+T1 research/offline tooling → lightweight gates; T2 control-plane/risk
+→ full suite + dirty-machine testing (memory-starved, fault-injected);
+T3 hot-path/execution → asm/synthesis audit of abstractions, sanitizers
+(ASan/UBSan/miri), constraint-space tests (bounds, overflow, rounding),
+and PCAP/RTL replay when hardware paths exist. Numeric code uses fixed-
+point or checked arithmetic — no silent overflow on money-paths.
+
 ## Estate data standard (estate.data v1) — MANDATORY for persisted state
 
 Every JSON file written as durable runtime state (configs, caches,
