@@ -1,0 +1,8 @@
+[Unit]
+Description=Check root filesystem usage and alert at 90/95%
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/disk-alert.sh
+IOSchedulingClass=idle
+Nice=19
