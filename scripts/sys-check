@@ -48,6 +48,18 @@ else
     echo "  - disk-janitor.timer not deployed on this host"
 fi
 
+# Disk alert timer — same policy: only enforced where the unit is deployed
+if [[ -f "$HOME/.config/systemd/user/disk-alert.timer" ]]; then
+    if systemctl --user is-active --quiet disk-alert.timer 2>/dev/null; then
+        echo "  ✓ disk-alert.timer"
+    else
+        echo "  ✗ disk-alert.timer (unit deployed but timer inactive)"
+        ERRORS=$((ERRORS + 1))
+    fi
+else
+    echo "  - disk-alert.timer not deployed on this host"
+fi
+
 # trendkit daily collection — only checked once the unit is provisioned
 # (installed by ansible when trendkit_enabled: true and the binary exists)
 if [[ -f /etc/systemd/system/trendkit-collect.timer ]]; then

@@ -1,9 +1,18 @@
+[Applications][eu.betterbird.Betterbird]
+Seen=true
+
+[Applications][floorp]
+Seen=true
+
 [General]
 HistorySize=100
-ShowPopups=true
 PopupPosition=3
-PopupTimeout=5000
+ShowPopups=true
 
 [LowPriority]
 ShowInNotificationArea=true
 ShowPopups=false
+
+[Notifications]
+LowPriorityPopups=false
+PopupTimeout=10000
