@@ -82,9 +82,13 @@
     # 2026-11-04 the in-run upgrade replaced ansible-core 2.21.5 with 2.22.0
     # mid-play and the lazily-loaded unarchive action plugin then imported
     # the new urls.py against the old collections.py — the whole run died
-    # with "cannot import name 'OrderedSet'". These upgrade via
-    # arch-update.timer instead, which runs outside any playbook.
-    extra_args: "--ignore ansible-core,ansible,python"
+    # with "cannot import name 'OrderedSet'". 2026-12-07 the same class hit
+    # python-cryptography 51: urls.py imports cryptography lazily, and the
+    # opencode role's first unarchive load crashed on a half-swapped module.
+    # Must be upgrade_extra_args: the module only appends that to `-Syu`;
+    # extra_args applies to install/remove, so the old spelling was dead.
+    # sys-sync upgrades before the play starts; this bounds manual runs.
+    upgrade_extra_args: "--ignore ansible-core,ansible,python,python-cryptography"
   # AUDIT-KEEP: repo transitions declare replaces/conflicts (e.g.
   # python-proton-vpn-api-core replacing python-proton-vpn-local-agent);
   # the module's --noconfirm answers the default N to conflict prompts

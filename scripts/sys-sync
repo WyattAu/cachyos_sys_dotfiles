@@ -21,6 +21,13 @@ fi
 exec > >(tee -a "$LOGFILE") 2>&1
 echo "=== sys-sync started $(date) ==="
 
+# Hold the auto-update timer: an external pacman transaction landing
+# mid-play tears ansible's lazy imports (2026-11-09 ansible-core 2.22,
+# 2026-12-07 python-cryptography 51). Restore it on any exit.
+trap 'sudo systemctl start arch-update.timer >/dev/null 2>&1 || true' EXIT
+echo ">> Holding arch-update.timer for the duration..."
+sudo systemctl stop arch-update.timer 2>/dev/null || true
+
 # Pre-sync snapshot (rollback point)
 echo ">> 0. Creating pre-sync snapshot..."
 sudo snapper -c root create -d "pre-sys-sync" -t pre 2>/dev/null || true
@@ -28,19 +35,26 @@ sudo snapper -c root create -d "pre-sys-sync" -t pre 2>/dev/null || true
 echo ">> 1. Pulling dotfile updates..."
 chezmoi update --apply=false
 
-echo ">> 2. Running system playbook..."
+# Upgrade BEFORE the play, never inside it: a mid-play library swap breaks
+# modules that import lazily (2026-12-07 the play's own pacman task upgraded
+# python-cryptography at 08:09 and the opencode role's first urls import
+# then crashed part-way through the transaction).
+echo ">> 2. Upgrading packages..."
+sudo pacman -Syu --noconfirm
+
+echo ">> 3. Running system playbook..."
 cd ~/.local/share/chezmoi/ansible
 sudo ansible-playbook local.yml -i localhost, --extra-vars "user=$USER"
 
-echo ">> 3. Applying user configs..."
+echo ">> 4. Applying user configs..."
 chezmoi apply --force
 
 if command -v qdbus6 &>/dev/null && [[ -n "$WAYLAND_DISPLAY" ]]; then
-    echo ">> 4. Reloading KDE..."
+    echo ">> 5. Reloading KDE..."
     qdbus6 org.kde.KWin /KWin reconfigure >/dev/null 2>&1 || true
 fi
 
-echo ">> 5. Running health checks..."
+echo ">> 6. Running health checks..."
 "$SCRIPT_DIR/sys-check" 2>/dev/null || true
 
 echo "=== sys-sync completed $(date) ==="
