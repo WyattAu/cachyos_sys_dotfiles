@@ -419,10 +419,8 @@ fi
 echo "LLM context (CONTEXT-CORE):"
 CONTEXT_AUDIT="$HOME/dev/src/github.com/WyattAu/context-standards/scripts/context-audit.py"
 if [[ -f "$CONTEXT_AUDIT" ]]; then
-    CA_OUT=$(python3 "$CONTEXT_AUDIT" --adoption 2>/dev/null)
-    CA_EXIT=$?
-    if [[ $CA_EXIT -ne 0 ]]; then
-        echo "  ✗ context-audit violations (exit $CA_EXIT) — run: python3 $CONTEXT_AUDIT --adoption"
+    if ! python3 "$CONTEXT_AUDIT" --adoption >/dev/null 2>&1; then
+        echo "  ✗ context-audit violations — run: python3 $CONTEXT_AUDIT --adoption"
         ERRORS=$((ERRORS + 1))
     else
         echo "  ✓ context-audit clean"

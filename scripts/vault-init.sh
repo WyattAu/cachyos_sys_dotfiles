@@ -11,7 +11,7 @@ if ! systemctl is-active --quiet vault 2>/dev/null; then
     echo ">> Starting Vault service..."
     sudo systemctl start vault
     sleep 2
-    for i in {1..10}; do
+    for _ in {1..10}; do
         if vault status -format=json 2>/dev/null | grep -q '"initialized"'; then
             break
         fi

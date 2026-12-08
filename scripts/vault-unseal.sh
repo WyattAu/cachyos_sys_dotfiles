@@ -6,7 +6,7 @@ set -e
 export VAULT_ADDR='http://127.0.0.1:8200'
 
 # Wait for Vault to be ready
-for i in {1..10}; do
+for _ in {1..10}; do
     if curl -s http://127.0.0.1:8200/v1/sys/seal-status 2>/dev/null | grep -q '"sealed"'; then
         break
     fi

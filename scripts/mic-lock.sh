@@ -10,6 +10,7 @@
 
 PIN="${PIN:-70}"
 CONF="$HOME/.config/mic-lock.conf"
+# shellcheck source=/dev/null
 [ -f "$CONF" ] && source "$CONF"
 PIN="${PIN:-70}"
 
