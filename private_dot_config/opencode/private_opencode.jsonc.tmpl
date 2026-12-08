@@ -68,6 +68,16 @@
         "command": ["python3", "/home/wyatt/.local/share/standards-dist/mcp/standards_mcp.py"],
         "disabled": false
       },
+      // ---- Estate fresco-mcp -------------------------------------------
+      // fresco's render/verify pipeline for agents: render_rects (FNV
+      // determinism contract), parity_compare (the GP-3 oracle metric),
+      // pacing_stats, list_crates, bench_baselines, verify_tests.
+      // Source: ~/dev/src/github.com/WyattAu/fresco/crates/fresco-mcp.
+      "fresco-mcp": {
+        "type": "local",
+        "command": ["/home/wyatt/.cargo/bin/fresco-mcp"],
+        "disabled": false
+      },
 {{- if $mcp.sg_mcp }}
       // ---- SkyGauge (WyattAu/skygauge) ----------------------------------
       // Satellite alt-data endpoint: 16 EIA series (~26k weekly points),
