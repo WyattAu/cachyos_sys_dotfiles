@@ -9,7 +9,6 @@
 set -e
 
 PANEL_CONFIG="$HOME/.config/plasma-org.kde.plasma.desktop-appletsrc"
-PANEL_SOURCE="$(dirname "$0")/../private_dot_config/plasma-org.kde.plasma.desktop-appletsrc"
 
 # Skip if panel config already exists and has our panel (ID 23)
 if [[ -f "$PANEL_CONFIG" ]] && grep -q "plugin=org.kde.panel" "$PANEL_CONFIG" 2>/dev/null; then
