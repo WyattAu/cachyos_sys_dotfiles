@@ -1,0 +1,12 @@
+[Unit]
+Description=Clawdius gateway watchdog — restart if the Telegram poller is disconnected
+[Service]
+Type=oneshot
+# The gateway process can stay "active" while its adapter thread is dead
+# (rate-limit exhaustion, silent network flap) — the process looks healthy
+# while the bot is dark. Health signal: an ESTAB connection to Telegram's
+# edge. If absent while the unit claims active, restart.
+ExecStart=/bin/bash -c 'if systemctl --user is-active --quiet clawdius-gateway && ! ss -tn state established 2>/dev/null | grep -q "149.154.166.110"; then echo "watchdog: adapter disconnected — restarting" >&2; systemctl --user restart clawdius-gateway; fi'
+TimeoutStartSec=30
+[Install]
+WantedBy=default.target

@@ -1,0 +1,8 @@
+[Unit]
+Description=Clawdius gateway watchdog — check every 5 minutes
+[Timer]
+OnBootSec=10min
+OnUnitActiveSec=5min
+Unit=clawdius-gateway-watchdog.service
+[Install]
+WantedBy=timers.target
