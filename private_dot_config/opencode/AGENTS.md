@@ -90,6 +90,30 @@ T3 hot-path/execution → asm/synthesis audit of abstractions, sanitizers
 and PCAP/RTL replay when hardware paths exist. Numeric code uses fixed-
 point or checked arithmetic — no silent overflow on money-paths.
 
+## Asynchronous execution — never block on slow verification
+
+Local verification and CI gates are TIME GATES: a restart, a flaky
+runner, or a month-end cache limit will interrupt a blocking wait.
+Rules learned from repeated failures:
+
+- **Detach, don't wait**: any verification expected over ~2 min runs
+  detached (`setsid nohup … > log 2>&1 &`), writing to a log file.
+  Poll the log between other work — never a blocking sleep.
+- **Offload long builds**: builds/tests over ~5 min go to hosting01
+  (see Compute offloading above) via git push + ssh — their env is
+  intact and 32-thread.
+- **Poll in short slices**: a single long sleep dies with the server.
+  Check logs between short commands; let the user or a timer resume
+  you.
+- **CI gates are asynchronous by nature**: merge on the
+  content-relevant subset green (compile + tests + audits for code;
+  none of the gates are required for docs-only diffs). Never block a
+  turn waiting on a Benchmark/SAST run — the flaky long-runners are
+  documented, not content.
+- **Watchdogs over hope**: for services that must stay up (gateways,
+  pollers), install a systemd timer that restarts on missing health
+  signals — manual restarts get forgotten.
+
 ## Estate data standard (estate.data v1) — MANDATORY for persisted state
 
 Every JSON file written as durable runtime state (configs, caches,
