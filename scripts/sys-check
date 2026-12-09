@@ -175,8 +175,8 @@ fi
 if [[ "$IS_HEADLESS" == false ]]; then
     echo "KDE theme:"
     # Plasma >= 6.3 stores ColorSchemeHash instead of the scheme name string.
-    # BreezeDark = 9d38eb71ded8ff549da26d57d7cbab9164da243a (stable content hash).
-    if grep -qE "ColorScheme=BreezeDark|ColorSchemeHash=9d38eb71ded8ff549da26d57d7cbab9164da243a" ~/.config/kdeglobals 2>/dev/null; then
+    # BreezeDark content hashes: 9d38eb71 (older Plasma), 27363f57 (current).
+    if grep -qE "ColorScheme=BreezeDark|ColorSchemeHash=9d38eb71ded8ff549da26d57d7cbab9164da243a|ColorSchemeHash=27363f5706202c1c8261fbda7381ddaab8ad48f3" ~/.config/kdeglobals 2>/dev/null; then
         echo "  ✓ Breeze Dark"
     else
         echo "  ✗ theme not set"
@@ -479,6 +479,27 @@ if [[ -d "$DEV_TREE" ]]; then
         fi
     done
     [[ $ARTIFACT_REPOS -eq 0 ]] && echo "  ✓ dev tree: no tracked build artifacts or absolute cargo configs"
+fi
+
+# Part 8 O-3/O-9: stale-WIP report (WARN-only). A repo whose newest
+# uncommitted tracked change is older than 48h is a stalled session's
+# leftover - the class that collides with everyone else's commits.
+if [[ -d "$DEV_TREE" ]]; then
+    STALE_WIP=0
+    NOW_TS=$(date +%s)
+    for d in "$DEV_TREE"/*/; do
+        [[ -d "$d/.git" || -f "$d/.git" ]] || continue
+        [[ -z "$(git -C "$d" status --porcelain 2>/dev/null | head -1)" ]] && continue
+        newest=$(git -C "$d" diff --name-only -z 2>/dev/null \
+            | xargs -0 -r -I{} stat -c %Y "$d/{}" 2>/dev/null \
+            | sort -n | tail -1)
+        newest=${newest:-0}
+        if [[ $newest -gt 0 && $(( NOW_TS - newest )) -gt 172800 ]]; then
+            echo "  ⚠ $(basename "$d"): uncommitted WIP older than 48h ($(git -C "$d" status --porcelain | wc -l) path(s)) - a stalled session's leftover?"
+            STALE_WIP=$((STALE_WIP + 1))
+        fi
+    done
+    [[ $STALE_WIP -eq 0 ]] && echo "  ✓ no stale WIP (>48h) in the dev tree"
 fi
 
 # Part 8 O-3: runaway-process report (WARN-only - a false positive

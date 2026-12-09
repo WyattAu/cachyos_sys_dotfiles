@@ -68,6 +68,16 @@
         "command": ["python3", "/home/wyatt/.local/share/standards-dist/mcp/standards_mcp.py"],
         "disabled": false
       },
+      // ---- trade-tester -----------------------------------------------
+      // the fleet's own MCP: settles, machine states, boards, health.
+      // 17 tools + 9 resources; local stdio via the project venv.
+      "trade-tester": {
+        "type": "local",
+        "cwd": "{{ .chezmoi.homeDir }}/dev/src/github.com/WyattAu/trade-tester",
+        "command": ["{{ .chezmoi.homeDir }}/dev/src/github.com/WyattAu/trade-tester/.venv/bin/python", "scripts/mcp_server.py"],
+        "disabled": false,
+        "timeout": { "catalog": 30000, "execution": 60000 }
+      },
       // ---- Estate fresco-mcp -------------------------------------------
       // fresco's render/verify pipeline for agents: render_rects (FNV
       // determinism contract), parity_compare (the GP-3 oracle metric),
