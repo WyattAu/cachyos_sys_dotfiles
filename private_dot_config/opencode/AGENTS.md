@@ -90,21 +90,33 @@ T3 hot-path/execution → asm/synthesis audit of abstractions, sanitizers
 and PCAP/RTL replay when hardware paths exist. Numeric code uses fixed-
 point or checked arithmetic — no silent overflow on money-paths.
 
-## Asynchronous execution — never block on slow verification
+## Asynchronous execution — never block, never report mid-task
 
 Local verification and CI gates are TIME GATES: a restart, a flaky
 runner, or a month-end cache limit will interrupt a blocking wait.
-Rules learned from repeated failures:
+The deeper failure: agents treat "report status" as a deliverable and
+"wait" as an action. Rules:
 
+- **DONE criteria before work**: every task states its concrete
+  finished artifact (the merged PR, the directory with all files, the
+  passing suite). The turn ends when that artifact exists — status
+  updates are not deliverables. Tasks without DONE criteria: ask for
+  them or define them first.
+- **Complete, don't report**: finish the WHOLE task before the turn
+  ends. Interim reports ("running X", "waiting on Y") are not
+  turn-enders.
+- **Waiting is work time**: a wait on gate X means starting the next
+  queued task, never sleep-polling as the only action. Maintain a
+  queue: gate-dependent work parks; independent work proceeds.
 - **Detach, don't wait**: any verification expected over ~2 min runs
   detached (`setsid nohup … > log 2>&1 &`), writing to a log file.
-  Poll the log between other work — never a blocking sleep.
+  Poll the log between short slices of other work.
 - **Offload long builds**: builds/tests over ~5 min go to hosting01
   (see Compute offloading above) via git push + ssh — their env is
   intact and 32-thread.
-- **Poll in short slices**: a single long sleep dies with the server.
-  Check logs between short commands; let the user or a timer resume
-  you.
+- **Report DONE or BLOCKED**: turns end with either the finished
+  artifact or a BLOCKED state naming the exact unblock condition.
+  Never "making progress".
 - **CI gates are asynchronous by nature**: merge on the
   content-relevant subset green (compile + tests + audits for code;
   none of the gates are required for docs-only diffs). Never block a
@@ -112,7 +124,8 @@ Rules learned from repeated failures:
   documented, not content.
 - **Watchdogs over hope**: for services that must stay up (gateways,
   pollers), install a systemd timer that restarts on missing health
-  signals — manual restarts get forgotten.
+  signals — manual restarts get forgotten. Anything that must happen
+  later goes into a timer or a file, never into intention.
 
 ## Estate data standard (estate.data v1) — MANDATORY for persisted state
 
