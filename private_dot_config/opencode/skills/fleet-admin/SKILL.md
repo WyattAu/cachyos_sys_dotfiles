@@ -54,7 +54,7 @@ native host. WSL excludes KDE/desktop roles via `.chezmoiignore.tmpl`.
 
 | Thing | Where |
 |-------|-------|
-| TrueNAS | `192.168.1.3`; central monitoring + infra stacks (`truenas/`) |
+| TrueNAS | `192.168.0.110` (zone A; old zone-B `.1.3` alias retired 2026-12-05); central monitoring + infra stacks (`truenas/`) |
 | Headscale | `https://headscale.wyattau.com`; authkey at `/etc/tailscale/headscale-authkey` or Vault `secret/vpn/tailscale`; enrollment timer retries until a key appears |
 | Forgejo (git) | `ssh.wyattau.com`; origin for this repo |
 | OCIS (ownCloud) | `https://ocis.wyattau.com`, sync root `~/ownCloud` |

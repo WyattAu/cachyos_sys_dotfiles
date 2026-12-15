@@ -569,7 +569,7 @@ If the new machine needs custom hardware or tuning, create a new `<hostname>.yml
 2. Run bootstrap: `curl -sSf https://raw.githubusercontent.com/WyattAu/cachyos_sys_dotfiles/master/scripts/bootstrap.sh | sudo bash`
 3. Reboot
 4. Run `sys-sync` to apply all configs
-5. Mount TrueNAS: `sudo mount -t nfs 192.168.1.3:/mnt/pool/backup /mnt/truebackup`
+5. Mount TrueNAS: `sudo mount -t nfs 192.168.0.110:/mnt/pool/backup /mnt/truebackup`
 6. Configure apps (one-time): owncloudclient, books, zotero, heroic, proton_vpn_qt
 
 ### Rollback (Bad Config)

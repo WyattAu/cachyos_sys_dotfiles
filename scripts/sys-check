@@ -558,10 +558,10 @@ fi
 echo "Estate infra:"
 # TrueNAS hosts the Forgejo CI runners and the nightly nas-backup target;
 # when it drops, CI capacity and tonight's backup both fail silently.
-if ping -c 1 -W 2 192.168.1.3 >/dev/null 2>&1; then
-    echo "  ✓ truenas (192.168.1.3) reachable"
+if ping -c 1 -W 2 192.168.0.110 >/dev/null 2>&1; then
+    echo "  ✓ truenas (192.168.0.110) reachable"
 else
-    echo "  ✗ truenas (192.168.1.3) unreachable — Forgejo runners + nas-backup impacted"
+    echo "  ✗ truenas (192.168.0.110) unreachable — Forgejo + runners + backups impacted"
     ERRORS=$((ERRORS + 1))
 fi
 # Forgejo control plane (forgejo.wyattau.com → 192.168.0.110:3000)

@@ -162,7 +162,7 @@ The homelab estate (TrueNAS NAS + R730 Proxmox + guests) has a full
 device/access map in
 `~/dev/src/github.com/WyattAu/SimpleInfrastructureStack/AGENTS.md`
 (every opencode session under that tree reads it automatically). The key
-paths: NAS `~/.ssh/id_ed25519_ferro_test` → truenas_admin@192.168.1.3;
+paths: NAS `~/.ssh/id_ed25519_ferro_test` → truenas_admin@192.168.0.110;
 R730/guests `~/.config/opencode/keys/hosting01-deploy-ed25519` →
 root/wyatt@192.168.0.x; PVE/Forgejo/Cloudflare API tokens under
 `~/.config/opencode/keys/`. Never paste key contents — paths only.
