@@ -572,6 +572,28 @@ else
     echo "  ✗ forgejo.wyattau.com not responding (HTTP $FJ_CODE)"
     ERRORS=$((ERRORS + 1))
 fi
+# NAS pool capacity over ssh (pool_HDD_x2 is ZFS-compressed: df is the signal,
+# du lies — 2026-12-15 incident: 100% fill with 413M free while du read 582G).
+NAS_PCT=$(timeout 12 ssh -o BatchMode=yes -o ConnectTimeout=6 truenas "df --output=pcent /mnt/pool_HDD_x2" 2>/dev/null | tail -1 | tr -dc '0-9')
+if [ -n "$NAS_PCT" ]; then
+    if [ "$NAS_PCT" -ge 90 ]; then
+        echo "  ✗ NAS pool_HDD_x2 ${NAS_PCT}% full — prune /mnt/pool_HDD_x2/vzdump (df is the signal, du lies)"
+        ERRORS=$((ERRORS + 1))
+    else
+        echo "  ✓ NAS pool_HDD_x2 at ${NAS_PCT}% (watermark 90)"
+    fi
+else
+    echo "  - NAS pool capacity check skipped (ssh failed; reachability flagged above)"
+fi
+# pika-backup target: /mnt/truebackup must be a mounted NFS share of the NAS
+# (~/.config/pika-backup/config.ini backup-location). A bare or missing dir
+# means the hourly backups fail or land on the root filesystem.
+if mountpoint -q /mnt/truebackup 2>/dev/null; then
+    echo "  ✓ /mnt/truebackup mounted (pika target)"
+else
+    echo "  ✗ /mnt/truebackup NOT mounted — pika hourly target missing; mount 192.168.0.110:/mnt/pool/backup /mnt/truebackup"
+    ERRORS=$((ERRORS + 1))
+fi
 
 if [[ $ERRORS -eq 0 ]]; then
     echo ">> All checks passed."
