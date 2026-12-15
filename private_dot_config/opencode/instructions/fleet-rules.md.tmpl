@@ -1,6 +1,9 @@
 # Fleet Rules (always in context)
 
 - The chezmoi source is at ~/.local/share/chezmoi — edit the source, not the rendered files.
+- **Lean never runs on this workstation** (2026-12-15): Lean/lake work
+  offloads to hosting01 (`nix develop -c lake build` there) or another
+  machine — the janitor kills lean processes here on sight.
 - Long builds/tests (>5 min) offload to hosting01 (32 threads) with
   `~/.local/bin/offload-build.sh <repo> [cmd]` — push+sync+run detached,
   never blocking this machine. Details in AGENTS.md Compute offloading.

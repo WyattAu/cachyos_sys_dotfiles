@@ -185,6 +185,9 @@ on hosting01's 3.1T scratch; point `CARGO_TARGET_DIR` there if the
 repo's incremental cache matters.
 
 Do NOT offload: quick `cargo check` (<1 min), small single-crate tests,
-anything needing GPU, or anything with interactive prompts. The R730
+anything needing GPU, or anything with interactive prompts. Lean/lake
+work is the exception that MUST offload: it is banned on this
+workstation (the janitor kills lean processes on sight) — run
+`nix develop -c lake build` on hosting01 instead. The R730
 also hosts PVE VMs (docker01 tenant-prod is on it) — do not run
 memory-heavy (>8G) builds there without checking `free -g` first.
