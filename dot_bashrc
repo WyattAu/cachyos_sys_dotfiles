@@ -25,3 +25,8 @@ esac
 # Tab completion for juliaup and julia channel selection
 [ -f "${HOME}/.julia/juliaup/completions/bash.sh" ] && source "${HOME}/.julia/juliaup/completions/bash.sh"
 # <<< juliaup <<<
+
+# sccache: cross-repo compile cache layered on the shared CARGO_TARGET_DIR.
+# Survives `cargo clean` and shares across target dirs; cache state lives on
+# /fast, not the boot drive (fleet rule). No-op on hosts without sccache.
+command -v sccache >/dev/null 2>&1 && export RUSTC_WRAPPER=sccache SCCACHE_DIR=/fast/sccache
