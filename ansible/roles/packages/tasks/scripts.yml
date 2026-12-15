@@ -49,6 +49,7 @@
     - drain-zram.sh
     - setup-tier2-swap.sh
     - estate-concept-lint.sh
+    - capability-sweep.sh
 
 - name: Enable disk-janitor user timer (best effort — skipped where user systemd is unavailable)
   ansible.builtin.systemd:
