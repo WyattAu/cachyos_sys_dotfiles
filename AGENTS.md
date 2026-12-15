@@ -8,14 +8,15 @@ that cost real debugging time — follow them.
 
 1. **`.chezmoidata/*.toml`: tables go LAST.** In TOML, every key after a
    `[table]` header belongs to that table. A table placed mid-file
-   silently swallows all following scalars (this broke every `kde_*`
-   template once). After any `.chezmoidata` edit, run
-   `chezmoi data | grep '<a-scalar-you-did-not-touch>'` to confirm it
-   still exists.
+   swallows all following scalars — the `kde_*` template loss is on
+   record (inc-toml-tables-swallow-scalars). After any `.chezmoidata`
+   edit, run `chezmoi data | grep '<a-scalar-you-did-not-touch>'` to
+   confirm it still exists.
 2. **`scripts/` files are NOT templates.** They are executed straight
    from the source dir (`~/.local/share/chezmoi/scripts/`) and symlinked
-   into `~/.local/bin`. `{{ }}` in them is literal text (this silently
-   broke the Telegram alert once). No chezmoi data is available there.
+   into `~/.local/bin`. `{{ }}` in them is literal text
+   (inc-scripts-are-not-templates: the Telegram alert loss). No chezmoi
+   data is available there.
 3. **`~/.config/opencode/opencode.jsonc` must parse as JSONC, and it is the
    ONLY global opencode config.** A `run_onchange` verifier parses it on
    every `chezmoi apply`, and CI renders + parses it hermetically (root
@@ -55,9 +56,10 @@ that cost real debugging time — follow them.
   with `HOME: "/home/{{ user }}"` in the environment.
 - The opencode role self-verifies (final `assert` block) and auto-detects
   GhidraMCP releases via redirect + expanded-assets scraping — do not
-  replace that with the GitHub API (rate-limits took it down once).
+  replace that with the GitHub API (inc-gh-api-rate-limit-role-failure).
 - `scripts/sys-save` runs a Nix push gate when config-relevant files
-  change; `git push` by hand bypasses it — prefer `sys-save`.
+  change; prefer `sys-save` — a hand `git push` skips the gate
+  (inc-sys-save-bypass).
 
 ## Compute offloading to hosting01 (R730)
 
