@@ -59,6 +59,18 @@ that cost real debugging time — follow them.
 - `scripts/sys-save` runs a Nix push gate when config-relevant files
   change; `git push` by hand bypasses it — prefer `sys-save`.
 
+## Compute offloading to hosting01 (R730)
+
+Cargo builds/test suites expected to exceed ~5 minutes: offload with
+`~/.local/bin/offload-build.sh <local-repo> [command...]` (default
+`cargo build --release`). It pushes the current branch, syncs
+`/root/src/<name>` on hosting01 (32 threads, 39G RAM, 3.1T scratch,
+rust 1.100), runs the command DETACHED there, and prints tail/scp
+commands for progress and artifacts (`EXIT=n` in offload.log).
+Uncommitted files stay local. Do NOT offload: quick `cargo check`
+(<1 min), GPU work, interactive prompts; check `free -g` before >8G
+builds (docker01 tenant-prod shares the R730).
+
 ## Known-state notes (Oct 2026)
 
 - GhidraMCP extension (12.1.4-built) is verified compatible with Arch

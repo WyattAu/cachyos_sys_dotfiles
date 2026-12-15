@@ -168,16 +168,19 @@ root/wyatt@192.168.0.x; PVE/Forgejo/Cloudflare API tokens under
 ## Compute offloading to hosting01 (R730)
 
 For cargo builds and test suites expected to exceed ~5 minutes on this
-workstation, offload to hosting01 (32 threads, 39G RAM, 3.2T scratch on
-/var/tmp, rust stable + 1.96):
+workstation, offload to hosting01 (32 threads, 39G RAM, 3.1T scratch,
+rust 1.100) with one command:
 
-1. Sync source: `git push` to the repo, then
-   `ssh root@192.168.0.120 "cd <repo-dir> && git pull"` (repos are
-   cloned under /root/src/ on hosting01).
-2. Build/test: `ssh root@192.168.0.120 "cd <repo-dir> && cargo
-   build/test --release"` — cold compile of a 36-crate workspace is
-   ~10-15 min, incremental ~1-3 min.
-3. Pull artifacts: `scp root@192.168.0.120:<path> .` for binaries.
+    ~/.local/bin/offload-build.sh <local-repo> [command...]
+
+Default command: `cargo build --release`. It pushes the current branch,
+syncs `/root/src/<name>` on hosting01, runs the command DETACHED there
+(never blocking this workstation), and prints the tail/scp commands for
+progress and artifacts. The exit code lands as `EXIT=n` in
+`/root/src/<name>/offload.log`. Uncommitted files stay local — commit
+for full fidelity. Build artifacts accumulate in that repo's `target/`
+on hosting01's 3.1T scratch; point `CARGO_TARGET_DIR` there if the
+repo's incremental cache matters.
 
 Do NOT offload: quick `cargo check` (<1 min), small single-crate tests,
 anything needing GPU, or anything with interactive prompts. The R730

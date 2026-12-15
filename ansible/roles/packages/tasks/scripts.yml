@@ -42,6 +42,7 @@
     - vault-backup.sh
     - vm-setup.sh
     - mic-lock.sh
+    - offload-build.sh
     - disk-janitor.sh
     - disk-alert.sh
     - reclaim-snapshots.sh
