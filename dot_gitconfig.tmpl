@@ -7,6 +7,10 @@
 [credential "https://forgejo.wyattau.com"]
 	helper = 
 	helper = "!f() { echo username=wyatt_admin; echo password=$(cat $HOME/.config/opencode/keys/forgejo-api); }; f"
+[core]
+	# Fleet pre-commit guard: blocks absolute target-dir configs and
+	# target/ artifacts at commit time; chains to repo-local hooks.
+	hooksPath = ~/.config/git/hooks
 [user]
 	email = {{ .email | default "wyatt_au@protonmail.com" }}
 	name = {{ .name | default "WyattAu" }}

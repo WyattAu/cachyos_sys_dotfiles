@@ -1,0 +1,35 @@
+#!/bin/bash
+# Fleet pre-commit guard (WyattAu) — installed via core.hooksPath.
+# Blocks two known incident patterns at commit time:
+#   1. .cargo/config.toml carrying workstation-absolute target-dir paths
+#      (the 2026-11-16 accessctl incident: CI runners cannot create
+#      /home/wyatt/.cache, every quality job fails).
+#   2. Build artifacts staged under any target/ directory.
+# Chains to the repo's physical .git/hooks/pre-commit afterwards so
+# pre-commit-framework repos keep working alongside hooksPath.
+set -u
+fail=0
+while IFS= read -r f; do
+    case "$f" in
+        .cargo/config.toml|*/.cargo/config.toml)
+            if git show ":$f" 2>/dev/null | grep -q "/home/"; then
+                echo "BLOCKED: $f carries a workstation-absolute target-dir (accessctl-incident pattern)." >&2
+                echo "  Drop the file or the target-dir line; export CARGO_TARGET_DIR in your shell instead." >&2
+                fail=1
+            fi
+            ;;
+        target/*|*/target/*)
+            echo "BLOCKED: $f is a build artifact under target/ — untrack it and add target/ to .gitignore." >&2
+            fail=1
+            ;;
+    esac
+done < <(git diff --cached --name-only --diff-filter=ACR)
+
+# Chain to the repo's own hook, bypassing core.hooksPath (rev-parse --git-path
+# would resolve back to this file). $GIT_DIR is exported by git for hooks.
+legacy="$("${GIT_DIR:-.git}" 2>/dev/null; true)"
+if [ -z "$legacy" ]; then legacy="$(git rev-parse --absolute-git-dir 2>/dev/null)"; fi
+if [ -n "$legacy" ] && [ -x "$legacy/hooks/pre-commit" ]; then
+    "$legacy/hooks/pre-commit" "$@" || fail=1
+fi
+exit $fail

@@ -14,6 +14,11 @@ IS_MSI=false
 IS_HEADLESS=true
 [[ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]] || pgrep -x plasmashell >/dev/null 2>&1 && IS_HEADLESS=false
 
+# When run from the system unit (User=wyatt), the user session bus is not in
+# the environment: every `systemctl --user` call below false-negatived as
+# "unit deployed but timer inactive" even while the timers were firing.
+export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+
 check_service() {
     if systemctl is-active --quiet "$1" 2>/dev/null; then
         echo "  ✓ $1"
@@ -467,13 +472,17 @@ if [[ -d "$DEV_TREE" ]]; then
     ARTIFACT_REPOS=0
     for d in "$DEV_TREE"/*/; do
         [[ -d "$d/.git" || -f "$d/.git" ]] || continue
-        if [[ -n "$(git -C "$d" ls-files target 2>/dev/null | head -1)" ]]; then
+        if git -C "$d" ls-files | grep -qE '(^|/)target/'; then
             echo "  ✗ $(basename "$d"): target/ files are tracked in git (founding-commit hygiene bug)"
             ERRORS=$((ERRORS + 1))
             ARTIFACT_REPOS=$((ARTIFACT_REPOS + 1))
         fi
-        if git -C "$d" ls-files --error-unmatch .cargo/config.toml >/dev/null 2>&1; then
-            echo "  ✗ $(basename "$d"): .cargo/config.toml is tracked (absolute target-dir, accessctl-incident pattern)"
+        # Content test, not existence: an aliases-only .cargo/config.toml is
+        # legitimate (fleet rule bans workstation-absolute target-dir paths,
+        # not the file). git grep walks tracked files, so it also catches
+        # uncommitted local clobbers of a clean HEAD.
+        if git -C "$d" grep -q "/home/wyatt/" -- .cargo/config.toml 2>/dev/null; then
+            echo "  ✗ $(basename "$d"): .cargo/config.toml carries a workstation-absolute path (accessctl-incident pattern)"
             ERRORS=$((ERRORS + 1))
             ARTIFACT_REPOS=$((ARTIFACT_REPOS + 1))
         fi
@@ -511,6 +520,57 @@ if [[ $RUNAWAYS -gt 0 ]]; then
     echo "  ⚠ $RUNAWAYS runaway-signature process(es) (>24h old, >=50% CPU) - inspect with: ps -eo pid,etimes,pcpu,args --sort=-pcpu | awk '\$2>=86400 && \$3>=50'"
 else
     echo "  ✓ no runaway-signature processes"
+fi
+
+echo "Estate registries:"
+# Canon repo + oracle — only enforced where the dev tree is deployed
+# (same policy as the timers above: absent deployment must not page).
+REG="$HOME/dev/src/github.com/WyattAu/estate-registries"
+if [[ -d "$REG" ]]; then
+    if "$REG/build.sh" --check >/dev/null 2>&1; then
+        echo "  ✓ estate-registries build check"
+    else
+        echo "  ✗ estate-registries build.sh --check failed (run: $REG/build.sh)"
+        ERRORS=$((ERRORS + 1))
+    fi
+else
+    echo "  - estate-registries not deployed on this host"
+fi
+# L0 pointer file — deploys to every OpenCode host via chezmoi.
+if [[ -f "$HOME/.config/opencode/instructions/estate-registries.md" ]]; then
+    echo "  ✓ estate-registries L0 pointer"
+else
+    echo "  ✗ estate-registries.md pointer missing (chezmoi drift)"
+    ERRORS=$((ERRORS + 1))
+fi
+# Weekly concept-lint timer — only enforced where the unit is deployed.
+if [[ -f "$HOME/.config/systemd/user/estate-concept-lint.timer" ]]; then
+    if systemctl --user is-active --quiet estate-concept-lint.timer 2>/dev/null; then
+        echo "  ✓ estate-concept-lint.timer"
+    else
+        echo "  ✗ estate-concept-lint.timer (unit deployed but timer inactive)"
+        ERRORS=$((ERRORS + 1))
+    fi
+else
+    echo "  - estate-concept-lint.timer not deployed on this host"
+fi
+
+echo "Estate infra:"
+# TrueNAS hosts the Forgejo CI runners and the nightly nas-backup target;
+# when it drops, CI capacity and tonight's backup both fail silently.
+if ping -c 1 -W 2 192.168.1.3 >/dev/null 2>&1; then
+    echo "  ✓ truenas (192.168.1.3) reachable"
+else
+    echo "  ✗ truenas (192.168.1.3) unreachable — Forgejo runners + nas-backup impacted"
+    ERRORS=$((ERRORS + 1))
+fi
+# Forgejo control plane (forgejo.wyattau.com → 192.168.0.110:3000)
+FJ_CODE=$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 https://forgejo.wyattau.com/ 2>/dev/null || echo "000")
+if [[ "$FJ_CODE" =~ ^(200|301|302|303)$ ]]; then
+    echo "  ✓ forgejo.wyattau.com responding (HTTP $FJ_CODE)"
+else
+    echo "  ✗ forgejo.wyattau.com not responding (HTTP $FJ_CODE)"
+    ERRORS=$((ERRORS + 1))
 fi
 
 if [[ $ERRORS -eq 0 ]]; then
