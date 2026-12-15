@@ -1,6 +1,6 @@
 ---
 name: estate-first
-description: Search the WyattAu GitHub estate for existing implementations before writing new code — dogfood estate crates, skills, and patterns first, then public ecosystems, and only then write from scratch. Use when starting a new feature, utility, crate, script, integration, or any code that might already exist in the estate (aileron, clawdius, osint-kit, standards, dotfiles, and ~200 more repos under github.com/WyattAu).
+description: Search the WyattAu GitHub estate for existing implementations before writing new code — dogfood estate crates, skills, and patterns first, then public ecosystems, and only then write from scratch. Use when starting a new feature, utility, crate, script, integration, or any code that might already exist in the estate (the L0/L1 kit catalog on crates.io first — fetch-kit, civil-date, tape-kit, conformance-kit, atomic-write-kit and ~400 more repos under github.com/WyattAu).
 ---
 
 # Estate First

@@ -4,6 +4,9 @@
 [credential "https://gist.github.com"]
 	helper = 
 	helper = !/usr/bin/gh auth git-credential
+[credential "https://forgejo.wyattau.com"]
+	helper = 
+	helper = "!f() { echo username=wyatt_admin; echo password=$(cat $HOME/.config/opencode/keys/forgejo-api); }; f"
 [user]
 	email = {{ .email | default "wyatt_au@protonmail.com" }}
 	name = {{ .name | default "WyattAu" }}

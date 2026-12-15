@@ -68,6 +68,21 @@ for inc in "$SHARED_TARGET/debug/incremental" "$SHARED_TARGET/release/incrementa
   fi
 done
 
+# graduated cap: when the shared target exceeds 150G, prune PER-CRATE
+# incremental dirs idle >6h even while the target overall stays hot —
+# the estate fleet rebuilds through one shared target continuously and
+# the old whole-dir idle gate never fired (165G observed 2026-12-14).
+sz_kb=$(du -sk "$SHARED_TARGET" 2>/dev/null | cut -f1)
+if [ "${sz_kb:-0}" -gt 157286400 ]; then
+  for crate in "$SHARED_TARGET"/debug/incremental/*/ "$SHARED_TARGET"/release/incremental/*/; do
+    [ -d "$crate" ] || continue
+    recent=$(find "$crate" -type f -newermt '6 hours ago' 2>/dev/null | wc -l)
+    [ "$recent" -eq 0 ] || continue
+    sz=$(du -sh "$crate" 2>/dev/null | cut -f1)
+    rm -rf "$crate" && echo "pruned cold per-crate incremental ($sz): $crate"
+  done
+fi
+
 # Out-of-tree target roots. Some loops run cargo with --target-dir pointing at
 # $HOME/dev/.targets/<name> (and ~/.cache/<name>-target). Those dirs are not
 # named `target`, so the sweep above never matches them — a 183G loop dir
@@ -253,8 +268,32 @@ fi
 # legacy terminal sessions and out-compete the desktop. Raise any nice<0
 # build/agent process to 0 (raising nice is unprivileged). The deliberate
 # compositor/terminal tweak (-12 kwin / -6 plasma) is left untouched.
-for p in $(ps -eo nice,pid,comm | awk '$1 < 0 && $3 ~ /^(rustc|cargo|rust-lld|python|python3|lean|node|opencode|bun|cargo-clippy|clickhouse-serv)$/ {print $2}'); do
-  renice -n 0 -p "$p" >/dev/null 2>&1 && echo "reniced $(ps -o comm= -p "$p" 2>/dev/null) (pid $p) -> 0"
+# Batch compute spawned at nice 0 (rustc/cargo/cbmc from agent fleets) gets
+# pushed to 19, and the opencode fleet itself to 5, so interactive work
+# keeps absolute priority even between janitor sweeps (2026-12-13).
+for p in $(ps -eo nice,pid,comm | awk '$1 <= 0 && $3 ~ /^(rustc|cargo|rust-lld|python|python3|lean|node|bun|cargo-clippy|cbmc|clickhouse-serv)$/ {print $2}'); do
+  n=$(ps -o nice= -p "$p" 2>/dev/null | tr -d ' ')
+  case "$n" in ''|*[^0-9-]*) continue ;; esac
+  [ "$n" -le 0 ] || continue
+  renice -n 19 -p "$p" >/dev/null 2>&1 && echo "reniced $(ps -o comm= -p "$p" 2>/dev/null) (pid $p) 0 -> 19"
+done
+for p in $(pgrep -x opencode); do
+  n=$(ps -o nice= -p "$p" 2>/dev/null | tr -d ' ')
+  [ "${n:-1}" -le 0 ] && renice -n 5 -p "$p" >/dev/null 2>&1 && echo "reniced opencode (pid $p) -> 5"
+done
+
+# orphan reaper: stopped processes whose parent died hold tens of GB in
+# swap (observed: benchmark workers frozen 4 days, ~30G). Reap T-state
+# processes older than 24h whose parent is init/systemd (reparented = the
+# driver that owned them is gone). Deliberate SIGSTOPs with a living
+# parent are never touched.
+for pid in $(ps -eo pid,stat,comm | awk '$2 ~ /^T/ {print $1}'); do
+  et=$(ps -o etimes= -p "$pid" 2>/dev/null | tr -d ' ') || continue
+  pp=$(awk '{print $4}' /proc/"$pid"/stat 2>/dev/null)
+  [ "${et:-0}" -gt 86400 ] || continue
+  [ "$pp" = "1" ] || [ "$pp" = "693" ] || continue
+  n=$(ps -o comm= -p "$pid" 2>/dev/null)
+  kill -9 "$pid" 2>/dev/null && echo "reaped orphan ($n, pid $pid, ${et}s stopped)"
 done
 
 echo "=== after ==="

@@ -35,7 +35,9 @@ Prefer MCP tools over guessing:
 
 - Before writing new code, check whether the WyattAu GitHub estate
   already has it: `gh search code --owner WyattAu "<keyword>"`, the
-  local dev tree (`~/dev/src/github.com/WyattAu/`, 200+ repos), and the
+  local dev tree (`~/dev/src/github.com/WyattAu/`, 405 checkouts —
+  consult the estate kit catalog first: L0/L1 crates.io kits, see
+  skygauge docs/estate-kit-mapping.md), and the
   `estate-first` skill for the full workflow. Extend estate crates
   (one implementation, many consumers) instead of forking logic locally;
   prefer estate MCP servers (aileron-agent, osint-kit) over new tool
