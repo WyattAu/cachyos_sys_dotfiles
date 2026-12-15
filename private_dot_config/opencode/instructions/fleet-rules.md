@@ -22,8 +22,11 @@
 - `/fast` (nvme0n1p2, 931G btrfs, nofail in fstab) holds the volatile
   compute state, keeping the boot drive source-only: docker data-root
   (`/fast/docker`), ollama models, `trade-tester/data` capture
-  (symlinked from the repo). Build targets stay on the boot drive via
-  the symlinked `~/.cache/cargo-target` unless moved later. Windows
+  (symlinked from the repo). Build targets live on `/fast` too:
+  `~/.cache/cargo-target` resolves there, and per-project variants go
+  under `/fast/cargo-target-<name>` (symlinked from `~/.cache`). The
+  boot drive is source-only — a real dir ever reappearing at
+  `~/.cache/cargo-target` is a regression (2026-12-14). Windows
   partitions were wiped 2026-12-08; the old steamapps library lived
   only there. Don't point NEW permanent state at the boot drive when
   `/fast` has room.
