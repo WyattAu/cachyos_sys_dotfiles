@@ -1,0 +1,6 @@
+[Unit]
+Description=cargo-config-janitor: restore HEAD .cargo/config.toml when a local write introduces a /home/ absolute path
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/cargo-config-janitor.sh
