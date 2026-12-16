@@ -555,6 +555,22 @@ else
     echo "  - estate-concept-lint.timer not deployed on this host"
 fi
 
+echo "Estate cost capture:"
+# Durable sink for the ECC cost-tracker's volatile /tmp ledger
+# (inc-cost-ledger-in-tmp): the hourly gate archives before the janitor
+# reaps. Registry side ingests from the archive (mk_cost.py).
+COST_ARCHIVE="$HOME/.local/state/estate-registries/cost"
+mkdir -p "$COST_ARCHIVE"
+COST_N=0
+for f in /tmp/harness-cost-*.json; do
+    [[ -e "$f" ]] || continue
+    if [[ ! -e "$COST_ARCHIVE/$(basename "$f")" ]]; then
+        cp "$f" "$COST_ARCHIVE/"
+        COST_N=$((COST_N + 1))
+    fi
+done
+echo "  ✓ archived $COST_N new cost file(s)"
+
 echo "Estate infra:"
 # TrueNAS hosts the Forgejo CI runners and the nightly nas-backup target;
 # when it drops, CI capacity and tonight's backup both fail silently.
@@ -591,7 +607,7 @@ fi
 if mountpoint -q /mnt/truebackup 2>/dev/null; then
     echo "  ✓ /mnt/truebackup mounted (pika target)"
 else
-    echo "  ✗ /mnt/truebackup NOT mounted — pika hourly target missing; mount 192.168.0.110:/mnt/pool/backup /mnt/truebackup"
+    echo "  ✗ /mnt/truebackup NOT mounted — pika hourly target missing; mount 192.168.0.110:/mnt/pool_HDD_x2/wyattdesk-backups /mnt/truebackup"
     ERRORS=$((ERRORS + 1))
 fi
 
