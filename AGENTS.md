@@ -61,6 +61,15 @@ that cost real debugging time — follow them.
   change; prefer `sys-save` — a hand `git push` skips the gate
   (inc-sys-save-bypass).
 
+## NEVER mass-freeze processes (2026-12-18, inc-mass-sigstop-desktop-freeze)
+
+SIGSTOP-ing processes by nice class froze the entire desktop session
+twice: on this box the legacy `-4` population is the WHOLE desktop
+(terminals, apps, portals — not batch compute). Batch work is
+identified by the worker binary (rustc/miri/lake…), never by nice
+value. If a low-impact operation is needed (btrfs balance, compaction),
+use `ionice -c3` (idle IO class) instead of freezing anything.
+
 ## Compute offloading to hosting01 (R730)
 
 Cargo builds/test suites expected to exceed ~5 minutes: offload with
