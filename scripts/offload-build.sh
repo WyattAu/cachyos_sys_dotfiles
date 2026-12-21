@@ -38,6 +38,11 @@ else
 fi
 
 echo "offloading [$name@$branch]: $cmd"
+# optional completion ping: export NTFY_TOPIC=<topic url> and the remote log
+# ends with a push when the build finishes (the EXIT=n convention).
+if [ -n "${NTFY_TOPIC:-}" ]; then
+  cmd="$cmd; rc=\$?; echo EXIT=\$rc; curl -sf -m 10 -d \"offload $name@$branch finished EXIT=\$rc\" '$NTFY_TOPIC' > /dev/null || true"
+fi
 printf '%s\n' "$cmd" | $SSH "cd /root/src/$name && cat > offload-cmd.sh"
 $SSH "cd /root/src/$name && setsid nohup bash offload-cmd.sh > offload.log 2>&1 < /dev/null & echo started"
 echo "progress: ssh -i $K $H tail -f /root/src/$name/offload.log"
