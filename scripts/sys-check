@@ -554,6 +554,33 @@ if [[ -f "$HOME/.config/systemd/user/estate-concept-lint.timer" ]]; then
 else
     echo "  - estate-concept-lint.timer not deployed on this host"
 fi
+# Weekly pin train — only enforced where the unit is deployed.
+if [[ -f "$HOME/.config/systemd/user/pin-train.timer" ]]; then
+    if systemctl --user is-active --quiet pin-train.timer 2>/dev/null; then
+        echo "  ✓ pin-train.timer"
+    else
+        echo "  ✗ pin-train.timer (unit deployed but timer inactive)"
+        ERRORS=$((ERRORS + 1))
+    fi
+else
+    echo "  - pin-train.timer not deployed on this host"
+fi
+
+echo "Incident theater:"
+# Replay guards for recorded incident classes (estate-registries
+# incidents/). Each failure here IS the incident class recurring.
+# inc-accessctl-cargo-target-abs-path: no committed cargo config may
+# point target-dir at an absolute host path (CI runners cannot create
+# it — accessctl 2026-11-16).
+CARGO_HITS="$(find "$HOME/dev/src/github.com/WyattAu" -maxdepth 4 \
+    -path '*/.cargo/config*' -type f 2>/dev/null \
+    | xargs -r grep -lE 'target-dir[[:space:]]*=[[:space:]]*"/' 2>/dev/null | wc -l)"
+if [[ "$CARGO_HITS" -eq 0 ]]; then
+    echo "  ✓ no absolute target-dir in committed cargo configs"
+else
+    echo "  ✗ $CARGO_HITS committed cargo config(s) carry absolute target-dir (inc-accessctl-cargo-target-abs-path)"
+    ERRORS=$((ERRORS + 1))
+fi
 
 echo "Estate cost capture:"
 # Durable sink for the ECC cost-tracker's volatile /tmp ledger
@@ -580,6 +607,42 @@ else
     echo "  ✗ truenas (192.168.0.110) unreachable — Forgejo + runners + backups impacted"
     ERRORS=$((ERRORS + 1))
 fi
+# NAS deep health (2026-12-19 incidents: docker layer-store deletion +
+# zfs mirror DEGRADED — both invisible to ping-level checks until breakage)
+if ping -c 1 -W 2 192.168.0.110 >/dev/null 2>&1; then
+    NAS_KEY="$HOME/.ssh/id_ed25519_ferro_test"
+    nas_pool=$(timeout 8 ssh -i "$NAS_KEY" -o BatchMode=yes -o ConnectTimeout=4 truenas_admin@192.168.0.110 'zpool status 2>/dev/null | grep -cE "DEGRADED|FAULTED"' 2>/dev/null || echo unknown)
+    if [ "$nas_pool" = "0" ]; then
+        echo "  ✓ NAS zpool state: ONLINE"
+    else
+        echo "  ✗ NAS zpool DEGRADED/FAULTED ($nas_pool matches) — replace the failing disk; redundancy is gone"
+        ERRORS=$((ERRORS + 1))
+    fi
+    nas_probe=$(timeout 12 ssh -i "$NAS_KEY" -o BatchMode=yes -o ConnectTimeout=4 truenas_admin@192.168.0.110 'sudo -n docker create --name syscheck-layer-probe postgres:16-alpine true >/dev/null 2>&1 && sudo -n docker rm -f syscheck-layer-probe >/dev/null 2>&1 && echo ok || echo broken' 2>/dev/null || echo unknown)
+    if [ "$nas_probe" = "ok" ]; then
+        echo "  ✓ NAS docker layer registration: ok"
+    else
+        echo "  ✗ NAS docker layer store damaged — new container creation fails (incident 2026-12-19); repair = docker storage reinit in a maintenance window"
+        ERRORS=$((ERRORS + 1))
+    fi
+    nas_loop=$(timeout 8 ssh -i "$NAS_KEY" -o BatchMode=yes -o ConnectTimeout=4 truenas_admin@192.168.0.110 'sudo -n docker ps --format "{{.Names}} {{.Status}}" | grep -c Restarting' 2>/dev/null || echo unknown)
+    if [ "$nas_loop" = "0" ]; then
+        echo "  ✓ NAS containers: none crash-looping"
+    else
+        echo "  ✗ NAS containers crash-looping ($nas_loop) — headscale/iam class"
+        ERRORS=$((ERRORS + 1))
+    fi
+fi
+# Compile fabric receivers (board + hosting01 distccd) — a dead receiver
+# silently degrades every build via distcc fallback
+for recv in 192.168.1.191 192.168.0.120; do
+    if timeout 3 bash -c "echo > /dev/tcp/$recv/3632" 2>/dev/null; then
+        echo "  ✓ distcc receiver $recv:3632 reachable"
+    else
+        echo "  ✗ distcc receiver $recv:3632 unreachable — builds fall back to localhost"
+        ERRORS=$((ERRORS + 1))
+    fi
+done
 # Forgejo control plane (forgejo.wyattau.com → 192.168.0.110:3000)
 FJ_CODE=$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 https://forgejo.wyattau.com/ 2>/dev/null || echo "000")
 if [[ "$FJ_CODE" =~ ^(200|301|302|303)$ ]]; then
@@ -621,7 +684,20 @@ else
     # source repo), so chat_id is hardcoded — it is already plaintext in
     # host_vars/common.yml. Only the token lives outside the repo.
     CHAT_ID="8905506473"
-    if [[ -f "$TELEGRAM_TOKEN_FILE" && "$CHAT_ID" != "0" ]]; then
+    # daily: the R730 config-drift alarm (the prevention plan's gap-closer)
+DRIFT_MARKER="$HOME/.cache/fleet/r730-drift.last"
+DRIFT_TODAY="$(date -u +%F)"
+if [ "$DRIFT_TODAY" != "$(cat "$DRIFT_MARKER" 2>/dev/null || echo "")" ]; then
+    mkdir -p "$(dirname "$DRIFT_MARKER")" "$HOME/.cache/fleet"
+    if ! bash "$HOME/dev/src/github.com/WyattAu/SimpleInfrastructureStack/ops/hosting/r730-drift-check.sh" >> "$HOME/.cache/fleet/r730-drift.log" 2>&1; then
+        echo "  ✗ r730 configuration DRIFTED (see ~/.cache/fleet/r730-drift.log)"
+        ERRORS=$((ERRORS + 1))
+    else
+        echo "  ✓ r730 configuration stable"
+    fi
+    echo "$DRIFT_TODAY" > "$DRIFT_MARKER"
+fi
+if [[ -f "$TELEGRAM_TOKEN_FILE" && "$CHAT_ID" != "0" ]]; then
         TOKEN=$(cat "$TELEGRAM_TOKEN_FILE")
         HOSTNAME=$(hostname)
         MSG="⚠️ sys-check: $HOSTNAME — $ERRORS check(s) failed"
@@ -632,3 +708,16 @@ else
     fi
 fi
 exit $ERRORS
+
+echo "Unit hygiene:"
+bad=0
+for u in ~/.config/systemd/user/*.service; do
+  grep -qE "ExecStart=.*target/(debug|release)/" "$u" 2>/dev/null && {
+    echo "  ✗ $(basename "$u"): ExecStart inside a cargo target dir (binary vanishes on artifact sweeps — install to ~/.local/bin)"
+    bad=$((bad+1))
+  }
+  grep -qE "^\[Service\]" "$u" && ! grep -qE "^Restart=" "$u" && ! grep -q "Type=oneshot" "$u" && {
+    echo "  ⚠ $(basename "$u"): no Restart= (dies silently — add Restart=on-failure)"
+  }
+done
+[ "$bad" -eq 0 ] && echo "  ✓ no target-dir ExecStarts"

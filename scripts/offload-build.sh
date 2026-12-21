@@ -9,6 +9,13 @@ K=~/.config/opencode/keys/hosting01-deploy-ed25519
 H=root@192.168.0.120
 SSH="ssh -i $K -o ConnectTimeout=10 $H"
 
+# sccache when available locally and on hosting01 (compile cache shared
+# across offloaded builds; round-13 item 45). Absent = plain builds.
+if command -v sccache >/dev/null 2>&1; then
+    export RUSTC_WRAPPER=sccache
+    export SCCACHE_DIR="$HOME/.cache/sccache"
+fi
+
 repo=${1:?usage: offload-build.sh <local-repo> [command...]}
 shift || true
 cmd=${*:-cargo build --release}

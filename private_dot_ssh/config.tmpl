@@ -6,7 +6,7 @@
 # ControlMaster disabled: git push channels must not multiplex through a
 # long-lived master (stuck masters wedge pushes indefinitely).
 Host git.wyattau.com
-    HostName 192.168.0.110
+    HostName 192.168.0.120
     Port 2222
     User git
     IdentityFile ~/.ssh/id_ed25519_forgejo
@@ -15,7 +15,7 @@ Host git.wyattau.com
     ControlPath none
 
 Host ssh.wyattau.com
-    HostName 192.168.0.110
+    HostName 192.168.0.120
     Port 2222
     User git
     IdentityFile ~/.ssh/id_ed25519_forgejo
@@ -25,7 +25,7 @@ Host ssh.wyattau.com
 
 # Forgejo alias
 Host forgejo
-    HostName 192.168.0.110
+    HostName 192.168.0.120
     Port 2222
     User git
     IdentityFile ~/.ssh/id_ed25519_forgejo

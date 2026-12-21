@@ -60,12 +60,14 @@
   "mcp": {
     "servers": {
       // ---- Estate standards -------------------------------------------
-      // Read-only gate server: doc_lint, spec_audit, conformance_checklist,
-      // estate_status. Wraps the canonical scripts in the standards canon
-      // (zero deps). Runtime checkout at ~/.local/share/standards-dist.
+      // Single-instance gate server: doc_lint, spec_audit,
+      // conformance_checklist, estate_status, standards_route.
+      // Rust daemon on /fast (systemd user service standards-mcp);
+      // sessions spawn a pipe client (~100 KB) instead of an interpreter.
+      // Python reference: standards-dist/mcp/standards_mcp.py (parity-tested).
       "standards": {
         "type": "local",
-        "command": ["python3", "/home/wyatt/.local/share/standards-dist/mcp/standards_mcp.py"],
+        "command": ["/fast/bin/standards-mcp", "client"],
         "disabled": false
       },
       // ---- trade-tester -----------------------------------------------

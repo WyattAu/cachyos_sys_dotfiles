@@ -7,6 +7,10 @@
 # - Cleans /tmp scratch, checkpoints opencode WAL
 # Never touches source files, ~/data, models, or a dir being written to.
 LOG="${JANITOR_LOG:-${XDG_CACHE_HOME:-$HOME/.cache}/janitor.log}"
+# Idle IO class: bulk du/rm must not stall interactive IO (2026-12-19 —
+# mass-freeze banned by inc-mass-sigstop-desktop-freeze; ionice is the
+# sanctioned pressure relief)
+ionice -c3 -p $$ >/dev/null 2>&1 || true
 SHARED_TARGET="${JANITOR_SHARED_TARGET:-${XDG_CACHE_HOME:-$HOME/.cache}/cargo-target}"
 ROOTS="${JANITOR_ROOTS:-$HOME/dev/src $HOME/dev/.targets $HOME/builds $HOME/.cargo/target}"
 
