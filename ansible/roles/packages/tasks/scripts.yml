@@ -51,6 +51,7 @@
     - estate-concept-lint.sh
     - capability-sweep.sh
     - cargo-config-janitor.sh
+    - pin-train.sh
 
 - name: Enable disk-janitor user timer (best effort — skipped where user systemd is unavailable)
   ansible.builtin.systemd:

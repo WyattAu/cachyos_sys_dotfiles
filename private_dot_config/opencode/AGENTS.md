@@ -51,38 +51,13 @@ Prefer MCP tools over guessing:
 
 ## Estate loops — clawdius (code evolution) + crawlkit (SEO/AEO)
 
-Two standard loops exist; dispatch them for a repo instead of hand-
-rolling scripts:
+Dispatch these for a repo instead of hand-rolling scripts — full
+commands live in the `clawdius`/`crawlkit` skills and repos:
 
-**clawdius evolution loop** (optimize code in a repo, verified):
-```bash
-clawdius evolve --seed <file.rs> --evaluator 'cargo test-script …' \
-  --mutator llm --sandbox --workers 4 --islands 2 \
-  --max-evaluations 200 --rng-seed 7 --print-champion
-```
-- Sandbox mode runs candidates in isolated git worktrees; the LLM
-  mutator routes through the configured provider; cost-capped via
-  ResourceGovernor. State persists to the estate.data envelope.
-- Fleet variant: `clawdius fleet work . <slug> -- 'run clawdius evolve …'`
-  dispatches it as a worktree task with collect/publish gates.
-
-**crawlkit SEO/AEO loop** (site quality + AI-engine visibility):
-```bash
-crawlkit crawl https://site.example --max-pages 200 -o crawl-out/
-crawlkit crawl https://site.example --max-pages 200 -o crawl-out2/   # later
-crawlkit compare crawl-out/ crawl-out2/ --output diff.json
-crawlkit report crawl-out/ --format html --output report.html
-```
-- Analyzers cover SEO (meta/schema/structured-data), AEO (agent
-  discovery + agent readiness for AI engines), accessibility, and
-  security headers — 271 registered analyzers.
-- Recurring: `crawlkit schedule` on a crawlkit-api server, or a
-  systemd timer running the crawl+compare pair.
-
-**When to run which**: code too slow or flaky → clawdius evolve loop.
-Public site quality/AEO visibility drifting → crawlkit loop. Both
-write estate.data-enveloped state; both are gate-compatible (fleet
-collect runs the gates).
+- code too slow or flaky → clawdius evolve loop (sandboxed, gate-compatible)
+- public site quality/AEO drifting → crawlkit loop (271 analyzers)
+- both write estate.data-enveloped state; `clawdius fleet work` is the
+  worktree task variant with collect/publish gates.
 
 **Blast-radius triage** (before choosing rigor): classify changes —
 T1 research/offline tooling → lightweight gates; T2 control-plane/risk
@@ -158,31 +133,17 @@ MUST use the estate data envelope, never a bare payload blob:
 
 ## Estate devices & access (hardware, keys, services)
 
-The homelab estate (TrueNAS NAS + R730 Proxmox + guests) has a full
-device/access map in
-`~/dev/src/github.com/WyattAu/SimpleInfrastructureStack/AGENTS.md`
-(every opencode session under that tree reads it automatically). The key
-paths: NAS `~/.ssh/id_ed25519_ferro_test` → truenas_admin@192.168.0.110;
+Full device/access map: `~/dev/src/github.com/WyattAu/SimpleInfrastructureStack/AGENTS.md`
+(reads automatically under that tree). Key paths: NAS
+`~/.ssh/id_ed25519_ferro_test` → truenas_admin@192.168.0.110;
 R730/guests `~/.config/opencode/keys/hosting01-deploy-ed25519` →
-root/wyatt@192.168.0.x; PVE/Forgejo/Cloudflare API tokens under
-`~/.config/opencode/keys/`. Never paste key contents — paths only.
+root/wyatt@192.168.0.x; API tokens under `~/.config/opencode/keys/`.
+Never paste key contents — paths only.
 
-## Compute offloading to hosting01 (R730)
-
-For cargo builds and test suites expected to exceed ~5 minutes on this
-workstation, offload to hosting01 (32 threads, 39G RAM, 3.1T scratch,
-rust 1.100) with one command:
-
-    ~/.local/bin/offload-build.sh <local-repo> [command...]
-
-Default command: `cargo build --release`. It pushes the current branch,
-syncs `/root/src/<name>` on hosting01, runs the command DETACHED there
-(never blocking this workstation), and prints the tail/scp commands for
-progress and artifacts. The exit code lands as `EXIT=n` in
-`/root/src/<name>/offload.log`. Uncommitted files stay local — commit
-for full fidelity. Build artifacts accumulate in that repo's `target/`
-on hosting01's 3.1T scratch; point `CARGO_TARGET_DIR` there if the
-repo's incremental cache matters.
+Compute offloading to hosting01: `~/.local/bin/offload-build.sh <repo> [cmd…]`
+for builds/tests > ~5 min (32 threads, 3.1T scratch; detached; EXIT=n in
+`/root/src/<name>/offload.log`) — details in `~/AGENTS.md`, which owns
+this contract.
 
 Do NOT offload: quick `cargo check` (<1 min), small single-crate tests,
 anything needing GPU, or anything with interactive prompts. Lean/lake
