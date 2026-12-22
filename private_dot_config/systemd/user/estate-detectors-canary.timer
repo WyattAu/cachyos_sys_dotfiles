@@ -1,0 +1,8 @@
+[Unit]
+Description=Monthly toolchain canary
+[Timer]
+OnCalendar=*-*-1 10:30:00
+Persistent=true
+Unit=estate-detectors-canary.service
+[Install]
+WantedBy=timers.target

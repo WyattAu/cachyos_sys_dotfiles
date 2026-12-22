@@ -1,0 +1,8 @@
+[Unit]
+Description=Estate detectors: RustSec advisory sweep (report mode)
+[Service]
+Type=oneshot
+WorkingDirectory=%h/dev/src/github.com/WyattAu/clawdius
+ExecStart=/usr/bin/bash scripts/advisory-sweep.sh
+Nice=10
+TimeoutStartSec=30min

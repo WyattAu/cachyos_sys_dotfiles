@@ -1,0 +1,9 @@
+[Unit]
+Description=Weekly RustSec advisory sweep
+[Timer]
+OnCalendar=Sun *-*-* 10:00:00
+RandomizedDelaySec=30min
+Persistent=true
+Unit=estate-detectors-advisory.service
+[Install]
+WantedBy=timers.target
