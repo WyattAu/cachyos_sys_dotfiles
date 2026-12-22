@@ -2,6 +2,7 @@
 Description=Run disk janitor every 6 hours
 
 [Timer]
+RandomizedDelaySec=300
 OnCalendar=*-*-* 00/1:30:00
 Persistent=true
 

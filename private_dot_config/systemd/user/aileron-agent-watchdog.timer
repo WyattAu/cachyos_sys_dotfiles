@@ -2,6 +2,7 @@
 Description=Run aileron-agent-watchdog every 2 minutes
 
 [Timer]
+RandomizedDelaySec=15
 OnBootSec=4min
 OnUnitActiveSec=2min
 
