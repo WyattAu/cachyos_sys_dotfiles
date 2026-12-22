@@ -1,0 +1,10 @@
+[Unit]
+Description=opencode serve (supervised, agents.slice)
+[Service]
+Slice=agents.slice
+Environment=HOME=/home/wyatt
+ExecStart=/home/wyatt/.opencode/bin/opencode serve --service
+Restart=on-failure
+RestartSec=5
+[Install]
+WantedBy=default.target
