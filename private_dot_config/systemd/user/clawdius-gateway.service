@@ -11,6 +11,12 @@ ExecStart=%h/.local/bin/clawdius-gateway --platform telegram
 EnvironmentFile=%h/.config/opencode/keys/clawdius-gateway.env
 Environment=RUST_LOG=info,clawdius=debug
 Restart=on-failure
+# Resource isolation (50-list item): the bot must survive build storms and
+# can never itself become one.
+MemoryMax=2G
+CPUWeight=200
+IOWeight=200
+MemoryHigh=1536M
 RestartSec=5s
 OOMScoreAdjust=100
 
