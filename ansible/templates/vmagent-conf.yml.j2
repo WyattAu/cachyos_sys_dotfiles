@@ -1,8 +1,9 @@
-# vmagent — scrapes local node_exporter; remote-writes to the central
-# VictoriaMetrics instance (TrueNAS). Deployed when monitoring_remote_write_url
-# is set on the host; otherwise this file is not installed.
-# NOTE: remoteWrite is passed as -remoteWrite.* CLI flags in the systemd
-# unit (vmagent does not read remoteWrite from this file).
+# vmagent — scrapes local exporters; remote-writes to the central
+# VictoriaMetrics instance (TrueNAS) and optionally a shadow replica.
+# Deployed when monitoring_remote_write_url is set on the host; otherwise
+# this file is not installed.
+# NOTE: remoteWrite targets are passed as -remoteWrite.* CLI flags in the
+# systemd unit (vmagent does not read remoteWrite from this file).
 scrape_configs:
   - job_name: node
     static_configs:
@@ -10,3 +11,20 @@ scrape_configs:
         labels:
           instance: '{{ ansible_hostname | default(inventory_hostname) }}'
     scrape_interval: 120s
+    metric_relabel_configs:
+      # Cardinality guard: labels that are unbounded by nature never enter
+      # VictoriaMetrics. Absent on node_exporter today; load-bearing as soon
+      # as cAdvisor/process exporters join this agent.
+      - action: labeldrop
+        regex: 'container_label_.*|image_id|container_id'
+
+  - job_name: vmagent
+    static_configs:
+      - targets: ['localhost:8429']
+    scrape_interval: 60s
+{% if vector_enabled | default(false) %}
+  - job_name: vector
+    static_configs:
+      - targets: ['localhost:9598']
+    scrape_interval: 60s
+{% endif %}

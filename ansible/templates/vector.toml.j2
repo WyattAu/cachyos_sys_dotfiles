@@ -1,0 +1,88 @@
+# Vector → VictoriaLogs. Managed by chezmoi/ansible; do not hand-edit.
+#
+# Schema contract (see estate observability plan):
+#   required fields: ts, host, unit, level, msg
+#   stream fields:   host, unit   (NEVER a pid, request id, path, or message)
+# Everything else is a regular log field and does not create a stream.
+data_dir = "/var/lib/vector"
+
+[sources.journald]
+type = "journald"
+current_boot_only = true
+{% if vector_journald_include_units %}
+include_units = {{ vector_journald_include_units | to_json }}
+{% endif %}
+{% if vector_journald_exclude_units %}
+exclude_units = {{ vector_journald_exclude_units | to_json }}
+{% endif %}
+
+[sources.internal_metrics]
+type = "internal_metrics"
+
+[transforms.normalize]
+type = "remap"
+inputs = ["journald"]
+source = '''
+.host = get_hostname!()
+
+# Timestamp: journald's own field when present, else ingestion time.
+.ts = now()
+if exists(.timestamp) {
+  .ts = .timestamp
+  del(.timestamp)
+}
+
+# Message: the journald source may expose it as `message` or `MESSAGE`.
+.msg = to_string(.message) ?? to_string(.MESSAGE) ?? ""
+if exists(.message) { del(.message) }
+if exists(.MESSAGE) { del(.MESSAGE) }
+
+# Unit: bounded dimension, safe as a stream field.
+.unit = to_string(.unit) ?? to_string(._SYSTEMD_UNIT) ?? "unknown"
+if exists(._SYSTEMD_UNIT) { del(._SYSTEMD_UNIT) }
+
+# Priority → level (journald uses 0..7 as PRIORITY).
+.level = to_string(.priority) ?? to_string(.PRIORITY) ?? "info"
+if exists(.priority) { del(.priority) }
+if exists(.PRIORITY) { del(.PRIORITY) }
+
+# Journal metadata that only bloats storage.
+del(._BOOT_ID)
+del(._MACHINE_ID)
+del(.__CURSOR)
+del(.__MONOTONIC_TIMESTAMP)
+del(._SOURCE_REALTIME_TIMESTAMP)
+del(._SOURCE_MONOTONIC_TIMESTAMP)
+del(._TRANSPORT)
+del(._PID)
+del(._UID)
+del(._GID)
+del(._COMM)
+del(._EXE)
+del(._CAP_EFFECTIVE)
+del(._SYSTEMD_CGROUP)
+del(._SYSTEMD_SLICE)
+'''
+
+[sinks.victorialogs]
+type = "http"
+inputs = ["normalize"]
+# _stream_fields is the cardinality contract: only host and unit become
+# streams. _time_field/_msg_field map our schema onto VictoriaLogs.
+uri = "{{ vector_victorialogs_url }}/insert/jsonline?_stream_fields=host,unit&_time_field=ts&_msg_field=msg"
+method = "post"
+compression = "none"
+encoding.codec = "json"
+framing.method = "newline_delimited"
+healthcheck.enabled = false
+request.timeout_secs = 30
+# Bounded disk buffer: a VictoriaLogs outage degrades to a backlog, never
+# to data loss or an OOM. Alert when it saturates.
+buffer.type = "disk"
+buffer.max_size = 536870912
+buffer.when_full = "block"
+
+[sinks.self_metrics]
+type = "prometheus_exporter"
+inputs = ["internal_metrics"]
+address = "127.0.0.1:9598"

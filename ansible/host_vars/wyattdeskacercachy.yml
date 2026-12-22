@@ -44,3 +44,15 @@ kernel_params:
 # Removed — CachyOS defaults are optimal for zram-based desktop.
 # Previously set swappiness=10 which defeated zram compression.
 # power-profiles-daemon handles CPU governor dynamically.
+
+# =========================================================================
+# OBSERVABILITY
+# =========================================================================
+# Log shipping to the NAS VictoriaLogs (LAN-only until a tunnel hostname
+# with an Access policy exists). Vector buffers on disk when the NAS is down.
+vector_enabled: true
+vector_victorialogs_url: "http://192.168.0.110:9428"
+
+# External deadman: this desktop is always on and is NOT the NAS, so it is
+# the right host to notice the monitoring pipeline dying.
+estate_watchdog_enabled: true

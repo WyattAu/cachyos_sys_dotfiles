@@ -124,11 +124,14 @@
         daemon_reload: yes
       ignore_errors: yes
 
+    # node_exporter is what vmagent scrapes: when remote-write is configured
+    # it MUST run or the pipeline ships nothing. Without remote-write the
+    # on-demand (sys-monitor) pattern stays.
     - name: Enable node_exporter
       systemd:
         name: prometheus-node-exporter
-        enabled: no
-        state: stopped
+        enabled: "{{ monitoring_remote_write_url | length > 0 }}"
+        state: "{{ (monitoring_remote_write_url | length > 0) | ternary('started', 'stopped') }}"
       ignore_errors: yes
 
     # --- Central monitoring (TrueNAS remote-write) ---
@@ -152,7 +155,11 @@
           Wants=network-online.target
           [Service]
           Type=simple
-          ExecStart=/usr/bin/vmagent -promscrape.config=/etc/victoriametrics/vmagent.yml -remoteWrite.url={{ monitoring_remote_write_url }}{% if monitoring_remote_write_user is defined and monitoring_remote_write_user | length > 0 %} -remoteWrite.basicAuth.username={{ monitoring_remote_write_user }} -remoteWrite.basicAuth.password={{ monitoring_remote_write_pass }}{% endif %} -remoteWrite.tmpDataPath=/var/lib/victoriametrics/vmagent-remote-write
+          # Per-URL flags are positional: every -remoteWrite.url gets its own
+          # matching basicAuth and buffer-size entries, in the same order.
+          # The shadow URL is a second, independent VictoriaMetrics replica
+          # (single-node HA = replicate writes, load-balance reads).
+          ExecStart=/usr/bin/vmagent -promscrape.config=/etc/victoriametrics/vmagent.yml -httpListenAddr=localhost:8429 -remoteWrite.url={{ monitoring_remote_write_url }}{% if monitoring_remote_write_user is defined and monitoring_remote_write_user | length > 0 %} -remoteWrite.basicAuth.username={{ monitoring_remote_write_user }} -remoteWrite.basicAuth.password={{ monitoring_remote_write_pass }}{% endif %}{% if monitoring_shadow_remote_write_url is defined and monitoring_shadow_remote_write_url | length > 0 %} -remoteWrite.url={{ monitoring_shadow_remote_write_url }}{% if monitoring_shadow_remote_write_user is defined and monitoring_shadow_remote_write_user | length > 0 %} -remoteWrite.basicAuth.username={{ monitoring_shadow_remote_write_user }} -remoteWrite.basicAuth.password={{ monitoring_shadow_remote_write_pass }}{% endif %} -remoteWrite.maxDiskUsagePerURL=5GB{% endif %} -remoteWrite.maxDiskUsagePerURL=5GB -remoteWrite.flushInterval=5s -remoteWrite.tmpDataPath=/var/lib/victoriametrics/vmagent-remote-write
           Restart=always
           RestartSec=30
           [Install]
@@ -168,6 +175,95 @@
         daemon_reload: yes
       when: monitoring_remote_write_url is defined and monitoring_remote_write_url | length > 0
       # AUDIT-KEEP: vmagent binary comes from the victoriametrics AUR pkg
+      ignore_errors: yes
+
+    # --- Log shipping: Vector → VictoriaLogs ---
+    # Opt-in per host (vector_enabled + vector_victorialogs_url in host_vars).
+    # Streams are host+unit only; see ansible/templates/vector.toml.j2.
+    - name: Install Vector
+      community.general.pacman:
+        name: vector
+        state: present
+      when: vector_enabled | default(false)
+
+    - name: Deploy Vector config
+      ansible.builtin.template:
+        src: templates/vector.toml.j2
+        dest: /etc/vector/vector.toml
+        mode: "0644"
+      when: vector_enabled | default(false)
+
+    - name: Enable Vector
+      systemd:
+        name: vector
+        enabled: yes
+        state: started
+        daemon_reload: yes
+      when: vector_enabled | default(false)
+      # AUDIT-KEEP: unit exists only after the pacman install above
+      ignore_errors: yes
+
+    # --- External deadman for the monitoring pipeline ---
+    # Runs where estate_watchdog_enabled is true (an always-on host that is
+    # NOT the NAS). If VictoriaMetrics/vmalert/alertmanager die together,
+    # this is the only thing left that can page.
+    - name: Make the observability watchdog executable
+      ansible.builtin.file:
+        path: "/home/{{ user }}/.local/share/chezmoi/scripts/observability-watchdog.sh"
+        mode: "0755"
+        owner: "{{ user }}"
+        group: "{{ user }}"
+      when: estate_watchdog_enabled | default(false)
+
+    - name: Symlink the observability watchdog to PATH
+      ansible.builtin.file:
+        src: "/home/{{ user }}/.local/share/chezmoi/scripts/observability-watchdog.sh"
+        dest: "/home/{{ user }}/.local/bin/observability-watchdog.sh"
+        state: link
+        owner: "{{ user }}"
+        group: "{{ user }}"
+        force: yes
+      when: estate_watchdog_enabled | default(false)
+
+    - name: Create estate-watchdog service
+      ansible.builtin.copy:
+        dest: /etc/systemd/system/estate-watchdog.service
+        content: |
+          [Unit]
+          Description=External deadman for the VictoriaMetrics pipeline
+          After=network-online.target
+          Wants=network-online.target
+          [Service]
+          Type=oneshot
+          Environment=VM_WRITE_URL={{ estate_watchdog_vm_url }}
+          Environment=VM_QUERY_URL={{ estate_watchdog_vm_query_url }}
+          Environment=FRESH_MAX={{ estate_watchdog_fresh_max }}
+          ExecStart=/home/{{ user }}/.local/bin/observability-watchdog.sh
+        mode: "0644"
+      when: estate_watchdog_enabled | default(false)
+
+    - name: Create estate-watchdog timer
+      ansible.builtin.copy:
+        dest: /etc/systemd/system/estate-watchdog.timer
+        content: |
+          [Unit]
+          Description=Run the observability deadman every 5 minutes
+          [Timer]
+          OnBootSec=3min
+          OnUnitActiveSec=5min
+          Persistent=true
+          [Install]
+          WantedBy=timers.target
+        mode: "0644"
+      when: estate_watchdog_enabled | default(false)
+
+    - name: Enable estate-watchdog timer
+      systemd:
+        name: estate-watchdog.timer
+        enabled: yes
+        state: started
+        daemon_reload: yes
+      when: estate_watchdog_enabled | default(false)
       ignore_errors: yes
 
     # --- sys-check periodic health monitoring ---

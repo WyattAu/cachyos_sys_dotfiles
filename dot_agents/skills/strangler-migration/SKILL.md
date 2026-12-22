@@ -1,0 +1,54 @@
+---
+name: strangler-migration
+description: Replace a running system with a new one without a big-bang cutover — dual-run and compare, switch reads, switch writes, then delete the old path. Use when migrating a service, stack, crate, config, or data store from an old implementation to a new one (e.g. Prometheus→VictoriaMetrics, promtail→Vector, one monitoring stack→another, a legacy crate→a kit), or when asked to plan a migration, write a cutover/rollback plan, or prove a replacement is equivalent before deleting the old thing.
+---
+
+# Strangler Migration
+
+Never swap a live system in one step. Grow the new one around the old
+one until the old one has nothing left to do, then delete it. Every
+phase below produces evidence; the next phase is not allowed without it.
+
+## Phases
+
+| Phase | Action | Evidence to keep | Rollback |
+|---|---|---|---|
+| 0. Contract | Write down what the old system promises: inputs, outputs, side effects, SLIs, consumers. | The contract doc / test list | n/a |
+| 1. Shadow | Run the new path in parallel, write-only or dry-run. Old path stays authoritative. | Both outputs for the same inputs | kill the new process |
+| 2. Compare | Diff old vs new outputs on real traffic (tolerance per field, not "looks similar"). | Diff report, mismatch count, accepted deltas | none needed |
+| 3. Read switch | Serve reads from the new path; keep writes on the old one. | Query/latency/error comparison | flip the read pointer back |
+| 4. Write switch | Make the new path the single writer. Old path goes read-only. | No dual-writer window, backfill verified | flip the write pointer back |
+| 5. Delete | Remove the old path, its config, its timer, its image, its docs. | Deletion commit + a `everything still green` run | restore from backup |
+
+## Invariants
+
+- **One authoritative writer at any moment.** Dual-write is allowed only in
+  phase 1–2 and only with a bounded window; two writers produce two truths.
+- **Equivalence is measured, not claimed.** Same input corpus, same
+  comparison script, recorded mismatch budget.
+- **Backfill before read switch, verify after.** Row/series counts, checksums,
+  and a spot query from each consumer.
+- **The old path is deleted in the same effort.** A migration that leaves
+  the old stack running has doubled the estate, not migrated it.
+- **Every phase has a rollback that takes minutes**, not a restore from
+  yesterday's backup.
+- **Gate on outcomes, not intentions**: the canary's error rate, not the
+  PR's approval.
+
+## Estate examples
+
+- Monitoring convergence: `infra/stacks` VictoriaMetrics is authoritative;
+  the dotfiles `truenas/` copy is the old path to delete after a diff.
+- promtail → Vector: run both against journald, compare line counts per
+  unit, switch the VictoriaLogs sink, then remove promtail.
+- Crate migration: old crate and kit both implement the trait; run the
+  conformance suite against both, switch consumers, then deprecate.
+
+## Anti-patterns
+
+- Big-bang cutover with a backup as the rollback.
+- "Temporary" dual-write that outlives the migration.
+- Comparing dashboards instead of raw outputs.
+- Deleting the old path before the new one has run a full cycle
+  (a week, a month-end, a reboot).
+- Migrating two things at once, so a failure has two possible causes.

@@ -21,6 +21,34 @@ monitoring_remote_write_url: ""
 monitoring_remote_write_user: ""
 monitoring_remote_write_pass: ""
 
+# Optional SECOND remote-write target: a shadow VictoriaMetrics replica.
+# Single-node HA = replicate writes to every replica, load-balance reads.
+# Empty = disabled (one target only).
+monitoring_shadow_remote_write_url: ""
+monitoring_shadow_remote_write_user: ""
+monitoring_shadow_remote_write_pass: ""
+
+# --- LOGS (Vector → VictoriaLogs) ---
+# Opt-in per host; requires the VictoriaLogs service on the NAS.
+# Streams are host+unit only (see ansible/templates/vector.toml.j2).
+vector_enabled: false
+vector_victorialogs_url: ""         # e.g. "http://192.168.0.110:9428"
+vector_journald_include_units: []   # empty = every unit
+vector_journald_exclude_units:
+  - systemd-journald.service
+  - systemd-journald.socket
+  - systemd-journald-dev-log.socket
+
+# --- OBSERVABILITY DEADMAN ---
+# estate-watchdog.timer checks the pipeline from OUTSIDE it and Telegrams
+# when it is down. Enable on an always-on host that is not the NAS.
+estate_watchdog_enabled: false
+# LAN endpoint while the Cloudflare tunnel for vm.wyattau.com is down;
+# switch back to https://vm.wyattau.com/api/v1/write once cloudflared runs.
+estate_watchdog_vm_url: "http://192.168.0.110:8428/api/v1/write"
+estate_watchdog_vm_query_url: "http://192.168.0.110:8428"
+estate_watchdog_fresh_max: 3600
+
 # --- SSH: WORKSTATION KEYS AUTHORIZED ON ALL HOSTS ---
 # Pubkeys only (never private). Every host running local.yml authorizes
 # these for the local user — gives the workstation fleet-wide access
