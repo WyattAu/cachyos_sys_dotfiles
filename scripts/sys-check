@@ -732,8 +732,6 @@ if [[ -f "$TELEGRAM_TOKEN_FILE" && "$CHAT_ID" != "0" ]]; then
             -d parse_mode="Markdown" >/dev/null 2>&1 || true
     fi
 fi
-exit $ERRORS
-
 echo "Unit hygiene:"
 bad=0
 for u in ~/.config/systemd/user/*.service; do
@@ -746,3 +744,5 @@ for u in ~/.config/systemd/user/*.service; do
   }
 done
 [ "$bad" -eq 0 ] && echo "  ✓ no target-dir ExecStarts"
+
+exit $ERRORS
