@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # service-catalog.sh — inventory every compose service deployed on the NAS.
 #
-# Reads each stack's compose file over SSH (sudo -n) and emits an
-# estate.data v1 envelope on stdout, or writes it to $OUT with --write.
-# Deterministic: services are sorted, JSON keys are sorted, no timestamps
-# except updated_at.
+# Reads each stack's compose file (over SSH on the NAS, or from a local
+# directory for testing) and emits an estate.data v1 envelope on stdout, or
+# writes it to $OUT with --write.
 #
-# Usage: service-catalog.sh [--write]
-# Env:   NAS_HOST, NAS_KEY, STACKS_DIR, OUT
+# Usage: service-catalog.sh [--local] [--write]
+#   --local   parse $STACKS_DIR on this machine instead of the NAS
+# Env: NAS_HOST, NAS_KEY, STACKS_DIR, OUT
 set -u
 
 NAS_HOST="${NAS_HOST:-truenas_admin@192.168.0.110}"
@@ -15,8 +15,21 @@ NAS_KEY="${NAS_KEY:-$HOME/.ssh/id_ed25519_ferro_test}"
 STACKS_DIR="${STACKS_DIR:-/mnt/pool_HDD_x2/infra/stacks/stacks}"
 OUT="${OUT:-$HOME/.local/share/chezmoi/estate/service-catalog.json}"
 
-services=$(ssh -i "$NAS_KEY" -o BatchMode=yes -o ConnectTimeout=10 \
-    "$NAS_HOST" "sudo -n python3 - '$STACKS_DIR'" <<'PY'
+mode=nas
+write=0
+for arg in "$@"; do
+    case "$arg" in
+        --local) mode=local ;;
+        --write) write=1 ;;
+        *) echo "usage: service-catalog.sh [--local] [--write]" >&2; exit 64 ;;
+    esac
+done
+
+# One parser, two execution contexts: run it locally, or feed it to the NAS
+# over ssh (`sudo -n python3 -`) so the estate has a single implementation.
+prog=$(mktemp)
+trap 'rm -f "$prog"' EXIT
+cat > "$prog" <<'PY'
 import json, os, re, sys
 
 root = sys.argv[1]
@@ -68,8 +81,18 @@ for stack in sorted(os.listdir(root)):
                 cur["ports"].append(m.group(1))
 print(json.dumps(out, sort_keys=True))
 PY
-) || { echo "service-catalog: NAS unreachable" >&2; exit 2; }
 
+if [ "$mode" = local ]; then
+    services=$(python3 "$prog" "$STACKS_DIR") || { echo "service-catalog: parse failed" >&2; exit 1; }
+    catalog_host=local
+else
+    services=$(ssh -i "$NAS_KEY" -o BatchMode=yes -o ConnectTimeout=10 \
+        "$NAS_HOST" "sudo -n python3 - '$STACKS_DIR'" < "$prog") \
+        || { echo "service-catalog: NAS unreachable" >&2; exit 2; }
+    catalog_host=truenas
+fi
+
+tmp="$(mktemp)"
 printf '%s' "$services" | python3 -c '
 import datetime, json, sys
 services = json.load(sys.stdin)
@@ -79,16 +102,16 @@ env = {
     "ver": 1,
     "kind": "estate.service-catalog",
     "updated_at": stamp,
-    "data": {"host": "truenas", "stack_root": sys.argv[1], "services": services},
+    "data": {"host": sys.argv[2], "stack_root": sys.argv[1], "services": services},
 }
 print(json.dumps(env, sort_keys=True, indent=2))
-' "$STACKS_DIR" > "/tmp/service-catalog.$$.json" || { rm -f "/tmp/service-catalog.$$.json"; exit 1; }
+' "$STACKS_DIR" "$catalog_host" > "$tmp" || { rm -f "$tmp"; exit 1; }
 
-if [ "${1:-}" = "--write" ]; then
+if [ "$write" -eq 1 ]; then
     mkdir -p "$(dirname "$OUT")"
-    mv "/tmp/service-catalog.$$.json" "$OUT"
+    mv "$tmp" "$OUT"
     echo "wrote $OUT"
 else
-    cat "/tmp/service-catalog.$$.json"
-    rm -f "/tmp/service-catalog.$$.json"
+    cat "$tmp"
+    rm -f "$tmp"
 fi
