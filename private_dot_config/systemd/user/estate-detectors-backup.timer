@@ -1,0 +1,9 @@
+[Unit]
+Description=Weekly estate backup
+[Timer]
+OnCalendar=Sun *-*-* 03:00:00
+RandomizedDelaySec=30min
+Persistent=true
+Unit=estate-detectors-backup.service
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,9 @@
+[Unit]
+Description=Estate detectors: weekly borg backup of irreplaceable state to the NAS
+[Service]
+Type=oneshot
+WorkingDirectory=%h/dev/src/github.com/WyattAu/clawdius
+ExecStart=/usr/bin/bash scripts/estate-backup.sh
+Nice=15
+IOSchedulingClass=idle
+TimeoutStartSec=2h
