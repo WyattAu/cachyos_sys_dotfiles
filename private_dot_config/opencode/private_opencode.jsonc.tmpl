@@ -88,7 +88,7 @@
       "fresco-mcp": {
         "type": "local",
         "command": ["/home/wyatt/.cargo/bin/fresco-mcp"],
-        "disabled": false
+        "disabled": true
       },
 {{- if $mcp.sg_mcp }}
       // ---- SkyGauge (WyattAu/skygauge) ----------------------------------
@@ -99,7 +99,7 @@
       "sg-mcp": {
         "type": "local",
         "command": ["/home/wyatt/.local/bin/sg-mcp"],
-        "disabled": false
+        "disabled": true
       },
 {{- end }}
 {{- if $mcp.context7 }}
@@ -158,7 +158,7 @@
       "streamformer-mcp": {
         "type": "local",
         "command": ["/home/wyatt/.local/bin/streamformer-mcp"],
-        "disabled": false
+        "disabled": true
       },
       // ---- Estate sequential-thinking-kit -------------------------------
       // Estate scratchpad (WyattAu/sequential-thinking-kit), mcp-kit-core
@@ -202,7 +202,7 @@
       "sentinel": {
         "type": "local",
         "command": ["/home/wyatt/.local/bin/mcp-sentinel", "serve"],
-        "disabled": false
+        "disabled": true
       },
 {{- end }}
 {{- if $mcp.gh_grep }}
@@ -596,7 +596,7 @@
           "/bin/bash", "-c",
           "P=$(command -v playwright-mcp 2>/dev/null || true); [ -x \"$P\" ] || P=\"$HOME/.bun/bin/playwright-mcp\"; [ -x \"$P\" ] || P=\"$HOME/.npm-global/bin/playwright-mcp\"; exec \"$P\" --browser chromium --headless"
         ],
-        "disabled": false,
+        "disabled": true,
         "timeout": { "catalog": 180000, "execution": 180000 }
       },
 {{- end }}
