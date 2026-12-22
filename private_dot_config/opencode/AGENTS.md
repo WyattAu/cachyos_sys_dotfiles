@@ -133,12 +133,22 @@ MUST use the estate data envelope, never a bare payload blob:
 
 ## Estate devices & access (hardware, keys, services)
 
-Full device/access map: `~/dev/src/github.com/WyattAu/SimpleInfrastructureStack/AGENTS.md`
-(reads automatically under that tree). Key paths: NAS
-`~/.ssh/id_ed25519_ferro_test` → truenas_admin@192.168.0.110;
-R730/guests `~/.config/opencode/keys/hosting01-deploy-ed25519` →
-root/wyatt@192.168.0.x; API tokens under `~/.config/opencode/keys/`.
-Never paste key contents — paths only.
+| Where | Address | Access | Role |
+|---|---|---|---|
+| services01 (VM 165) | 192.168.0.136 | `ssh -i ~/.config/opencode/keys/hosting01-deploy-ed25519 wyatt@192.168.0.136` | ALL services: forgejo, traefik, keycloak, monitoring, ERPNext, ocis/ferro, matrix... stacks in `/opt/stacks` |
+| hosting01 (R730 PVE) | 192.168.0.120 | same key, `root@` | hypervisor (hosts VM 165) |
+| TrueNAS NAS | 192.168.0.110 | `ssh -i ~/.ssh/id_ed25519_ferro_test truenas_admin@` | STORAGE-ONLY (zfs, restic target, shares). UI on `:81`/`:444` |
+| docker01 / docker02 | .127 / .129 | hosting01 key, `wyatt@` | tenant / staging VMs |
+| M710q / CachyOS | 192.168.1.191 | hosting01 key, `wyatt@` | build board + CI runners |
+| Workstation | 192.168.0.105 / 192.168.1.1 | local | dev machine, inter-zone router |
+
+**Push targets**: Forgejo is the canonical forge:
+`https://forgejo.wyattau.com` or the ssh alias `forgejo` (→
+192.168.0.136:2222, user git). GitHub (WyattAu) is the public mirror.
+This infrastructure repo pushes to GitHub. Pushes to Forgejo repos pass
+a **repo-lease** gate: `repo-lease acquire <repo> 240` first (the
+`ops/hosting/push-verified.sh` wrapper does it automatically).
+Never paste key contents - paths only.
 
 Compute offloading to hosting01: `~/.local/bin/offload-build.sh <repo> [cmd…]`
 for builds/tests > ~5 min (32 threads, 3.1T scratch; detached; EXIT=n in

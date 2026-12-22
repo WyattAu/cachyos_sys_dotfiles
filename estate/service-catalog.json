@@ -1,0 +1,607 @@
+{
+  "data": {
+    "host": "services01",
+    "services": [
+      {
+        "container_name": "accounting-mariadb-akaunting",
+        "image": "ghcr.io/wyattau/evergreenimageregistry/mariadb:11.8",
+        "ports": [],
+        "service": "mariadb-akaunting",
+        "stack": "accounting"
+      },
+      {
+        "container_name": "accounting-akaunting",
+        "image": "akaunting/akaunting@sha256:50940112be48a229a2f567dc50ace9886fe5b14e1fe33f0232e704d0fb96f29f",
+        "ports": [],
+        "service": "akaunting",
+        "stack": "accounting"
+      },
+      {
+        "container_name": "accounting-mariadb-exporter",
+        "image": "prom/mysqld-exporter:v0.19.0",
+        "ports": [],
+        "service": "mariadb-exporter",
+        "stack": "accounting"
+      },
+      {
+        "container_name": "authbox",
+        "image": "ghcr.io/wyattau/authbox:0.2.0",
+        "ports": [
+          "9005:9005"
+        ],
+        "service": "authbox",
+        "stack": "authbox"
+      },
+      {
+        "container_name": "calibre-web",
+        "image": "lscr.io/linuxserver/calibre-web:0.6.27",
+        "ports": [],
+        "service": "calibre-web",
+        "stack": "books"
+      },
+      {
+        "container_name": "collaboration-postgres-init",
+        "image": "busybox:1.37.0",
+        "ports": [],
+        "service": "postgres-init",
+        "stack": "collaboration"
+      },
+      {
+        "container_name": "collaboration-postgres",
+        "image": "postgres:18-alpine",
+        "ports": [
+          "5433:5432"
+        ],
+        "service": "postgres-collab",
+        "stack": "collaboration"
+      },
+      {
+        "container_name": "collaboration-synapse-init",
+        "image": "matrixdotorg/synapse:v1.161.0",
+        "ports": [],
+        "service": "synapse-init",
+        "stack": "collaboration"
+      },
+      {
+        "container_name": "collaboration-synapse-chown",
+        "image": "busybox:1.37.0",
+        "ports": [],
+        "service": "synapse-chown",
+        "stack": "collaboration"
+      },
+      {
+        "container_name": "collaboration-synapse",
+        "image": "matrixdotorg/synapse:v1.161.0",
+        "ports": [],
+        "service": "synapse",
+        "stack": "collaboration"
+      },
+      {
+        "container_name": "collaboration-element-init",
+        "image": "busybox:1.37.0",
+        "ports": [],
+        "service": "element-init",
+        "stack": "collaboration"
+      },
+      {
+        "container_name": "collaboration-element",
+        "image": "vectorim/element-web:v1.12.27",
+        "ports": [],
+        "service": "element-web",
+        "stack": "collaboration"
+      },
+      {
+        "container_name": "collaboration-hookshot",
+        "image": "ghcr.io/wyattau/matrix-hookshot:7.3.3",
+        "ports": [],
+        "service": "matrix-hookshot",
+        "stack": "collaboration"
+      },
+      {
+        "container_name": "documents-postgres-init",
+        "image": "busybox:1.37.0",
+        "ports": [],
+        "service": "paperless-db-init",
+        "stack": "documents"
+      },
+      {
+        "container_name": "documents-postgres",
+        "image": "postgres:16-alpine",
+        "ports": [],
+        "service": "paperless-postgres",
+        "stack": "documents"
+      },
+      {
+        "container_name": "documents-redis",
+        "image": "ghcr.io/wyattau/evergreenimageregistry/redis:7.4-alpine",
+        "ports": [],
+        "service": "paperless-redis",
+        "stack": "documents"
+      },
+      {
+        "container_name": "documents-webserver",
+        "image": "ghcr.io/wyattau/evergreenimageregistry/paperless-ngx:2.20.15",
+        "ports": [],
+        "service": "paperless-webserver",
+        "stack": "documents"
+      },
+      {
+        "image": "frappe/erpnext:v${ERPNEXT_VERSION}",
+        "ports": [],
+        "service": "erpnext-configurator",
+        "stack": "erpnext"
+      },
+      {
+        "image": "frappe/erpnext:v${ERPNEXT_VERSION}",
+        "ports": [],
+        "service": "erpnext-build-assets",
+        "stack": "erpnext"
+      },
+      {
+        "container_name": "erpnext-backend",
+        "image": "frappe/erpnext:v${ERPNEXT_VERSION}",
+        "ports": [],
+        "service": "erpnext-backend",
+        "stack": "erpnext"
+      },
+      {
+        "container_name": "erpnext-socketio",
+        "image": "frappe/erpnext:v${ERPNEXT_VERSION}",
+        "ports": [],
+        "service": "erpnext-socketio",
+        "stack": "erpnext"
+      },
+      {
+        "container_name": "erpnext-assets",
+        "image": "nginx:alpine",
+        "ports": [],
+        "service": "erpnext-assets",
+        "stack": "erpnext"
+      },
+      {
+        "container_name": "erpnext-scheduler",
+        "image": "frappe/erpnext:v${ERPNEXT_VERSION}",
+        "ports": [],
+        "service": "erpnext-scheduler",
+        "stack": "erpnext"
+      },
+      {
+        "container_name": "erpnext-queue-short",
+        "image": "frappe/erpnext:v${ERPNEXT_VERSION}",
+        "ports": [],
+        "service": "erpnext-queue-short",
+        "stack": "erpnext"
+      },
+      {
+        "container_name": "erpnext-mariadb",
+        "image": "ghcr.io/wyattau/evergreenimageregistry/mariadb:11.8",
+        "ports": [],
+        "service": "erpnext-mariadb",
+        "stack": "erpnext"
+      },
+      {
+        "container_name": "erpnext-redis",
+        "image": "ghcr.io/wyattau/evergreenimageregistry/redis:7.4-alpine",
+        "ports": [],
+        "service": "erpnext-redis",
+        "stack": "erpnext"
+      },
+      {
+        "container_name": "ferro-server",
+        "image": "ghcr.io/wyattau/ferro:latest",
+        "ports": [
+          "8081:8080"
+        ],
+        "service": "ferro",
+        "stack": "ferro"
+      },
+      {
+        "container_name": "postgres-ferro",
+        "image": "postgres:17-alpine",
+        "ports": [],
+        "service": "postgres-ferro",
+        "stack": "ferro"
+      },
+      {
+        "container_name": "operations-forgejo",
+        "image": "codeberg.org/forgejo/forgejo:17.0.3-rootless",
+        "ports": [],
+        "service": "forgejo",
+        "stack": "forgejo"
+      },
+      {
+        "container_name": "operations-postgres-forgejo",
+        "image": "postgres:17-alpine",
+        "ports": [
+          "5434:5432"
+        ],
+        "service": "postgres-forgejo",
+        "stack": "forgejo"
+      },
+      {
+        "container_name": "headscale-server",
+        "image": "ghcr.io/wyattau/evergreenimageregistry/headscale:0.29.2",
+        "ports": [],
+        "service": "headscale",
+        "stack": "headscale"
+      },
+      {
+        "container_name": "headscale-postgres",
+        "image": "postgres:17-alpine",
+        "ports": [],
+        "service": "headscale-postgres",
+        "stack": "headscale"
+      },
+      {
+        "container_name": "iam-postgres",
+        "image": "ghcr.io/wyattau/evergreenimageregistry/postgres:17.10",
+        "ports": [],
+        "service": "postgres-iam",
+        "stack": "iam"
+      },
+      {
+        "container_name": "iam-keycloak",
+        "image": "ghcr.io/wyattau/evergreenimageregistry/keycloak:26.6.2",
+        "ports": [],
+        "service": "keycloak",
+        "stack": "iam"
+      },
+      {
+        "container_name": "monitoring-victoriametrics-init",
+        "image": "busybox:1.37.0",
+        "ports": [],
+        "service": "victoriametrics-init",
+        "stack": "monitoring"
+      },
+      {
+        "container_name": "monitoring-victoriametrics",
+        "image": "ghcr.io/wyattau/evergreenimageregistry/victoriametrics:v1.143.0",
+        "ports": [
+          "8428:8428"
+        ],
+        "service": "victoriametrics",
+        "stack": "monitoring"
+      },
+      {
+        "container_name": "monitoring-vmalert",
+        "image": "victoriametrics/vmalert:v1.143.0",
+        "ports": [],
+        "service": "vmalert",
+        "stack": "monitoring"
+      },
+      {
+        "container_name": "monitoring-grafana",
+        "image": "ghcr.io/wyattau/evergreenimageregistry/grafana:12.2.9",
+        "ports": [],
+        "service": "grafana",
+        "stack": "monitoring"
+      },
+      {
+        "container_name": "monitoring-victorialogs",
+        "image": "ghcr.io/wyattau/evergreenimageregistry/victoria-logs:1.50.0",
+        "ports": [],
+        "service": "victorialogs",
+        "stack": "monitoring"
+      },
+      {
+        "container_name": "monitoring-promtail",
+        "image": "ghcr.io/wyattau/evergreenimageregistry/promtail:3.6.11",
+        "ports": [],
+        "service": "promtail",
+        "stack": "monitoring"
+      },
+      {
+        "container_name": "monitoring-kuma",
+        "image": "ghcr.io/wyattau/evergreenimageregistry/uptime-kuma:2.3.2",
+        "ports": [],
+        "service": "uptime-kuma",
+        "stack": "monitoring"
+      },
+      {
+        "container_name": "monitoring-cadvisor",
+        "image": "ghcr.io/wyattau/evergreenimageregistry/cadvisor:v0.57.0",
+        "ports": [],
+        "service": "cadvisor",
+        "stack": "monitoring"
+      },
+      {
+        "container_name": "monitoring-node-exporter",
+        "image": "ghcr.io/wyattau/evergreenimageregistry/node-exporter:v1.11.1",
+        "ports": [],
+        "service": "node-exporter",
+        "stack": "monitoring"
+      },
+      {
+        "container_name": "monitoring-zfs-exporter",
+        "image": "ghcr.io/wyattau/evergreenimageregistry/zfs-exporter:latest",
+        "ports": [],
+        "service": "zfs-exporter",
+        "stack": "monitoring"
+      },
+      {
+        "container_name": "monitoring-alertmanager",
+        "image": "ghcr.io/wyattau/evergreenimageregistry/alertmanager:0.32.1",
+        "ports": [],
+        "service": "alertmanager",
+        "stack": "monitoring"
+      },
+      {
+        "container_name": "monitoring-postgres-exporter-init",
+        "image": "busybox:1.37.0",
+        "ports": [],
+        "service": "postgres-exporter-init",
+        "stack": "monitoring"
+      },
+      {
+        "container_name": "monitoring-postgres-exporter",
+        "image": "prometheuscommunity/postgres-exporter:v0.17.1",
+        "ports": [],
+        "service": "postgres-exporter",
+        "stack": "monitoring"
+      },
+      {
+        "container_name": "monitoring-redis-exporter",
+        "image": "ghcr.io/wyattau/evergreenimageregistry/redis-exporter:v1.83.0",
+        "ports": [],
+        "service": "redis-exporter",
+        "stack": "monitoring"
+      },
+      {
+        "container_name": "monitoring-tempo",
+        "image": "ghcr.io/wyattau/evergreenimageregistry/tempo:2.10.5",
+        "ports": [],
+        "service": "tempo",
+        "stack": "monitoring"
+      },
+      {
+        "container_name": "monitoring-blackbox-exporter",
+        "image": "ghcr.io/wyattau/evergreenimageregistry/blackbox-exporter:v0.28.0",
+        "ports": [],
+        "service": "blackbox-exporter",
+        "stack": "monitoring"
+      },
+      {
+        "container_name": "operations-postgres-forgejo",
+        "image": "postgres:17-alpine",
+        "ports": [
+          "5434:5432"
+        ],
+        "service": "postgres-forgejo",
+        "stack": "operations"
+      },
+      {
+        "container_name": "photos-server",
+        "image": "ghcr.io/immich-app/immich-server:v2.7.5",
+        "ports": [],
+        "service": "immich-server",
+        "stack": "photos"
+      },
+      {
+        "container_name": "photos-ml",
+        "image": "ghcr.io/immich-app/immich-machine-learning:v2.7.5",
+        "ports": [],
+        "service": "immich-ml",
+        "stack": "photos"
+      },
+      {
+        "container_name": "photos-postgres",
+        "image": "ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0",
+        "ports": [],
+        "service": "immich-postgres",
+        "stack": "photos"
+      },
+      {
+        "container_name": "photos-valkey",
+        "image": "ghcr.io/wyattau/evergreenimageregistry/valkey:9.0.4",
+        "ports": [],
+        "service": "immich-valkey",
+        "stack": "photos"
+      },
+      {
+        "container_name": "project-management-postgres-init",
+        "image": "busybox:1.37.0",
+        "ports": [],
+        "service": "postgres-init",
+        "stack": "project-management"
+      },
+      {
+        "container_name": "project-management-postgres",
+        "image": "ghcr.io/wyattau/evergreenimageregistry/postgres:17.10",
+        "ports": [],
+        "service": "postgres",
+        "stack": "project-management"
+      },
+      {
+        "container_name": "project-management-rabbitmq-init",
+        "image": "rabbitmq:3.13-management",
+        "ports": [],
+        "service": "rabbitmq-init",
+        "stack": "project-management"
+      },
+      {
+        "container_name": "project-management-rabbitmq",
+        "image": "rabbitmq:3.13-management",
+        "ports": [],
+        "service": "rabbitmq",
+        "stack": "project-management"
+      },
+      {
+        "container_name": "project-management-back-init",
+        "image": "busybox:1.37.0",
+        "ports": [],
+        "service": "taiga-back-init",
+        "stack": "project-management"
+      },
+      {
+        "container_name": "project-management-back",
+        "image": "taigaio/taiga-back:latest",
+        "ports": [],
+        "service": "taiga-back",
+        "stack": "project-management"
+      },
+      {
+        "container_name": "project-management-async",
+        "image": "taigaio/taiga-back:latest",
+        "ports": [],
+        "service": "taiga-async",
+        "stack": "project-management"
+      },
+      {
+        "container_name": "project-management-front",
+        "image": "taigaio/taiga-front:latest",
+        "ports": [],
+        "service": "taiga-front",
+        "stack": "project-management"
+      },
+      {
+        "container_name": "project-management-events",
+        "image": "taigaio/taiga-events:latest",
+        "ports": [],
+        "service": "taiga-events",
+        "stack": "project-management"
+      },
+      {
+        "container_name": "project-management-protected",
+        "image": "taigaio/taiga-protected:latest",
+        "ports": [],
+        "service": "taiga-protected",
+        "stack": "project-management"
+      },
+      {
+        "container_name": "project-management-gateway",
+        "image": "nginx:alpine",
+        "ports": [],
+        "service": "taiga-gateway",
+        "stack": "project-management"
+      },
+      {
+        "container_name": "proxy-socket-proxy",
+        "image": "tecnativa/docker-socket-proxy:latest",
+        "ports": [],
+        "service": "socket-proxy",
+        "stack": "proxy"
+      },
+      {
+        "container_name": "proxy-cf-ddns",
+        "image": "favonia/cloudflare-ddns:1",
+        "ports": [],
+        "service": "cf-ddns",
+        "stack": "proxy"
+      },
+      {
+        "container_name": "proxy-traefik",
+        "image": "ghcr.io/wyattau/evergreenimageregistry/traefik:3.7.3",
+        "ports": [
+          "80:80",
+          "443:443",
+          "8448:8448"
+        ],
+        "service": "traefik",
+        "stack": "proxy"
+      },
+      {
+        "container_name": "proxy-oauth2-proxy",
+        "image": "ghcr.io/wyattau/evergreenimageregistry/oauth2-proxy:7.15.3",
+        "ports": [],
+        "service": "oauth2-proxy",
+        "stack": "proxy"
+      },
+      {
+        "container_name": "rss-db-init",
+        "image": "busybox:1.37.0",
+        "ports": [],
+        "service": "rss-db-init",
+        "stack": "rss"
+      },
+      {
+        "container_name": "rss-postgres",
+        "image": "postgres:16-alpine",
+        "ports": [],
+        "service": "postgres-rss",
+        "stack": "rss"
+      },
+      {
+        "container_name": "rss-freshrss",
+        "image": "freshrss/freshrss:1.30.0",
+        "ports": [],
+        "service": "freshrss",
+        "stack": "rss"
+      },
+      {
+        "container_name": "security-crowdsec",
+        "image": "ghcr.io/wyattau/evergreenimageregistry/crowdsec:1.7.8",
+        "ports": [],
+        "service": "crowdsec",
+        "stack": "security"
+      },
+      {
+        "container_name": "security-cf-workers-bouncer",
+        "image": "alpine:${ALPINE_VERSION}",
+        "ports": [],
+        "service": "crowdsec-cf-workers-bouncer",
+        "stack": "security"
+      },
+      {
+        "container_name": "storage-ocis-init",
+        "image": "busybox:1.37.0",
+        "ports": [],
+        "service": "ocis-init",
+        "stack": "storage"
+      },
+      {
+        "container_name": "storage-ocis",
+        "image": "ghcr.io/wyattau/evergreenimageregistry/ocis:8.0.4",
+        "ports": [],
+        "service": "ocis",
+        "stack": "storage"
+      },
+      {
+        "container_name": "storage-collaboration",
+        "image": "ghcr.io/wyattau/evergreenimageregistry/ocis:8.0.4",
+        "ports": [],
+        "service": "collaboration",
+        "stack": "storage"
+      },
+      {
+        "container_name": "storage-collabora",
+        "image": "ghcr.io/wyattau/evergreenimageregistry/collabora-online:25.04.9.4.1",
+        "ports": [],
+        "service": "collabora",
+        "stack": "storage"
+      },
+      {
+        "container_name": "infra-tunnel",
+        "image": "cloudflare/cloudflared:2026.9.1",
+        "ports": [],
+        "service": "cloudflared",
+        "stack": "tunnel"
+      },
+      {
+        "container_name": "utility-homepage",
+        "image": "ghcr.io/wyattau/evergreenimageregistry/homepage:v1.13.1",
+        "ports": [],
+        "service": "homepage",
+        "stack": "utility"
+      },
+      {
+        "container_name": "vaultwarden-server",
+        "image": "ghcr.io/wyattau/evergreenimageregistry/vaultwarden:1.36.0",
+        "ports": [],
+        "service": "vaultwarden",
+        "stack": "vaultwarden"
+      },
+      {
+        "container_name": "vpn-wireguard",
+        "image": "linuxserver/wireguard:1.0.20260223",
+        "ports": [],
+        "service": "wireguard",
+        "stack": "vpn"
+      }
+    ],
+    "stack_root": "/opt/stacks"
+  },
+  "fmt": "estate.data",
+  "kind": "estate.service-catalog",
+  "updated_at": "2026-12-22T12:46:59Z",
+  "ver": 1
+}

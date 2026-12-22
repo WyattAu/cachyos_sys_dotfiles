@@ -1,0 +1,48 @@
+# Agent roster (estate registry)
+#
+# Every agent that can act on the estate, what it may do, how it is evaluated,
+# and when it is reviewed. Agents are retired when their eval fails twice in a
+# quarter or the surface goes unused for 90 days.
+#
+# Sources: ~/.config/opencode/opencode.jsonc (defined agents) and the
+# harness subagent list. Keep this file in sync when an agent is added.
+version: 1
+owner: WyattAu
+reviewed: 2026-12-22
+review_due: 2027-03-22
+
+agents:
+  - id: main
+    surface: opencode primary agent
+    role: Full-access operator: edits, shell, webfetch, subagents.
+    permissions:
+      deny: ["sudo *", "rm -rf /", "git push * --force*", "git reset --hard"]
+      ask: ["cargo publish*", "gh release create*"]
+    eval: "Completes a bounded task end-to-end and leaves the repo in a validated state."
+    retirement: "Replaced only by a harness change; reviewed quarterly."
+
+  - id: auditor
+    surface: opencode agent (opencode.jsonc)
+    role: Security auditor. Read-only by construction.
+    permissions:
+      deny: ["edit *", "shell *", "webfetch *"]
+    eval: "Every finding carries file:line evidence, a severity and a specific fix; never modifies files."
+    retirement: "Retire if two consecutive quarters produce no accepted finding."
+
+  - id: explore
+    surface: harness subagent
+    role: Read-only search across many files, directories and naming conventions.
+    eval: "Answers a cross-file question in <=15 lines with file:line pointers, no transcript."
+    retirement: "Retire if a search task is routinely done faster inline."
+
+  - id: general
+    surface: harness subagent
+    role: Multi-step task execution and research, runs in a child session.
+    eval: "Delivers a complete artifact for a bounded task and returns a compressed result."
+    retirement: "Reviewed quarterly; retire if its tasks keep needing a follow-up to finish."
+
+  - id: re
+    surface: harness subagent
+    role: Static reverse-engineering analyst via radare2/Ghidra MCP (no shell, no edits).
+    eval: "Triages an unknown binary and names its capabilities with addresses or strings as evidence."
+    retirement: "Retire if the MCP backends are unavailable for a quarter."

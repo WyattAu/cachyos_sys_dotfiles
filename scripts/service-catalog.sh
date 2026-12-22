@@ -6,12 +6,15 @@
 # writes it to $OUT with --write.
 #
 # Usage: service-catalog.sh [--local] [--write]
-#   --local   parse $STACKS_DIR on this machine instead of the NAS
-# Env: NAS_HOST, NAS_KEY, STACKS_DIR, OUT
+#   --local   parse $STACKS_DIR on this machine instead of a remote host
+# Env: REMOTE_HOST, REMOTE_KEY, REMOTE_PREFIX (e.g. "sudo -n "), REMOTE_LABEL,
+#      STACKS_DIR, OUT
 set -u
 
-NAS_HOST="${NAS_HOST:-truenas_admin@192.168.0.110}"
-NAS_KEY="${NAS_KEY:-$HOME/.ssh/id_ed25519_ferro_test}"
+REMOTE_HOST="${REMOTE_HOST:-truenas_admin@192.168.0.110}"
+REMOTE_KEY="${REMOTE_KEY:-$HOME/.ssh/id_ed25519_ferro_test}"
+REMOTE_PREFIX="${REMOTE_PREFIX:-sudo -n }"
+REMOTE_LABEL="${REMOTE_LABEL:-truenas}"
 STACKS_DIR="${STACKS_DIR:-/mnt/pool_HDD_x2/infra/stacks/stacks}"
 OUT="${OUT:-$HOME/.local/share/chezmoi/estate/service-catalog.json}"
 
@@ -86,10 +89,10 @@ if [ "$mode" = local ]; then
     services=$(python3 "$prog" "$STACKS_DIR") || { echo "service-catalog: parse failed" >&2; exit 1; }
     catalog_host=local
 else
-    services=$(ssh -i "$NAS_KEY" -o BatchMode=yes -o ConnectTimeout=10 \
-        "$NAS_HOST" "sudo -n python3 - '$STACKS_DIR'" < "$prog") \
-        || { echo "service-catalog: NAS unreachable" >&2; exit 2; }
-    catalog_host=truenas
+    services=$(ssh -i "$REMOTE_KEY" -o BatchMode=yes -o ConnectTimeout=10 \
+        "$REMOTE_HOST" "${REMOTE_PREFIX}python3 - '$STACKS_DIR'" < "$prog") \
+        || { echo "service-catalog: remote host unreachable" >&2; exit 2; }
+    catalog_host="$REMOTE_LABEL"
 fi
 
 tmp="$(mktemp)"
