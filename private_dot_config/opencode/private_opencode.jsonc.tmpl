@@ -309,7 +309,9 @@
 {{- if $mcp.memory_kit }}
       "memory": {
         "type": "local",
-        "command": ["/home/wyatt/.local/bin/memory-kit", "serve"],
+        // single instance: socat shim (~2M) -> mcp-memory-broker (one
+        // memory-kit serve for ALL sessions; the unit owns MEMORY_FILE_PATH).
+        "command": ["socat", "STDIO", "UNIX-CONNECT:/run/user/1000/mcp-memory.sock"],
         "disabled": false,
         "timeout": { "catalog": 60000, "execution": 30000 },
         "environment": {
