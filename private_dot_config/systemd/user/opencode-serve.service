@@ -4,6 +4,9 @@ Description=opencode serve (supervised, agents.slice)
 Slice=agents.slice
 Environment=HOME=/home/wyatt
 ExecStart=/home/wyatt/.opencode/bin/opencode serve --service
+# register like a TUI-started serve so TUIs attach instead of replacing us
+ExecStartPost=-/home/wyatt/.local/bin/register-service.sh $MAINPID
+ExecStopPost=-/home/wyatt/.local/bin/deregister-service.sh $MAINPID
 Restart=on-failure
 RestartSec=5
 [Install]
