@@ -43,12 +43,17 @@ echo ">> 2. Upgrading packages..."
 sudo pacman -Syu --noconfirm
 
 echo ">> 3. Running system playbook..."
-if sudo -n true 2>/dev/null; then
+if [ -x /usr/local/sbin/sys-sync-system-playbook ]; then
+    # Root-owned wrapper; NOPASSWD scoped to this one path in
+    # /etc/sudoers.d/50-sys-sync (deployed by the playbook itself).
+    sudo -n /usr/local/sbin/sys-sync-system-playbook \
+        || echo ">> 3. system playbook failed or was not permitted"
+elif sudo -n true 2>/dev/null; then
     (cd ~/.local/share/chezmoi/ansible && sudo ansible-playbook local.yml -i localhost, --extra-vars "user=$USER")
 else
     # Non-interactive contexts (auto-sys-sync.timer) have no tty for sudo.
     # The user-space apply below still runs; privileged provisioning needs
-    # a NOPASSWD entry or a root-owned unit (ledger: fleet P1).
+    # the wrapper above (deployed on the next interactive sys-sync).
     echo ">> 3. SKIP system playbook: sudo needs a terminal in this context"
 fi
 

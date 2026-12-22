@@ -121,6 +121,29 @@
           ExecStart=/home/{{ user }}/.local/share/chezmoi/scripts/sys-sync
       when: not is_wsl
 
+    # The timer runs as the login user, which has no tty for sudo. Grant
+    # NOPASSWD for one root-owned wrapper instead of the playbook itself
+    # (ansible-playbook with free args is effectively passwordless root).
+    - name: Install privileged sys-sync wrapper
+      copy:
+        src: files/sys-sync-system-playbook
+        dest: /usr/local/sbin/sys-sync-system-playbook
+        owner: root
+        group: root
+        mode: "0755"
+      when: not is_wsl
+
+    - name: Allow the sync unit to run only the wrapper without a password
+      copy:
+        dest: /etc/sudoers.d/50-sys-sync
+        content: |
+          {{ user }} ALL=(root) NOPASSWD: /usr/local/sbin/sys-sync-system-playbook
+        owner: root
+        group: root
+        mode: "0440"
+        validate: "visudo -cf %s"
+      when: not is_wsl
+
     - name: Create Auto-Update Timer
       copy:
         dest: /etc/systemd/system/auto-sys-sync.timer

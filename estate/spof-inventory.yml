@@ -1,0 +1,84 @@
+# Single-point-of-failure inventory (estate registry)
+#
+# Every asset whose loss takes more than one service with it, with a best-effort
+# RTO and the evidence behind it. RTO/RPO are ESTIMATES unless marked measured;
+# they exist to force a number into the conversation, not to be trusted blindly.
+# Review when the topology changes (see ~/dev/.../SimpleInfrastructureStack/AGENTS.md).
+version: 1
+owner: WyattAu
+reviewed: 2026-12-22
+review_due: 2027-03-22
+
+spofs:
+  - id: services01
+    what: "VM 165 on hosting01 running ALL estate services (forgejo, traefik, keycloak, monitoring, stacks)"
+    rto_minutes: 120
+    rpo_minutes: 1440
+    rto_basis: estimate
+    mitigation: "PVE snapshot + stack backups; reboot is minutes, total loss is a restore"
+    evidence: "SimpleInfrastructureStack/AGENTS.md (services01 = ALL services)"
+
+  - id: hosting01
+    what: "R730 hypervisor hosting services01, docker01, docker02, tradebot, gpu-lab"
+    rto_minutes: 2880
+    rpo_minutes: 1440
+    rto_basis: estimate
+    mitigation: "Hardware repair path; VMs restorable on other hardware in principle"
+    evidence: "SimpleInfrastructureStack/AGENTS.md"
+
+  - id: nas-storage
+    what: "TrueNAS 192.168.0.110: ZFS pool, restic target, shares (storage-only)"
+    rto_minutes: 2880
+    rpo_minutes: 60
+    rto_basis: estimate
+    mitigation: "ZFS redundancy + offsite restic copy; SSH currently rejects the admin key (2026-12-22)"
+    evidence: "NAS is storage-only per AGENTS.md; SSH failure observed this session"
+
+  - id: tunnel-runner
+    what: "Cloudflare tunnel 4efe9873 on services01 + the Cloudflare account"
+    rto_minutes: 60
+    rpo_minutes: 0
+    rto_basis: estimate
+    mitigation: "Tunnel is a container; LAN access unaffected. Account loss is the real risk."
+    evidence: "SimpleInfrastructureStack AGENTS.md tunnel table"
+
+  - id: forgejo
+    what: "Forgejo on services01: the canonical forge for pushes and CI"
+    rto_minutes: 240
+    rpo_minutes: 1440
+    rto_basis: estimate
+    mitigation: "DB + repos backups to NAS; GitHub is a public mirror for some repos"
+    evidence: "AGENTS.md push targets; origin remotes observed this session"
+
+  - id: vault
+    what: "Vault (auto-unseal timer) + operator-held unseal material"
+    rto_minutes: 120
+    rpo_minutes: 60
+    rto_basis: estimate
+    mitigation: "vault-backup.sh + unseal keys held by the operator"
+    evidence: "scripts/vault-{unseal,backup,store}.sh"
+
+  - id: workstation
+    what: "This machine: dev tree, agent sessions, break-glass keys, SIS LAN gateway (192.168.1.1, 10.55.0.1)"
+    rto_minutes: 240
+    rpo_minutes: 0
+    rto_basis: estimate
+    mitigation: "chezmoi restores configs; keys must have offline copies (see break-glass inventory)"
+    evidence: "ip -br a on 2026-12-22: enp3s0 = 192.168.1.1/24 + 10.55.0.1/24"
+
+  - anchor: observability
+    id: observability-pipeline
+    what: "VictoriaMetrics/vmalert/alertmanager/Grafana on services01"
+    rto_minutes: 1440
+    rpo_minutes: 60
+    rto_basis: measured_anecdote
+    mitigation: "External deadman timer (estate-watchdog) is the only outside witness; it was down unnoticed before 2026-12-21"
+    evidence: "NAS+services01 stacks found partially down this session; Grafana crash-looping on the NAS stack"
+
+  - id: power-network
+    what: "Single ISP uplink / switch / power feed"
+    rto_minutes: 120
+    rpo_minutes: 0
+    rto_basis: estimate
+    mitigation: "Workstation UPS unknown; bond0 on hosting01 covers NIC failure, not power"
+    evidence: "hosting01 bond0 notes in AGENTS.md"
