@@ -53,6 +53,7 @@
     - cargo-config-janitor.sh
     - pin-train.sh
     - telemetry-ship.sh
+    - repo-lease
 
 - name: Enable disk-janitor user timer (best effort — skipped where user systemd is unavailable)
   ansible.builtin.systemd:

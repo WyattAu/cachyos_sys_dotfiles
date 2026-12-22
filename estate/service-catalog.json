@@ -4,492 +4,786 @@
     "services": [
       {
         "container_name": "accounting-mariadb-akaunting",
+        "env_files": [],
         "image": "ghcr.io/wyattau/evergreenimageregistry/mariadb:11.8",
         "ports": [],
         "service": "mariadb-akaunting",
-        "stack": "accounting"
+        "stack": "accounting",
+        "volumes": [
+          "${DATA_BASE_PATH}/accounting/mariadb-akaunting:/var/lib/mysql"
+        ]
       },
       {
         "container_name": "accounting-akaunting",
+        "env_files": [],
         "image": "akaunting/akaunting@sha256:50940112be48a229a2f567dc50ace9886fe5b14e1fe33f0232e704d0fb96f29f",
         "ports": [],
         "service": "akaunting",
-        "stack": "accounting"
+        "stack": "accounting",
+        "volumes": [
+          "${DATA_BASE_PATH}/accounting/akaunting:/var/www/html"
+        ]
       },
       {
         "container_name": "accounting-mariadb-exporter",
+        "env_files": [],
         "image": "prom/mysqld-exporter:v0.19.0",
         "ports": [],
         "service": "mariadb-exporter",
-        "stack": "accounting"
+        "stack": "accounting",
+        "volumes": []
       },
       {
         "container_name": "authbox",
+        "env_files": [
+          ".env"
+        ],
         "image": "ghcr.io/wyattau/authbox:0.2.0",
         "ports": [
           "9005:9005"
         ],
         "service": "authbox",
-        "stack": "authbox"
+        "stack": "authbox",
+        "volumes": [
+          "${DATA_BASE_PATH}/authbox:/var/lib/authbox"
+        ]
       },
       {
         "container_name": "calibre-web",
+        "env_files": [],
         "image": "lscr.io/linuxserver/calibre-web:0.6.27",
         "ports": [],
         "service": "calibre-web",
-        "stack": "books"
+        "stack": "books",
+        "volumes": [
+          "${BOOKS_DATA_DIR}:/config",
+          "${BOOKS_LIBRARY_DIR}:/books"
+        ]
       },
       {
         "container_name": "collaboration-postgres-init",
+        "env_files": [],
         "image": "busybox:1.37.0",
         "ports": [],
         "service": "postgres-init",
-        "stack": "collaboration"
+        "stack": "collaboration",
+        "volumes": [
+          "${DATA_BASE_PATH}/collaboration:/data"
+        ]
       },
       {
         "container_name": "collaboration-postgres",
+        "env_files": [],
         "image": "postgres:18-alpine",
         "ports": [
           "5433:5432"
         ],
         "service": "postgres-collab",
-        "stack": "collaboration"
+        "stack": "collaboration",
+        "volumes": [
+          "${DATA_BASE_PATH}/collaboration/postgres:/var/lib/postgresql"
+        ]
       },
       {
         "container_name": "collaboration-synapse-init",
+        "env_files": [],
         "image": "matrixdotorg/synapse:v1.161.0",
         "ports": [],
         "service": "synapse-init",
-        "stack": "collaboration"
+        "stack": "collaboration",
+        "volumes": [
+          "${DATA_BASE_PATH}/collaboration/synapse:/data"
+        ]
       },
       {
         "container_name": "collaboration-synapse-chown",
+        "env_files": [],
         "image": "busybox:1.37.0",
         "ports": [],
         "service": "synapse-chown",
-        "stack": "collaboration"
+        "stack": "collaboration",
+        "volumes": [
+          "${DATA_BASE_PATH}/collaboration/synapse:/data"
+        ]
       },
       {
         "container_name": "collaboration-synapse",
+        "env_files": [],
         "image": "matrixdotorg/synapse:v1.161.0",
         "ports": [],
         "service": "synapse",
-        "stack": "collaboration"
+        "stack": "collaboration",
+        "volumes": [
+          "${DATA_BASE_PATH}/collaboration/synapse:/data"
+        ]
       },
       {
         "container_name": "collaboration-element-init",
+        "env_files": [],
         "image": "busybox:1.37.0",
         "ports": [],
         "service": "element-init",
-        "stack": "collaboration"
+        "stack": "collaboration",
+        "volumes": [
+          "${DATA_BASE_PATH}/collaboration/element-config:/config"
+        ]
       },
       {
         "container_name": "collaboration-element",
+        "env_files": [],
         "image": "vectorim/element-web:v1.12.27",
         "ports": [],
         "service": "element-web",
-        "stack": "collaboration"
+        "stack": "collaboration",
+        "volumes": [
+          "${DATA_BASE_PATH}/collaboration/element-config/config.json:/app/config.json:ro"
+        ]
       },
       {
         "container_name": "collaboration-hookshot",
+        "env_files": [],
         "image": "ghcr.io/wyattau/matrix-hookshot:7.3.3",
         "ports": [],
         "service": "matrix-hookshot",
-        "stack": "collaboration"
+        "stack": "collaboration",
+        "volumes": [
+          "${DATA_BASE_PATH}/collaboration/hookshot:/data",
+          "./config/hookshot/config.yml:/data/config.yml:ro"
+        ]
       },
       {
         "container_name": "documents-postgres-init",
+        "env_files": [],
         "image": "busybox:1.37.0",
         "ports": [],
         "service": "paperless-db-init",
-        "stack": "documents"
+        "stack": "documents",
+        "volumes": [
+          "${DATA_BASE_PATH}/documents/postgres:/data"
+        ]
       },
       {
         "container_name": "documents-postgres",
+        "env_files": [],
         "image": "postgres:16-alpine",
         "ports": [],
         "service": "paperless-postgres",
-        "stack": "documents"
+        "stack": "documents",
+        "volumes": [
+          "${DATA_BASE_PATH}/documents/postgres:/var/lib/postgresql/data"
+        ]
       },
       {
         "container_name": "documents-redis",
+        "env_files": [],
         "image": "ghcr.io/wyattau/evergreenimageregistry/redis:7.4-alpine",
         "ports": [],
         "service": "paperless-redis",
-        "stack": "documents"
+        "stack": "documents",
+        "volumes": [
+          "${DATA_BASE_PATH}/documents/redis:/data"
+        ]
       },
       {
         "container_name": "documents-webserver",
+        "env_files": [],
         "image": "ghcr.io/wyattau/evergreenimageregistry/paperless-ngx:2.20.15",
         "ports": [],
         "service": "paperless-webserver",
-        "stack": "documents"
+        "stack": "documents",
+        "volumes": [
+          "${DATA_BASE_PATH}/documents/data:/config",
+          "${DATA_BASE_PATH}/documents/media:/data",
+          "${DATA_BASE_PATH}/documents/export:/export"
+        ]
       },
       {
+        "env_files": [],
         "image": "frappe/erpnext:v${ERPNEXT_VERSION}",
         "ports": [],
         "service": "erpnext-configurator",
-        "stack": "erpnext"
+        "stack": "erpnext",
+        "volumes": [
+          "erpnext-sites:/home/frappe/frappe-bench/sites"
+        ]
       },
       {
+        "env_files": [],
         "image": "frappe/erpnext:v${ERPNEXT_VERSION}",
         "ports": [],
         "service": "erpnext-build-assets",
-        "stack": "erpnext"
+        "stack": "erpnext",
+        "volumes": [
+          "erpnext-sites:/home/frappe/frappe-bench/sites",
+          "erpnext-logs:/home/frappe/frappe-bench/logs"
+        ]
       },
       {
         "container_name": "erpnext-backend",
+        "env_files": [],
         "image": "frappe/erpnext:v${ERPNEXT_VERSION}",
         "ports": [],
         "service": "erpnext-backend",
-        "stack": "erpnext"
+        "stack": "erpnext",
+        "volumes": [
+          "erpnext-sites:/home/frappe/frappe-bench/sites",
+          "erpnext-logs:/home/frappe/frappe-bench/logs"
+        ]
       },
       {
         "container_name": "erpnext-socketio",
+        "env_files": [],
         "image": "frappe/erpnext:v${ERPNEXT_VERSION}",
         "ports": [],
         "service": "erpnext-socketio",
-        "stack": "erpnext"
+        "stack": "erpnext",
+        "volumes": [
+          "erpnext-sites:/home/frappe/frappe-bench/sites",
+          "erpnext-logs:/home/frappe/frappe-bench/logs"
+        ]
       },
       {
         "container_name": "erpnext-assets",
+        "env_files": [],
         "image": "nginx:alpine",
         "ports": [],
         "service": "erpnext-assets",
-        "stack": "erpnext"
+        "stack": "erpnext",
+        "volumes": [
+          "./nginx-assets.conf:/etc/nginx/conf.d/default.conf:ro"
+        ]
       },
       {
         "container_name": "erpnext-scheduler",
+        "env_files": [],
         "image": "frappe/erpnext:v${ERPNEXT_VERSION}",
         "ports": [],
         "service": "erpnext-scheduler",
-        "stack": "erpnext"
+        "stack": "erpnext",
+        "volumes": [
+          "erpnext-sites:/home/frappe/frappe-bench/sites",
+          "erpnext-logs:/home/frappe/frappe-bench/logs"
+        ]
       },
       {
         "container_name": "erpnext-queue-short",
+        "env_files": [],
         "image": "frappe/erpnext:v${ERPNEXT_VERSION}",
         "ports": [],
         "service": "erpnext-queue-short",
-        "stack": "erpnext"
+        "stack": "erpnext",
+        "volumes": [
+          "erpnext-sites:/home/frappe/frappe-bench/sites",
+          "erpnext-logs:/home/frappe/frappe-bench/logs"
+        ]
       },
       {
         "container_name": "erpnext-mariadb",
+        "env_files": [],
         "image": "ghcr.io/wyattau/evergreenimageregistry/mariadb:11.8",
         "ports": [],
         "service": "erpnext-mariadb",
-        "stack": "erpnext"
+        "stack": "erpnext",
+        "volumes": [
+          "erpnext-db:/var/lib/mysql"
+        ]
       },
       {
         "container_name": "erpnext-redis",
+        "env_files": [],
         "image": "ghcr.io/wyattau/evergreenimageregistry/redis:7.4-alpine",
         "ports": [],
         "service": "erpnext-redis",
-        "stack": "erpnext"
+        "stack": "erpnext",
+        "volumes": [
+          "erpnext-redis-data:/data"
+        ]
       },
       {
         "container_name": "ferro-server",
+        "env_files": [],
         "image": "ghcr.io/wyattau/ferro:latest",
         "ports": [
           "8081:8080"
         ],
         "service": "ferro",
-        "stack": "ferro"
+        "stack": "ferro",
+        "volumes": [
+          "${DATA_BASE_PATH}/ferro/data:/data",
+          "${DATA_BASE_PATH}/ferro/cedar_policies.cedar:/etc/ferro/cedar_policies.cedar:ro",
+          "/opt/stacks/ferro/space_members.json:/etc/ferro/space_members.json:ro",
+          "${DATA_BASE_PATH}/ferro/ui-dist:/ui:ro"
+        ]
       },
       {
         "container_name": "postgres-ferro",
+        "env_files": [],
         "image": "postgres:17-alpine",
         "ports": [],
         "service": "postgres-ferro",
-        "stack": "ferro"
+        "stack": "ferro",
+        "volumes": [
+          "${DATA_BASE_PATH}/ferro/postgres:/var/lib/postgresql/data"
+        ]
       },
       {
         "container_name": "operations-forgejo",
+        "env_files": [
+          ".env"
+        ],
         "image": "codeberg.org/forgejo/forgejo:17.0.3-rootless",
         "ports": [],
         "service": "forgejo",
-        "stack": "forgejo"
+        "stack": "forgejo",
+        "volumes": []
       },
       {
         "container_name": "operations-postgres-forgejo",
+        "env_files": [],
         "image": "postgres:17-alpine",
         "ports": [
           "5434:5432"
         ],
         "service": "postgres-forgejo",
-        "stack": "forgejo"
+        "stack": "forgejo",
+        "volumes": [
+          "${DATA_BASE_PATH}/operations/postgres-forgejo:/var/lib/postgresql/data"
+        ]
       },
       {
         "container_name": "headscale-server",
+        "env_files": [],
         "image": "ghcr.io/wyattau/evergreenimageregistry/headscale:0.29.2",
         "ports": [],
         "service": "headscale",
-        "stack": "headscale"
+        "stack": "headscale",
+        "volumes": [
+          "./config/config.yaml:/etc/headscale/config.yaml:ro",
+          "./config/noise.private.key:/etc/headscale/noise.private.key:ro",
+          "./config/acls.hujson:/etc/headscale/acls.hujson:ro"
+        ]
       },
       {
         "container_name": "headscale-postgres",
+        "env_files": [],
         "image": "postgres:17-alpine",
         "ports": [],
         "service": "headscale-postgres",
-        "stack": "headscale"
+        "stack": "headscale",
+        "volumes": [
+          "${DATA_BASE_PATH}/headscale/postgres:/var/lib/postgresql/data"
+        ]
       },
       {
         "container_name": "iam-postgres",
+        "env_files": [],
         "image": "ghcr.io/wyattau/evergreenimageregistry/postgres:17.10",
         "ports": [],
         "service": "postgres-iam",
-        "stack": "iam"
+        "stack": "iam",
+        "volumes": [
+          "${DATA_BASE_PATH}/iam/postgres:/var/lib/postgresql/data"
+        ]
       },
       {
         "container_name": "iam-keycloak",
+        "env_files": [],
         "image": "ghcr.io/wyattau/evergreenimageregistry/keycloak:26.6.2",
         "ports": [],
         "service": "keycloak",
-        "stack": "iam"
+        "stack": "iam",
+        "volumes": []
       },
       {
         "container_name": "monitoring-victoriametrics-init",
+        "env_files": [],
         "image": "busybox:1.37.0",
         "ports": [],
         "service": "victoriametrics-init",
-        "stack": "monitoring"
+        "stack": "monitoring",
+        "volumes": [
+          "${DATA_BASE_PATH}/monitoring/victoriametrics:/victoria-metrics-data"
+        ]
       },
       {
         "container_name": "monitoring-victoriametrics",
+        "env_files": [],
         "image": "ghcr.io/wyattau/evergreenimageregistry/victoriametrics:v1.143.0",
         "ports": [
           "8428:8428"
         ],
         "service": "victoriametrics",
-        "stack": "monitoring"
+        "stack": "monitoring",
+        "volumes": [
+          "./victoriametrics/scrape.yml:/etc/victoriametrics/scrape.yml:ro",
+          "${DATA_BASE_PATH}/monitoring/victoriametrics:/victoria-metrics-data"
+        ]
       },
       {
         "container_name": "monitoring-vmalert",
+        "env_files": [],
         "image": "victoriametrics/vmalert:v1.143.0",
         "ports": [],
         "service": "vmalert",
-        "stack": "monitoring"
+        "stack": "monitoring",
+        "volumes": [
+          "./prometheus/alert_rules.yml:/etc/vmalert/alert_rules.yml:ro",
+          "./prometheus/recording_rules.yml:/etc/vmalert/recording_rules.yml:ro",
+          "./prometheus/backup_rules.yml:/etc/vmalert/backup_rules.yml:ro"
+        ]
       },
       {
         "container_name": "monitoring-grafana",
+        "env_files": [],
         "image": "ghcr.io/wyattau/evergreenimageregistry/grafana:12.2.9",
         "ports": [],
         "service": "grafana",
-        "stack": "monitoring"
+        "stack": "monitoring",
+        "volumes": [
+          "${DATA_BASE_PATH}/monitoring/grafana:/var/lib/grafana",
+          "./grafana/provisioning:/etc/grafana/provisioning",
+          "./grafana/grafana.ini:/etc/grafana/grafana.ini:ro"
+        ]
       },
       {
         "container_name": "monitoring-victorialogs",
+        "env_files": [],
         "image": "ghcr.io/wyattau/evergreenimageregistry/victoria-logs:1.50.0",
         "ports": [],
         "service": "victorialogs",
-        "stack": "monitoring"
+        "stack": "monitoring",
+        "volumes": [
+          "${DATA_BASE_PATH}/monitoring/victorialogs:/victoria-logs-data"
+        ]
       },
       {
         "container_name": "monitoring-promtail",
+        "env_files": [],
         "image": "ghcr.io/wyattau/evergreenimageregistry/promtail:3.6.11",
         "ports": [],
         "service": "promtail",
-        "stack": "monitoring"
+        "stack": "monitoring",
+        "volumes": [
+          "/mnt/.ix-apps/docker/containers:/docker-logs:ro",
+          "./promtail/config.yml:/etc/promtail/config.yml:ro"
+        ]
       },
       {
         "container_name": "monitoring-kuma",
+        "env_files": [],
         "image": "ghcr.io/wyattau/evergreenimageregistry/uptime-kuma:2.3.2",
         "ports": [],
         "service": "uptime-kuma",
-        "stack": "monitoring"
+        "stack": "monitoring",
+        "volumes": [
+          "${DATA_BASE_PATH}/monitoring/kuma:/app/data"
+        ]
       },
       {
         "container_name": "monitoring-cadvisor",
+        "env_files": [],
         "image": "ghcr.io/wyattau/evergreenimageregistry/cadvisor:v0.57.0",
         "ports": [],
         "service": "cadvisor",
-        "stack": "monitoring"
+        "stack": "monitoring",
+        "volumes": [
+          "/:/rootfs:ro",
+          "/var/run:/var/run:ro",
+          "/sys:/sys:ro",
+          "/var/lib/docker/:/var/lib/docker:ro",
+          "/dev/disk/:/dev/disk:ro"
+        ]
       },
       {
         "container_name": "monitoring-node-exporter",
+        "env_files": [],
         "image": "ghcr.io/wyattau/evergreenimageregistry/node-exporter:v1.11.1",
         "ports": [],
         "service": "node-exporter",
-        "stack": "monitoring"
+        "stack": "monitoring",
+        "volumes": [
+          "/proc:/host/proc:ro",
+          "/sys:/host/sys:ro",
+          "/:/rootfs:ro",
+          "${DATA_BASE_PATH}/monitoring/textfile-collector:/textfile-collector:ro"
+        ]
       },
       {
         "container_name": "monitoring-zfs-exporter",
+        "env_files": [],
         "image": "ghcr.io/wyattau/evergreenimageregistry/zfs-exporter:latest",
         "ports": [],
         "service": "zfs-exporter",
-        "stack": "monitoring"
+        "stack": "monitoring",
+        "volumes": [
+          "/dev/disk:/dev/disk:ro"
+        ]
       },
       {
         "container_name": "monitoring-alertmanager",
+        "env_files": [],
         "image": "ghcr.io/wyattau/evergreenimageregistry/alertmanager:0.32.1",
         "ports": [],
         "service": "alertmanager",
-        "stack": "monitoring"
+        "stack": "monitoring",
+        "volumes": [
+          "./alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro"
+        ]
       },
       {
         "container_name": "monitoring-postgres-exporter-init",
+        "env_files": [],
         "image": "busybox:1.37.0",
         "ports": [],
         "service": "postgres-exporter-init",
-        "stack": "monitoring"
+        "stack": "monitoring",
+        "volumes": [
+          "${DATA_BASE_PATH}/monitoring/pgpass:/pgpass"
+        ]
       },
       {
         "container_name": "monitoring-postgres-exporter",
+        "env_files": [],
         "image": "prometheuscommunity/postgres-exporter:v0.17.1",
         "ports": [],
         "service": "postgres-exporter",
-        "stack": "monitoring"
+        "stack": "monitoring",
+        "volumes": [
+          "${DATA_BASE_PATH}/monitoring/pgpass:/pgpass:ro"
+        ]
       },
       {
         "container_name": "monitoring-redis-exporter",
+        "env_files": [],
         "image": "ghcr.io/wyattau/evergreenimageregistry/redis-exporter:v1.83.0",
         "ports": [],
         "service": "redis-exporter",
-        "stack": "monitoring"
+        "stack": "monitoring",
+        "volumes": []
       },
       {
         "container_name": "monitoring-tempo",
+        "env_files": [],
         "image": "ghcr.io/wyattau/evergreenimageregistry/tempo:2.10.5",
         "ports": [],
         "service": "tempo",
-        "stack": "monitoring"
+        "stack": "monitoring",
+        "volumes": [
+          "${DATA_BASE_PATH}/monitoring/tempo:/var/tempo",
+          "./tempo/config.yml:/etc/tempo/config.yml:ro"
+        ]
       },
       {
         "container_name": "monitoring-blackbox-exporter",
+        "env_files": [],
         "image": "ghcr.io/wyattau/evergreenimageregistry/blackbox-exporter:v0.28.0",
         "ports": [],
         "service": "blackbox-exporter",
-        "stack": "monitoring"
+        "stack": "monitoring",
+        "volumes": [
+          "./blackbox/config.yml:/etc/blackbox_exporter/config.yml:ro"
+        ]
       },
       {
         "container_name": "operations-postgres-forgejo",
+        "env_files": [],
         "image": "postgres:17-alpine",
         "ports": [
           "5434:5432"
         ],
         "service": "postgres-forgejo",
-        "stack": "operations"
+        "stack": "operations",
+        "volumes": [
+          "${DATA_BASE_PATH}/operations/postgres-forgejo:/var/lib/postgresql/data"
+        ]
       },
       {
         "container_name": "photos-server",
+        "env_files": [],
         "image": "ghcr.io/immich-app/immich-server:v2.7.5",
         "ports": [],
         "service": "immich-server",
-        "stack": "photos"
+        "stack": "photos",
+        "volumes": [
+          "${DATA_BASE_PATH}/photos/upload:/usr/src/app/upload",
+          "${DATA_BASE_PATH}/photos/db:/var/lib/postgresql/data",
+          "/etc/localtime:/etc/localtime:ro"
+        ]
       },
       {
         "container_name": "photos-ml",
+        "env_files": [],
         "image": "ghcr.io/immich-app/immich-machine-learning:v2.7.5",
         "ports": [],
         "service": "immich-ml",
-        "stack": "photos"
+        "stack": "photos",
+        "volumes": [
+          "${DATA_BASE_PATH}/photos/model-cache:/cache"
+        ]
       },
       {
         "container_name": "photos-postgres",
+        "env_files": [],
         "image": "ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0",
         "ports": [],
         "service": "immich-postgres",
-        "stack": "photos"
+        "stack": "photos",
+        "volumes": [
+          "${DATA_BASE_PATH}/photos/db:/var/lib/postgresql/data"
+        ]
       },
       {
         "container_name": "photos-valkey",
+        "env_files": [],
         "image": "ghcr.io/wyattau/evergreenimageregistry/valkey:9.0.4",
         "ports": [],
         "service": "immich-valkey",
-        "stack": "photos"
+        "stack": "photos",
+        "volumes": []
       },
       {
         "container_name": "project-management-postgres-init",
+        "env_files": [],
         "image": "busybox:1.37.0",
         "ports": [],
         "service": "postgres-init",
-        "stack": "project-management"
+        "stack": "project-management",
+        "volumes": [
+          "${DATA_BASE_PATH}/project-management/postgres:/var/lib/postgresql/data"
+        ]
       },
       {
         "container_name": "project-management-postgres",
+        "env_files": [],
         "image": "ghcr.io/wyattau/evergreenimageregistry/postgres:17.10",
         "ports": [],
         "service": "postgres",
-        "stack": "project-management"
+        "stack": "project-management",
+        "volumes": [
+          "${DATA_BASE_PATH}/project-management/postgres:/var/lib/postgresql/data"
+        ]
       },
       {
         "container_name": "project-management-rabbitmq-init",
+        "env_files": [],
         "image": "rabbitmq:3.13-management",
         "ports": [],
         "service": "rabbitmq-init",
-        "stack": "project-management"
+        "stack": "project-management",
+        "volumes": []
       },
       {
         "container_name": "project-management-rabbitmq",
+        "env_files": [],
         "image": "rabbitmq:3.13-management",
         "ports": [],
         "service": "rabbitmq",
-        "stack": "project-management"
+        "stack": "project-management",
+        "volumes": [
+          "${DATA_BASE_PATH}/project-management/rabbitmq:/var/lib/rabbitmq"
+        ]
       },
       {
         "container_name": "project-management-back-init",
+        "env_files": [],
         "image": "busybox:1.37.0",
         "ports": [],
         "service": "taiga-back-init",
-        "stack": "project-management"
+        "stack": "project-management",
+        "volumes": [
+          "taiga-static-data:/taiga-static",
+          "taiga-media-data:/taiga-media"
+        ]
       },
       {
         "container_name": "project-management-back",
+        "env_files": [],
         "image": "taigaio/taiga-back:latest",
         "ports": [],
         "service": "taiga-back",
-        "stack": "project-management"
+        "stack": "project-management",
+        "volumes": [
+          "./config/taiga-back/entrypoint.sh:/taiga-back/docker/entrypoint-custom.sh:ro",
+          "taiga-static-data:/taiga-back/static",
+          "taiga-media-data:/taiga-back/media"
+        ]
       },
       {
         "container_name": "project-management-async",
+        "env_files": [],
         "image": "taigaio/taiga-back:latest",
         "ports": [],
         "service": "taiga-async",
-        "stack": "project-management"
+        "stack": "project-management",
+        "volumes": [
+          "./config/taiga-back/async_entrypoint.sh:/taiga-back/docker/async_entrypoint-custom.sh:ro",
+          "taiga-static-data:/taiga-back/static",
+          "taiga-media-data:/taiga-back/media"
+        ]
       },
       {
         "container_name": "project-management-front",
+        "env_files": [],
         "image": "taigaio/taiga-front:latest",
         "ports": [],
         "service": "taiga-front",
-        "stack": "project-management"
+        "stack": "project-management",
+        "volumes": []
       },
       {
         "container_name": "project-management-events",
+        "env_files": [],
         "image": "taigaio/taiga-events:latest",
         "ports": [],
         "service": "taiga-events",
-        "stack": "project-management"
+        "stack": "project-management",
+        "volumes": []
       },
       {
         "container_name": "project-management-protected",
+        "env_files": [],
         "image": "taigaio/taiga-protected:latest",
         "ports": [],
         "service": "taiga-protected",
-        "stack": "project-management"
+        "stack": "project-management",
+        "volumes": []
       },
       {
         "container_name": "project-management-gateway",
+        "env_files": [],
         "image": "nginx:alpine",
         "ports": [],
         "service": "taiga-gateway",
-        "stack": "project-management"
+        "stack": "project-management",
+        "volumes": [
+          "./config/taiga-gateway/taiga.conf:/etc/nginx/conf.d/default.conf:ro",
+          "taiga-static-data:/taiga/static:ro",
+          "taiga-media-data:/taiga/media:ro"
+        ]
       },
       {
         "container_name": "proxy-socket-proxy",
+        "env_files": [],
         "image": "tecnativa/docker-socket-proxy:latest",
         "ports": [],
         "service": "socket-proxy",
-        "stack": "proxy"
+        "stack": "proxy",
+        "volumes": [
+          "/var/run/docker.sock:/var/run/docker.sock:ro"
+        ]
       },
       {
         "container_name": "proxy-cf-ddns",
+        "env_files": [],
         "image": "favonia/cloudflare-ddns:1",
         "ports": [],
         "service": "cf-ddns",
-        "stack": "proxy"
+        "stack": "proxy",
+        "volumes": []
       },
       {
         "container_name": "proxy-traefik",
+        "env_files": [],
         "image": "ghcr.io/wyattau/evergreenimageregistry/traefik:3.7.3",
         "ports": [
           "80:80",
@@ -497,111 +791,187 @@
           "8448:8448"
         ],
         "service": "traefik",
-        "stack": "proxy"
+        "stack": "proxy",
+        "volumes": [
+          "${DATA_BASE_PATH}/proxy/letsencrypt:/letsencrypt",
+          "${DATA_BASE_PATH}/proxy/certs:/certs:ro",
+          "${DATA_BASE_PATH}/proxy/dynamic.yml:/dynamic/dynamic.yml:ro"
+        ]
       },
       {
         "container_name": "proxy-oauth2-proxy",
+        "env_files": [],
         "image": "ghcr.io/wyattau/evergreenimageregistry/oauth2-proxy:7.15.3",
         "ports": [],
         "service": "oauth2-proxy",
-        "stack": "proxy"
+        "stack": "proxy",
+        "volumes": []
+      },
+      {
+        "env_files": [],
+        "image": "nginx:alpine",
+        "ports": [],
+        "service": "qh-web",
+        "stack": "questhive",
+        "volumes": []
       },
       {
         "container_name": "rss-db-init",
+        "env_files": [],
         "image": "busybox:1.37.0",
         "ports": [],
         "service": "rss-db-init",
-        "stack": "rss"
+        "stack": "rss",
+        "volumes": [
+          "${DATA_BASE_PATH}/rss/postgres:/data"
+        ]
       },
       {
         "container_name": "rss-postgres",
+        "env_files": [],
         "image": "postgres:16-alpine",
         "ports": [],
         "service": "postgres-rss",
-        "stack": "rss"
+        "stack": "rss",
+        "volumes": [
+          "${DATA_BASE_PATH}/rss/postgres:/var/lib/postgresql/data"
+        ]
       },
       {
         "container_name": "rss-freshrss",
+        "env_files": [],
         "image": "freshrss/freshrss:1.30.0",
         "ports": [],
         "service": "freshrss",
-        "stack": "rss"
+        "stack": "rss",
+        "volumes": [
+          "${DATA_BASE_PATH}/rss/data:/var/www/FreshRSS/data"
+        ]
       },
       {
         "container_name": "security-crowdsec",
+        "env_files": [],
         "image": "ghcr.io/wyattau/evergreenimageregistry/crowdsec:1.7.8",
         "ports": [],
         "service": "crowdsec",
-        "stack": "security"
+        "stack": "security",
+        "volumes": [
+          "/var/run/docker.sock:/var/run/docker.sock:ro",
+          "crowdsec-config:/etc/crowdsec",
+          "crowdsec-data:/var/lib/crowdsec/data",
+          "/var/log:/hostlog:ro"
+        ]
       },
       {
         "container_name": "security-cf-workers-bouncer",
+        "env_files": [],
         "image": "alpine:${ALPINE_VERSION}",
         "ports": [],
         "service": "crowdsec-cf-workers-bouncer",
-        "stack": "security"
+        "stack": "security",
+        "volumes": [
+          "./config/workers-bouncer:/config:rw",
+          "/mnt/pool_HDD_x2/infra/bin/crowdsec-cloudflare-worker-bouncer:/usr/local/bin/crowdsec-cloudflare-worker-bouncer:ro"
+        ]
       },
       {
         "container_name": "storage-ocis-init",
+        "env_files": [],
         "image": "busybox:1.37.0",
         "ports": [],
         "service": "ocis-init",
-        "stack": "storage"
+        "stack": "storage",
+        "volumes": [
+          "${DATA_BASE_PATH}/storage/ocis-config:/etc/ocis",
+          "${DATA_BASE_PATH}/storage/ocis-data:/var/lib/ocis"
+        ]
       },
       {
         "container_name": "storage-ocis",
+        "env_files": [],
         "image": "ghcr.io/wyattau/evergreenimageregistry/ocis:8.0.4",
         "ports": [],
         "service": "ocis",
-        "stack": "storage"
+        "stack": "storage",
+        "volumes": [
+          "./config/ocis/banned-password-list.txt:/etc/ocis/banned-password-list.txt",
+          "./config/ocis/csp.yaml:/etc/ocis/csp.yaml",
+          "${DATA_BASE_PATH}/storage/ocis-config:/etc/ocis",
+          "${DATA_BASE_PATH}/storage/ocis-data:/var/lib/ocis"
+        ]
       },
       {
         "container_name": "storage-collaboration",
+        "env_files": [],
         "image": "ghcr.io/wyattau/evergreenimageregistry/ocis:8.0.4",
         "ports": [],
         "service": "collaboration",
-        "stack": "storage"
+        "stack": "storage",
+        "volumes": [
+          "${DATA_BASE_PATH}/storage/ocis-config:/etc/ocis:ro"
+        ]
       },
       {
         "container_name": "storage-collabora",
+        "env_files": [],
         "image": "ghcr.io/wyattau/evergreenimageregistry/collabora-online:25.04.9.4.1",
         "ports": [],
         "service": "collabora",
-        "stack": "storage"
+        "stack": "storage",
+        "volumes": []
       },
       {
         "container_name": "infra-tunnel",
+        "env_files": [],
         "image": "cloudflare/cloudflared:2026.9.1",
         "ports": [],
         "service": "cloudflared",
-        "stack": "tunnel"
+        "stack": "tunnel",
+        "volumes": [
+          "./config.yml:/etc/cloudflared/config.yml:ro",
+          "./credentials.json:/etc/cloudflared/credentials.json:ro"
+        ]
       },
       {
         "container_name": "utility-homepage",
+        "env_files": [],
         "image": "ghcr.io/wyattau/evergreenimageregistry/homepage:v1.13.1",
         "ports": [],
         "service": "homepage",
-        "stack": "utility"
+        "stack": "utility",
+        "volumes": [
+          "${DATA_BASE_PATH}/utility/homepage/config:/app/config",
+          "/var/run/docker.sock:/var/run/docker.sock:ro"
+        ]
       },
       {
         "container_name": "vaultwarden-server",
+        "env_files": [],
         "image": "ghcr.io/wyattau/evergreenimageregistry/vaultwarden:1.36.0",
         "ports": [],
         "service": "vaultwarden",
-        "stack": "vaultwarden"
+        "stack": "vaultwarden",
+        "volumes": [
+          "${DATA_BASE_PATH}/vaultwarden:/data"
+        ]
       },
       {
         "container_name": "vpn-wireguard",
+        "env_files": [],
         "image": "linuxserver/wireguard:1.0.20260223",
         "ports": [],
         "service": "wireguard",
-        "stack": "vpn"
+        "stack": "vpn",
+        "volumes": [
+          "${DATA_BASE_PATH}/vpn/config:/config",
+          "/lib/modules:/lib/modules:ro"
+        ]
       }
     ],
     "stack_root": "/opt/stacks"
   },
   "fmt": "estate.data",
   "kind": "estate.service-catalog",
-  "updated_at": "2026-12-22T12:46:59Z",
+  "updated_at": "2026-12-22T13:03:26Z",
   "ver": 1
 }

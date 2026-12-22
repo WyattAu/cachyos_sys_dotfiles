@@ -43,8 +43,14 @@ echo ">> 2. Upgrading packages..."
 sudo pacman -Syu --noconfirm
 
 echo ">> 3. Running system playbook..."
-cd ~/.local/share/chezmoi/ansible
-sudo ansible-playbook local.yml -i localhost, --extra-vars "user=$USER"
+if sudo -n true 2>/dev/null; then
+    (cd ~/.local/share/chezmoi/ansible && sudo ansible-playbook local.yml -i localhost, --extra-vars "user=$USER")
+else
+    # Non-interactive contexts (auto-sys-sync.timer) have no tty for sudo.
+    # The user-space apply below still runs; privileged provisioning needs
+    # a NOPASSWD entry or a root-owned unit (ledger: fleet P1).
+    echo ">> 3. SKIP system playbook: sudo needs a terminal in this context"
+fi
 
 echo ">> 4. Applying user configs..."
 chezmoi apply --force

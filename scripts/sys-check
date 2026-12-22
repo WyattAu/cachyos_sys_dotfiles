@@ -163,6 +163,28 @@ else
     ERRORS=$((ERRORS + 1))
 fi
 
+echo "Key hygiene:"
+KEYS_DIR="$HOME/.config/opencode/keys"
+if [[ -d "$KEYS_DIR" ]]; then
+    bad=0
+    while IFS= read -r k; do
+        [[ "$k" == *.pub ]] && continue   # public keys are 644 by design
+        mode=$(stat -c '%a' "$k" 2>/dev/null || echo missing)
+        if [[ "$mode" != "600" ]]; then
+            echo "  ✗ $(basename "$k"): mode $mode (expected 600)"
+            bad=$((bad + 1))
+        fi
+        age=$(( ($(date +%s) - $(stat -c '%Y' "$k")) / 86400 ))
+        if (( age > 180 )); then
+            echo "  ⚠ $(basename "$k"): ${age}d old (rotate?)"
+        fi
+    done < <(find "$KEYS_DIR" -maxdepth 1 -type f)
+    [[ "$bad" -eq 0 ]] && echo "  ✓ key files 0600"
+    ERRORS=$((ERRORS + bad))
+else
+    echo "  - no keys dir"
+fi
+
 echo "Ansible controller:"
 if command -v ansible-playbook &>/dev/null; then
     echo "  ✓ ansible-playbook"
@@ -594,6 +616,12 @@ else
 fi
 
 echo "Estate cost capture:"
+# Lease housekeeping: reap TTL-expired leases with dead holder pids
+# (repo-lease gc never touches a lease whose pid is alive).
+if command -v repo-lease >/dev/null 2>&1; then
+    repo-lease gc >/dev/null 2>&1 && echo "  ✓ repo-lease gc" || echo "  ⚠ repo-lease gc failed (non-fatal)"
+fi
+
 # Durable sink for the ECC cost-tracker's volatile /tmp ledger
 # (inc-cost-ledger-in-tmp): the hourly gate archives before the janitor
 # reaps. Registry side ingests from the archive (mk_cost.py).

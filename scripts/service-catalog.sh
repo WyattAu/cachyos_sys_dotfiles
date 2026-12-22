@@ -50,29 +50,34 @@ for stack in sorted(os.listdir(root)):
             continue
         in_services = False
         in_ports = False
+        in_volumes = False
         cur = None
         for line in lines:
             if re.match(r"^services:\s*$", line):
-                in_services, in_ports, cur = True, False, None
+                in_services, in_ports, in_volumes, cur = True, False, False, None
                 continue
             if in_services and re.match(r"^[A-Za-z]", line):
-                in_services, in_ports, cur = False, False, None
+                in_services, in_ports, in_volumes, cur = False, False, False, None
                 continue
             if not in_services:
                 continue
             m = re.match(r"^  ([A-Za-z0-9_.-]+):\s*$", line)
             if m:
-                cur = {"stack": stack, "service": m.group(1), "image": "", "ports": []}
+                cur = {"stack": stack, "service": m.group(1), "image": "", "ports": [],
+                       "volumes": [], "env_files": []}
                 out.append(cur)
-                in_ports = False
+                in_ports = in_volumes = False
                 continue
             if cur is None:
                 continue
             if re.match(r"^    ports:\s*$", line):
-                in_ports = True
+                in_ports, in_volumes = True, False
+                continue
+            if re.match(r"^    volumes:\s*$", line):
+                in_volumes, in_ports = True, False
                 continue
             if re.match(r"^    [A-Za-z0-9_.-]+:", line):
-                in_ports = False
+                in_ports = in_volumes = False
             m = re.match(r"^    image:\s*(\S+)", line)
             if m:
                 cur["image"] = m.group(1)
@@ -82,6 +87,15 @@ for stack in sorted(os.listdir(root)):
             m = re.match(r'^    - "?([0-9]+:[0-9]+)"?\s*$', line)
             if m and in_ports:
                 cur["ports"].append(m.group(1))
+            m = re.match(r"^    - (\S.*)$", line)
+            if m and in_volumes:
+                cur["volumes"].append(m.group(1).strip().strip("\"'"))
+            if re.match(r"^    env_file:", line):
+                rest = line.split(":", 1)[1].strip()
+                if rest:
+                    cur["env_files"].append(rest.strip("\"'"))
+                else:
+                    cur["env_files"].append("[list]")
 print(json.dumps(out, sort_keys=True))
 PY
 
