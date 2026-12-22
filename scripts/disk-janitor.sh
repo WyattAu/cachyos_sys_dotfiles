@@ -313,6 +313,14 @@ for pid in $(ps -eo pid,stat,comm | awk '$2 ~ /^T/ {print $1}'); do
   kill -9 "$pid" 2>/dev/null && echo "reaped orphan ($n, pid $pid, ${et}s stopped)"
 done
 
+# oom victim preference: the agent fleet is restartable, the desktop is
+# not. Raise the fleet's oom_score_adj (unprivileged increase) so a global
+# OOM picks agents first. Exact names only - pgrep -f with a pattern that
+# appears in our own command line matches ourselves (2026-12-22 lesson).
+for p in $(pgrep -x opencode; pgrep -x standards-mcp; pgrep -x memory-kit; pgrep -x aileron-mcp; pgrep -x osint-kit; pgrep -x fresco-mcp; pgrep -x streamformer-mcp; pgrep -x sg-mcp; pgrep -x sentinel; pgrep -x github-kit; pgrep -x git-kit; pgrep -x fetch-kit; pgrep -x filesystem-kit; pgrep -x duckduckgo-kit; pgrep -x time-kit; pgrep -x trade-tester; pgrep -x ibkr); do
+  echo 800 > "/proc/$p/oom_score_adj" 2>/dev/null || true
+done
+
 echo "=== after ==="
 df -h / | tail -1
 } >> "$LOG" 2>&1
