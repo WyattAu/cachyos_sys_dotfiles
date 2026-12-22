@@ -65,6 +65,17 @@ else
     echo "  - disk-alert.timer not deployed on this host"
 fi
 
+# Observability deadman timer (system unit, deployed by the monitoring role)
+if [[ -f /etc/systemd/system/estate-watchdog.timer ]]; then
+    echo "Observability deadman:"
+    if systemctl is-active --quiet estate-watchdog.timer 2>/dev/null; then
+        echo "  ✓ estate-watchdog.timer"
+    else
+        echo "  ✗ estate-watchdog.timer (unit deployed but timer inactive)"
+        ERRORS=$((ERRORS + 1))
+    fi
+fi
+
 # trendkit daily collection — only checked once the unit is provisioned
 # (installed by ansible when trendkit_enabled: true and the binary exists)
 if [[ -f /etc/systemd/system/trendkit-collect.timer ]]; then
@@ -611,7 +622,7 @@ fi
 # zfs mirror DEGRADED — both invisible to ping-level checks until breakage)
 if ping -c 1 -W 2 192.168.0.110 >/dev/null 2>&1; then
     NAS_KEY="$HOME/.ssh/id_ed25519_ferro_test"
-    nas_pool=$(timeout 8 ssh -i "$NAS_KEY" -o BatchMode=yes -o ConnectTimeout=4 truenas_admin@192.168.0.110 'zpool status 2>/dev/null | grep -cE "DEGRADED|FAULTED"' 2>/dev/null || echo unknown)
+    nas_pool=$(timeout 8 ssh -i "$NAS_KEY" -o BatchMode=yes -o ConnectTimeout=4 truenas_admin@192.168.0.110 'zpool status 2>/dev/null | grep -cE "DEGRADED|FAULTED" || true' 2>/dev/null || echo unknown)
     if [ "$nas_pool" = "0" ]; then
         echo "  ✓ NAS zpool state: ONLINE"
     else
@@ -625,7 +636,7 @@ if ping -c 1 -W 2 192.168.0.110 >/dev/null 2>&1; then
         echo "  ✗ NAS docker layer store damaged — new container creation fails (incident 2026-12-19); repair = docker storage reinit in a maintenance window"
         ERRORS=$((ERRORS + 1))
     fi
-    nas_loop=$(timeout 8 ssh -i "$NAS_KEY" -o BatchMode=yes -o ConnectTimeout=4 truenas_admin@192.168.0.110 'sudo -n docker ps --format "{{.Names}} {{.Status}}" | grep -c Restarting' 2>/dev/null || echo unknown)
+    nas_loop=$(timeout 8 ssh -i "$NAS_KEY" -o BatchMode=yes -o ConnectTimeout=4 truenas_admin@192.168.0.110 'sudo -n docker ps --format "{{.Names}} {{.Status}}" | grep -c Restarting || true' 2>/dev/null || echo unknown)
     if [ "$nas_loop" = "0" ]; then
         echo "  ✓ NAS containers: none crash-looping"
     else
@@ -647,6 +658,20 @@ done
 FJ_CODE=$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 https://forgejo.wyattau.com/ 2>/dev/null || echo "000")
 if [[ "$FJ_CODE" =~ ^(200|301|302|303)$ ]]; then
     echo "  ✓ forgejo.wyattau.com responding (HTTP $FJ_CODE)"
+    # A 200 can still be the Installation page: config/database missing after a
+    # migration. Then nothing can be pushed and the web UI lies about health.
+    FJ_TITLE=$(curl -s --max-time 5 https://forgejo.wyattau.com/ 2>/dev/null | grep -o '<title>[^<]*' | head -1)
+    if [[ "$FJ_TITLE" == *Installation* ]]; then
+        echo "  ✗ forgejo serves its INSTALLATION page (config/database missing: migration incomplete, pushes impossible)"
+        ERRORS=$((ERRORS + 1))
+    fi
+    # The shell can be up while the repo data layer is broken (HTTP 500):
+    # pushes, clones and every API call then fail even though the home page renders.
+    FJ_DATA=$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 "https://forgejo.wyattau.com/api/v1/repos/search?limit=1" 2>/dev/null || echo "000")
+    if [ "$FJ_DATA" != "200" ]; then
+        echo "  ✗ forgejo repo data unavailable (HTTP $FJ_DATA) - git push/clone will fail"
+        ERRORS=$((ERRORS + 1))
+    fi
 else
     echo "  ✗ forgejo.wyattau.com not responding (HTTP $FJ_CODE)"
     ERRORS=$((ERRORS + 1))
