@@ -1,12 +1,15 @@
 [Unit]
-Description=Clawdius gateway watchdog — restart if the Telegram poller is disconnected
+Description=Clawdius gateway watchdog — restart only when the adapter is dead, not when it is waiting out a rate limit
 [Service]
 Type=oneshot
-# The gateway process can stay "active" while its adapter thread is dead
-# (rate-limit exhaustion, silent network flap) — the process looks healthy
-# while the bot is dark. Health signal: an ESTAB connection to Telegram's
-# edge. If absent while the unit claims active, restart.
-ExecStart=/bin/bash -c 'if systemctl --user is-active --quiet clawdius-gateway && ! ss -tn state established 2>/dev/null | grep -q "149.154.166.110"; then echo "watchdog: adapter disconnected — restarting" >&2; systemctl --user restart clawdius-gateway; fi'
+# The gateway process can stay "active" while its adapter thread is dead.
+# Health signal: an ESTAB connection to Telegram's edge. BUT during the
+# adapter's own rate-limit backoff there is legitimately no socket while
+# it waits - restarting then kills the 35-min verify cycle and resets the
+# backoff (observed: 36 restarts/24h, adapter still down). So:
+#   1. if the journal shows a rate-limit wait in the last 30 min -> alive, waiting -> do nothing
+#   2. else if unit active but no Telegram socket -> restart (max once per hour)
+ExecStart=/bin/bash -c 'J="journalctl --user -u clawdius-gateway --since \"-30 min\" --no-pager -o cat"; if systemctl --user is-active --quiet clawdius-gateway && ! ss -tn state established 2>/dev/null | grep -q "149.154.166.110"; then if eval $J 2>/dev/null | grep -qiE "rate-limited|Retry after|waiting out"; then echo "watchdog: adapter alive, waiting out a rate limit - leaving it"; elif [ -f /run/user/$(id -u)/clawdius-watchdog.stamp ] && [ $(( $(date +%s) - $(stat -c %Y /run/user/$(id -u)/clawdius-watchdog.stamp) )) -lt 3600 ]; then echo "watchdog: restarted within the last hour - holding"; else echo "watchdog: adapter dead - restarting" >&2; touch /run/user/$(id -u)/clawdius-watchdog.stamp; systemctl --user restart clawdius-gateway; fi; fi'
 TimeoutStartSec=30
 [Install]
 WantedBy=default.target
