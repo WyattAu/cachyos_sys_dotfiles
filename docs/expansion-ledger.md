@@ -362,3 +362,102 @@ Infrastructure reshaping:
 - [ ] 246 IPv6 plan
 - [ ] 247 Tailscale ACLs
 - [ ] 248 TrueNAS services cleanup (storage-only)
+
+## P13 - fourth batch (249-323, discussed 2026-12-22)
+
+Markers: `[x]` done, `[~]` partial, `[ ]` next.
+
+Long-session durability:
+- [ ] 249 crash-safe tool state (resumable markers)
+- [ ] 250 turn checkpoints to a scratch branch
+- [ ] 251 durable background jobs as systemd-run units
+- [~] 252 restart forensics: no OOM in the kernel log. `opencode.log` shows SIGTERM shutdowns (`role=cli`) and repeated "port 49374 already in use" races; `opencode-serve.service` is inactive with no journal entries. Next: identify the supervisor sending SIGTERM, and cap the per-session file watchers (they walk whole dev trees)
+- [ ] 253 harness OOM watch (memory high-water per session)
+- [ ] 254 resume contract: ledger row before acting
+- [ ] 255 session replay index (session -> ledger -> worktree)
+
+NAS truth and recovery:
+- [ ] 256 read-only NAS mode while degraded
+- [ ] 257 layer-store inventory before reinit
+- [ ] 258 NAS config backup before repair
+- [ ] 259 recovery USB with keys, config, runbook
+- [ ] 260 ZFS health into the graph
+- [ ] 261 restore throughput measurement
+- [ ] 262 disk replacement runbook
+- [ ] 263 copy census per canonical repo
+
+services01 and containers:
+- [ ] 264 PVE snapshot retention policy
+- [ ] 265 image digest pinning
+- [ ] 266 compose lint
+- [ ] 267 stack dependency map
+- [ ] 268 healthcheck coverage
+- [ ] 269 restart policy audit
+- [ ] 270 log pipeline verification
+- [ ] 271 Traefik route inventory
+
+Observability and SLOs:
+- [ ] 272 SLOs with error budgets
+- [ ] 273 synthetic transactions
+- [ ] 274 alert path tests
+- [ ] 275 dashboard generated from the graph
+- [ ] 276 journal incident detector
+- [ ] 277 metrics retention policy
+
+Verification and supply chain:
+- [ ] 278 gate gap analysis (sys-check vs doctor)
+- [ ] 279 gate redundancy detector
+- [ ] 280 gate ownership metadata
+- [ ] 281 deterministic test ordering
+- [ ] 282 coverage ratchet per repo
+- [ ] 283 reproducible builds compared bit for bit
+- [ ] 284 aggregated cargo audit/deny
+- [ ] 285 unsafe budget ratchet
+- [ ] 286 unwrap/expect audit
+- [ ] 287 error-message lint
+
+Performance:
+- [ ] 288 build time per crate
+- [ ] 289 incremental vs clean benchmark
+- [ ] 290 page-cache hit rate during tests
+- [ ] 291 governor pinning during benchmarks
+- [ ] 292 bench noise reduction
+- [ ] 293 RSS soak for long-running agents
+- [ ] 294 startup time budget
+- [ ] 295 binary size budget
+
+Dependency hygiene:
+- [ ] 296 maintenance score across the dev tree
+- [ ] 297 duplicate crate versions
+- [ ] 298 yanked/unmaintained detector
+- [ ] 299 feature bloat audit
+- [ ] 300 MSRV policy
+- [ ] 301 workspace dependency unification
+- [ ] 302 dead dependency detection (udeps)
+
+Meta and efficiency:
+- [ ] 303 task templates for recurring session shapes
+- [ ] 304 context pruning by content hash
+- [ ] 305 tool-level token attribution
+- [ ] 306 standard agent handoff format
+- [ ] 307 subagent fan-out budget
+- [ ] 308 tool latency budget with progress files
+- [ ] 309 self-critique checklist before delivery
+
+Gate orchestration:
+- [ ] 310 fast/slow gate split
+- [ ] 311 pre-warmed SSH ControlMasters
+- [ ] 312 run gates on m710q/hosting01
+- [ ] 313 aggregate timers into one target
+- [ ] 314 flock between timers sharing files
+- [ ] 315 timeout escalation policy
+
+Network and infrastructure:
+- [ ] 316 mDNS/avahi policy
+- [ ] 317 Wi-Fi power-save audit
+- [ ] 318 Wake-on-LAN for m710q
+- [ ] 319 R730 fan curve
+- [ ] 320 link error counters on enp3s0
+- [ ] 321 router services inventory on 192.168.1.1
+- [ ] 322 IoT segmentation
+- [ ] 323 Tailscale subnet-router config as code
