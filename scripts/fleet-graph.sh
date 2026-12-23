@@ -47,8 +47,13 @@ EOF
                  /^Swap:/{printf "swap_total=%s\nswap_used=%s\n", $2, $3}'
 } > "$f/facts.txt" 2>/dev/null
 
-findmnt -rno TARGET,SOURCE,FSTYPE,SIZE,AVAIL,USE% -t btrfs,ext4,xfs,vfat,zfs \
+findmnt -rno TARGET,SOURCE,FSTYPE,SIZE,AVAIL,USE%,OPTIONS -t btrfs,ext4,xfs,vfat,zfs \
     2>/dev/null | head -40 > "$f/mounts.tsv"
+printf 'cmdline=%s\n' "$(cat /proc/cmdline)" >> "$f/facts.txt"
+{
+    printf 'firmware=%s\n' "$(systemd-analyze 2>/dev/null | sed -nE 's/^Startup finished in (.*)$/\1/p')"
+    systemd-analyze blame 2>/dev/null | head -10
+} > "$f/boot.txt"
 
 ip -j addr show 2>/dev/null \
     | jq '[.[] | {ifname, operstate, mtu,
@@ -115,9 +120,10 @@ for line in lines("hosts.tsv"):
 storage = []
 for line in lines("mounts.tsv"):
     cols = line.split()
-    if len(cols) >= 6:
+    if len(cols) >= 7:
         storage.append(dict(zip(
-            ("target", "source", "fstype", "size", "avail", "use"), cols[:6])))
+            ("target", "source", "fstype", "size", "avail", "use", "options"),
+            cols[:7])))
 
 env = {
     "fmt": "estate.data",
@@ -141,6 +147,7 @@ env = {
             },
             "usb": lines("usb.txt"),
             "zram": lines("zram.txt"),
+            "boot": lines("boot.txt"),
             "systemd": {
                 "failed_system": lines("failed-system.txt"),
                 "failed_user": lines("failed-user.txt"),
