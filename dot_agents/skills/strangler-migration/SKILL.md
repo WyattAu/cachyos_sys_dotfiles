@@ -44,6 +44,20 @@ phase below produces evidence; the next phase is not allowed without it.
 - Crate migration: old crate and kit both implement the trait; run the
   conformance suite against both, switch consumers, then deprecate.
 
+## Database migrations: expand-contract
+
+Schema changes follow the same strangler shape, never a single rewrite:
+
+1. **Expand**: add the new column/table/index (nullable, nothing reads it yet).
+2. **Dual-write**: write both old and new shapes; backfill in batches.
+3. **Verify**: compare old vs new for a full cycle (counts, checksums, sample diffs).
+4. **Switch reads** to the new shape.
+5. **Contract**: drop the old column/table and the dual-write code.
+
+Never rename in place: a rename is expand + backfill + switch + contract.
+Every step is independently deployable and rollback-safe, and the migration
+test runs restore-then-migrate, not migrate-on-empty.
+
 ## Anti-patterns
 
 - Big-bang cutover with a backup as the rollback.
