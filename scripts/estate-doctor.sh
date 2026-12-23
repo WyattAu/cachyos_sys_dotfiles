@@ -175,7 +175,17 @@ else
     nope cargo-target "absent"
 fi
 
-# 11. History ratchet: keep the last 200 runs and name regressions.
+# 11. Package drift: host_vars declares it, pacman should have it.
+pd="$HOME/.local/share/chezmoi/scripts/package-drift.py"
+if [ -x "$pd" ]; then
+    if timeout 120 "$pd" > "$LOG/package-drift.log" 2>&1; then
+        ok package-drift "all declared packages installed"
+    else
+        meh package-drift "declared packages missing - $LOG/package-drift.log"
+    fi
+fi
+
+# 12. History ratchet: keep the last 200 runs and name regressions.
 hist="$LOG/history.tsv"
 prev=$(tail -1 "$hist" 2>/dev/null || true)
 printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' \
