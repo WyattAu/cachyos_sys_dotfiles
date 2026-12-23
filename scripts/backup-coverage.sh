@@ -21,10 +21,12 @@ DATA_BASE_ROOT="${DATA_BASE_ROOT:-/opt/stacks}"
 [ -r "$BACKUP_SH" ] || { echo "no backup script at $BACKUP_SH" >&2; exit 2; }
 
 # Backed stack subtrees, from the job's own "$DATA_BASE/<x>" arguments.
+# shellcheck disable=SC2016  # single quotes deliberate: match the literal $DATA_BASE
 backed=$(grep -oE '\$DATA_BASE/[a-z0-9_-]+' "$BACKUP_SH" | sed 's|\$DATA_BASE/||' | sort -u | tr '\n' ' ')
 echo "data root: $DATA_BASE_ROOT"
 echo "backed subtrees (from $(basename "$BACKUP_SH")): $backed"
 
+# shellcheck disable=SC2086  # word splitting deliberate: one arg per subtree
 python3 - "$CATALOG" "$DATA_BASE_ROOT" $backed <<'PY'
 import json, sys
 catalog, data_root = sys.argv[1], sys.argv[2]

@@ -1,0 +1,305 @@
+{
+  "data": {
+    "findings": [
+      {
+        "check": "config.declared",
+        "severity": "pass",
+        "subject": "/home/wyatt/.config/opencode/opencode.jsonc",
+        "summary": "config parses; 22 servers declared"
+      },
+      {
+        "check": "config.declared",
+        "detail": "https://sentinel.invalid/mcp",
+        "severity": "pass",
+        "subject": "_sentinel",
+        "summary": "declared"
+      },
+      {
+        "check": "config.declared",
+        "detail": "/home/wyatt/dev/src/github.com/WyattAu/aileron/scripts/aileron-mcp",
+        "severity": "pass",
+        "subject": "aileron",
+        "summary": "declared"
+      },
+      {
+        "check": "config.declared",
+        "detail": "https://mcp.context7.com/mcp",
+        "severity": "pass",
+        "subject": "context7",
+        "summary": "declared"
+      },
+      {
+        "check": "config.declared",
+        "detail": "/home/wyatt/.local/bin/duckduckgo-kit serve",
+        "severity": "pass",
+        "subject": "duckduckgo-kit",
+        "summary": "declared"
+      },
+      {
+        "check": "config.declared",
+        "detail": "socat STDIO UNIX-CONNECT:/run/user/1000/mcp-fetch.sock",
+        "severity": "pass",
+        "subject": "fetch-kit",
+        "summary": "declared"
+      },
+      {
+        "check": "config.declared",
+        "detail": "/home/wyatt/.local/bin/filesystem-kit serve",
+        "severity": "pass",
+        "subject": "filesystem-kit",
+        "summary": "declared"
+      },
+      {
+        "check": "config.declared",
+        "detail": "/home/wyatt/.cargo/bin/fresco-mcp",
+        "severity": "skip",
+        "subject": "fresco-mcp",
+        "summary": "server is disabled in config"
+      },
+      {
+        "check": "config.declared",
+        "detail": "https://mcp.grep.app",
+        "severity": "pass",
+        "subject": "gh_grep",
+        "summary": "declared"
+      },
+      {
+        "check": "config.declared",
+        "detail": "socat STDIO UNIX-CONNECT:/run/user/1000/mcp-git.sock",
+        "severity": "pass",
+        "subject": "git-kit",
+        "summary": "declared"
+      },
+      {
+        "check": "config.declared",
+        "detail": "/home/wyatt/.local/bin/github-kit serve",
+        "severity": "pass",
+        "subject": "github-kit",
+        "summary": "declared"
+      },
+      {
+        "check": "config.declared",
+        "detail": "socat STDIO UNIX-CONNECT:/run/user/1000/mcp-memory.sock",
+        "severity": "pass",
+        "subject": "memory",
+        "summary": "declared"
+      },
+      {
+        "check": "config.declared",
+        "detail": "/bin/bash -c for k in shodan virustotal securitytrails censys; do f=\"$HOME/.config/opencode/keys/$k\"; if [ -s \"$f\" ]; then v=$(cat \"$f\"); export \"$(printf '%s' \"$k\" | tr '[:lower:]' '[:upper:]')_API_KEY=$v\"; fi; done; exec osint-mcp-server",
+        "severity": "pass",
+        "subject": "osint",
+        "summary": "declared"
+      },
+      {
+        "check": "config.declared",
+        "detail": "/home/wyatt/.local/bin/osint-kit serve",
+        "severity": "pass",
+        "subject": "osint-kit",
+        "summary": "declared"
+      },
+      {
+        "check": "config.declared",
+        "detail": "/bin/bash -c P=$(command -v playwright-mcp 2>/dev/null || true); [ -x \"$P\" ] || P=\"$HOME/.bun/bin/playwright-mcp\"; [ -x \"$P\" ] || P=\"$HOME/.npm-global/bin/playwright-mcp\"; exec \"$P\" --browser chromium --headless",
+        "severity": "skip",
+        "subject": "playwright",
+        "summary": "server is disabled in config"
+      },
+      {
+        "check": "config.declared",
+        "detail": "/home/wyatt/.local/bin/mcp-sentinel serve",
+        "severity": "skip",
+        "subject": "sentinel",
+        "summary": "server is disabled in config"
+      },
+      {
+        "check": "config.declared",
+        "detail": "/home/wyatt/.local/bin/sequential-thinking-kit serve",
+        "severity": "pass",
+        "subject": "sequential-thinking-kit",
+        "summary": "declared"
+      },
+      {
+        "check": "config.declared",
+        "detail": "/home/wyatt/.local/bin/sg-mcp",
+        "severity": "skip",
+        "subject": "sg-mcp",
+        "summary": "server is disabled in config"
+      },
+      {
+        "check": "config.declared",
+        "detail": "/fast/bin/standards-mcp client",
+        "severity": "pass",
+        "subject": "standards",
+        "summary": "declared"
+      },
+      {
+        "check": "config.declared",
+        "detail": "/home/wyatt/.local/bin/streamformer-mcp",
+        "severity": "skip",
+        "subject": "streamformer-mcp",
+        "summary": "server is disabled in config"
+      },
+      {
+        "check": "config.declared",
+        "detail": "/home/wyatt/.local/bin/time-kit serve",
+        "severity": "pass",
+        "subject": "time-kit",
+        "summary": "declared"
+      },
+      {
+        "check": "config.declared",
+        "detail": "/home/wyatt/dev/src/github.com/WyattAu/trade-tester/.venv/bin/python scripts/mcp_server.py",
+        "severity": "pass",
+        "subject": "trade-tester",
+        "summary": "declared"
+      },
+      {
+        "check": "config.declared",
+        "detail": "https://ai.virustotal.com/mcp",
+        "severity": "pass",
+        "subject": "virustotal",
+        "summary": "declared"
+      },
+      {
+        "check": "backend.present",
+        "detail": "[aileron-mcp] /home/wyatt/dev/src/github.com/WyattAu/aileron/target/debug/aileron-mcp missing (cleaned by a disk-cleanup...",
+        "severity": "pass",
+        "subject": "aileron",
+        "summary": "backend runs"
+      },
+      {
+        "check": "backend.present",
+        "detail": "",
+        "severity": "pass",
+        "subject": "duckduckgo-kit",
+        "summary": "backend runs"
+      },
+      {
+        "check": "backend.present",
+        "detail": "present; `--version` unsupported (exit 1): 2026/12/23 03:33:13 socat[162724] E unknown option \"--version\"; use option \"-h\"...",
+        "severity": "pass",
+        "subject": "fetch-kit",
+        "summary": "executable present"
+      },
+      {
+        "check": "backend.present",
+        "detail": "present; `--version` unsupported (exit 2): filesystem-kit 0.1.0 \u2014 estate MCP filesystem server",
+        "severity": "pass",
+        "subject": "filesystem-kit",
+        "summary": "executable present"
+      },
+      {
+        "check": "backend.present",
+        "severity": "skip",
+        "subject": "fresco-mcp",
+        "summary": "server disabled in config; backend not required"
+      },
+      {
+        "check": "backend.present",
+        "detail": "present; `--version` unsupported (exit 1): 2026/12/23 03:33:13 socat[162726] E unknown option \"--version\"; use option \"-h\"...",
+        "severity": "pass",
+        "subject": "git-kit",
+        "summary": "executable present"
+      },
+      {
+        "check": "backend.present",
+        "detail": "present; `--version` unsupported (exit 2): github-kit 0.1.0 \u2014 estate MCP GitHub server (REST)",
+        "severity": "pass",
+        "subject": "github-kit",
+        "summary": "executable present"
+      },
+      {
+        "check": "backend.present",
+        "detail": "present; `--version` unsupported (exit 1): 2026/12/23 03:33:13 socat[162728] E unknown option \"--version\"; use option \"-h\"...",
+        "severity": "pass",
+        "subject": "memory",
+        "summary": "executable present"
+      },
+      {
+        "check": "backend.present",
+        "detail": "GNU bash, version 5.3.20(1)-release (x86_64-pc-linux-gnu) Copyright (C) 2025 Free Software Foundation, Inc. License GPLv...",
+        "severity": "pass",
+        "subject": "osint",
+        "summary": "backend runs"
+      },
+      {
+        "check": "backend.present",
+        "detail": "present; `--version` unsupported (exit 2): osint-kit 0.1.0 \u2014 estate MCP OSINT server (keyless subset, 14 tools)",
+        "severity": "pass",
+        "subject": "osint-kit",
+        "summary": "executable present"
+      },
+      {
+        "check": "backend.present",
+        "severity": "skip",
+        "subject": "playwright",
+        "summary": "server disabled in config; backend not required"
+      },
+      {
+        "check": "backend.present",
+        "severity": "skip",
+        "subject": "sentinel",
+        "summary": "server disabled in config; backend not required"
+      },
+      {
+        "check": "backend.present",
+        "detail": "",
+        "severity": "pass",
+        "subject": "sequential-thinking-kit",
+        "summary": "backend runs"
+      },
+      {
+        "check": "backend.present",
+        "severity": "skip",
+        "subject": "sg-mcp",
+        "summary": "server disabled in config; backend not required"
+      },
+      {
+        "check": "backend.present",
+        "detail": "present; `--version` unsupported (exit 2): usage: standards-mcp <daemon|client|serve> [--socket PATH]",
+        "severity": "pass",
+        "subject": "standards",
+        "summary": "executable present"
+      },
+      {
+        "check": "backend.present",
+        "severity": "skip",
+        "subject": "streamformer-mcp",
+        "summary": "server disabled in config; backend not required"
+      },
+      {
+        "check": "backend.present",
+        "detail": "",
+        "severity": "pass",
+        "subject": "time-kit",
+        "summary": "backend runs"
+      },
+      {
+        "check": "backend.present",
+        "detail": "Python 3.14.10",
+        "severity": "pass",
+        "subject": "trade-tester",
+        "summary": "backend runs"
+      },
+      {
+        "check": "credential.entitled",
+        "remediation": "enable the github MCP server to check this",
+        "severity": "skip",
+        "subject": "gh-token",
+        "summary": "no declared server consumes a GitHub credential"
+      },
+      {
+        "check": "handshake.initialize",
+        "remediation": "run with --deep to spawn servers and test handshakes",
+        "severity": "skip",
+        "subject": "fleet",
+        "summary": "deep probe disabled"
+      }
+    ]
+  },
+  "fmt": "estate.data",
+  "kind": "estate.mcp-health",
+  "updated_at": "2026-12-23T03:33:13Z",
+  "ver": 1
+}

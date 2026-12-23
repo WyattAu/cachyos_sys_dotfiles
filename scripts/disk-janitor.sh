@@ -194,28 +194,11 @@ while IFS= read -r nm; do
     { sz=$(du -sh "$nm" 2>/dev/null | cut -f1); rm -rf "$nm" && echo "removed stale node_modules ($sz): $nm"; }
 done < <(find "$HOME/dev" -maxdepth 8 -type d -name node_modules -prune 2>/dev/null)
 
-# re-inject shared target-dir into cargo workspaces that don't have one.
-fixed=0
-# Word splitting is intentional here: dev checkout trees contain no spaces,
-# and the Cargo.toml discovery is bounded to maxdepth 4.
-# shellcheck disable=SC2044
-for cm in $(find "$HOME/dev/src" -maxdepth 4 -name Cargo.toml 2>/dev/null); do
-  d=$(dirname "$cm"); cfg="$d/.cargo/config.toml"
-  # only a real key line counts: comments that merely mention target-dir
-  # (e.g. fresco's "intentionally NOT set" note) defeated the old grep and
-  # let a 60G in-repo target grow (2026-11-30)
-  grep -q "^[[:space:]]*target-dir" "$cfg" 2>/dev/null && continue
-  mkdir -p "$d/.cargo"
-  printf '[build]\ntarget-dir = "%s"\n' "$SHARED_TARGET" > "$cfg" && fixed=$((fixed+1))
-  # the absolute path is machine-specific — keep it out of git locally
-  # (.git/info/exclude is invisible to CI and survives `git add -A`)
-  repo=$(git -C "$d" rev-parse --show-toplevel 2>/dev/null)
-  if [ -n "$repo" ]; then
-    ex="$repo/.git/info/exclude"
-    grep -qxF ".cargo/config.toml" "$ex" 2>/dev/null || echo ".cargo/config.toml" >> "$ex"
-  fi
-done
-echo "target-dir injected into $fixed repos"
+# NOTE: no per-repo cargo target-dir injection here any more. It created
+# untracked .cargo/config.toml clobbers in every workspace, which sys-check
+# replayed as inc-accessctl-cargo-target-abs-path (absolute host paths break
+# CI runners). The shared target dir is owned by environment.d
+# (CARGO_TARGET_DIR), not by the janitor.
 
 # /tmp hygiene
 find /tmp/opencode -maxdepth 1 -mindepth 1 -mtime +1 -exec rm -rf {} \; 2>/dev/null
