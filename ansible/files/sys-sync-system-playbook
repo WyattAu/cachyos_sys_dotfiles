@@ -1,0 +1,11 @@
+#!/bin/bash
+# sys-sync-system-playbook - the privileged half of sys-sync.
+#
+# Deployed root-owned by ansible. The auto-sys-sync unit runs as the
+# login user and invokes exactly this path via `sudo -n`; sudoers grants
+# NOPASSWD for this one command only (/etc/sudoers.d/50-sys-sync).
+set -euo pipefail
+
+user="${SUDO_USER:-wyatt}"
+cd "/home/$user/.local/share/chezmoi/ansible"
+exec ansible-playbook local.yml -i localhost, --extra-vars "user=$user"

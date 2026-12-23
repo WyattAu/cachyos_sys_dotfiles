@@ -1,0 +1,9 @@
+[Unit]
+Description=Run fleet-watch every minute
+[Timer]
+RandomizedDelaySec=10
+OnCalendar=*-*-* *:*:00
+AccuracySec=15s
+Persistent=false
+[Install]
+WantedBy=timers.target
