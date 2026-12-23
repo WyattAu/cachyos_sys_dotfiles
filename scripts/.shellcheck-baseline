@@ -1,0 +1,15 @@
+break-glass-inventory.sh SC2015
+capability-sweep.sh SC2012
+capability-sweep.sh SC2034
+fleet-graph.sh SC1091
+gate-inventory.sh SC2012
+host-diff.sh SC2016
+host-diff.sh SC2059
+host-diff.sh SC2086
+mcp-probe.sh SC2034
+pin-train.sh SC2337
+switch-agents-slice.sh SC2086
+sys-check SC2012
+sys-check SC2038
+sys-check SC2295
+vm-setup.sh SC2162
