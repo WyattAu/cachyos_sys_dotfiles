@@ -1,0 +1,7 @@
+[Unit]
+Description=Daily monetization pipeline scan (intel refresh + need-radar run, commit only)
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/pipeline-scan.sh
+TimeoutStartSec=20min
