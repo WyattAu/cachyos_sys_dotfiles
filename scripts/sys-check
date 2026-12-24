@@ -65,6 +65,18 @@ else
     echo "  - disk-alert.timer not deployed on this host"
 fi
 
+# need-radar weekly estate scan — same policy: only enforced where deployed
+if [[ -f "$HOME/.config/systemd/user/need-radar.timer" ]]; then
+    if systemctl --user is-active --quiet need-radar.timer 2>/dev/null; then
+        echo "  ✓ need-radar.timer"
+    else
+        echo "  ✗ need-radar.timer (unit deployed but timer inactive)"
+        ERRORS=$((ERRORS + 1))
+    fi
+else
+    echo "  - need-radar.timer not deployed on this host"
+fi
+
 # Observability deadman timer (system unit, deployed by the monitoring role)
 if [[ -f /etc/systemd/system/estate-watchdog.timer ]]; then
     echo "Observability deadman:"
