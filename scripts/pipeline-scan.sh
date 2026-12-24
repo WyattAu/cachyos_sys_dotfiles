@@ -48,6 +48,23 @@ if [ -d "$MINER" ]; then
     cd "$RADAR" || exit 1
 fi
 
+# Weekly what-paid: Mondays only (revenue digests feed the radar run below).
+# DB URL via key file (0600, estate-keys pattern); dormant until it exists.
+PAYKIT="$HOME/dev/src/github.com/WyattAu/pay-kit"
+if [ "$(date +%u)" = "1" ] && [ -f "$HOME/.config/opencode/keys/ledger-db-url" ] && [ -d "$PAYKIT" ]; then
+    cd "$PAYKIT" || exit 1
+    echo "$(date -Is) what-paid: weekly report" >> "$LOG"
+    DATABASE_URL="$(cat "$HOME/.config/opencode/keys/ledger-db-url")" \
+        cargo run -q -p what-paid >> "$LOG" 2>&1 \
+        || echo "$(date -Is) what-paid: failed (db unreachable?)" >> "$LOG"
+    git add intel >> "$LOG" 2>&1
+    if ! git diff --cached --quiet; then
+        git commit -q -m "chore: what-paid digests $TODAY" >> "$LOG" 2>&1 \
+            && echo "$(date -Is) what-paid digests committed" >> "$LOG"
+    fi
+    cd "$RADAR" || exit 1
+fi
+
 echo "$(date -Is) radar: run" >> "$LOG"
 cargo run -q -p need-radar -- run >> "$LOG" 2>&1
 
