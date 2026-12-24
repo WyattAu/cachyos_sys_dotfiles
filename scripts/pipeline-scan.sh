@@ -33,6 +33,21 @@ cd "$RADAR" || exit 1
 echo "$(date -Is) intel: refreshing digests" >> "$LOG"
 make intel >> "$LOG" 2>&1
 
+# problem-miner digests land BEFORE the radar run so the run sees them
+# (need-radar intel_globs points at problem-miner/intel/*.md). Daily, cap 40.
+MINER="$HOME/dev/src/github.com/WyattAu/problem-miner"
+if [ -d "$MINER" ]; then
+    cd "$MINER" || exit 1
+    echo "$(date -Is) miner: run cap 40" >> "$LOG"
+    cargo run -q -p problem-miner -- run --cap 40 >> "$LOG" 2>&1
+    git add intel >> "$LOG" 2>&1
+    if ! git diff --cached --quiet; then
+        git commit -q -m "chore: miner digests $TODAY" >> "$LOG" 2>&1 \
+            && echo "$(date -Is) miner digests committed" >> "$LOG"
+    fi
+    cd "$RADAR" || exit 1
+fi
+
 echo "$(date -Is) radar: run" >> "$LOG"
 cargo run -q -p need-radar -- run >> "$LOG" 2>&1
 
