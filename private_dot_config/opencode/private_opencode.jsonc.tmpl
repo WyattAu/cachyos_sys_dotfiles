@@ -53,6 +53,29 @@
         "mimo-v2.5": { "name": "MiMo-V2.5" },
         "mimo-v2.5-pro": { "name": "MiMo-V2.5 Pro" }
       }
+    },
+    // Estate provider-relay (github.com/WyattAu/provider-relay): local
+    // OpenAI-compatible router on loopback, systemd user service with
+    // roster at ~/.config/provider-relay/roster.toml. The relay rewrites
+    // Authorization with the roster key, so the client key below is a
+    // dummy — it grants nothing and the listener is loopback-only.
+    // Discovery reads /v1/models every 10 min; explicit models carry
+    // catalog limits (models.dev: glm-4.5-flash 131072,
+    // glm-4.7-flash 202752).
+    "relay": {
+      "name": "Provider Relay (local)",
+      "package": "aisdk:@ai-sdk/openai-compatible",
+      "settings": {
+        "baseURL": "http://127.0.0.1:8990/v1",
+        "apiKey": "relay-local",
+        "timeout": 600000,
+        "chunkTimeout": 60000
+      },
+      "discovery": { "format": "openai" },
+      "models": {
+        "glm-4.5-flash": { "name": "GLM 4.5 Flash (relay)", "limit": { "context": 131072, "output": 98304 } },
+        "glm-4.7-flash": { "name": "GLM 4.7 Flash (relay)", "limit": { "context": 202752, "output": 131072 } }
+      }
     }
   },
 {{- end }}
