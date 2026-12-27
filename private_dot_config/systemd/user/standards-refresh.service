@@ -1,0 +1,6 @@
+[Unit]
+Description=Standards refresh: rebuild projections, sync wyattau-* skill copies
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/standards-refresh.sh

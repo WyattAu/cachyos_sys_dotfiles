@@ -643,6 +643,21 @@ else
     echo "  ✗ repo-lease missing or not executable (push hooks depend on it; SimpleInfrastructureStack#263)"
     ERRORS=$((ERRORS + 1))
 fi
+# Standards freshness (CX-9/SC-11): the device-side refresh timer must be
+# active and recent; stale projections fail the estate otherwise.
+if systemctl --user is-active --quiet standards-refresh.timer; then
+    echo "  ✓ standards-refresh.timer active"
+    MARKER="$HOME/.local/state/standards-refresh/last-refresh"
+    if [[ -f "$MARKER" ]] && (( $(date +%s) - $(cat "$MARKER") < 7200 )); then
+        echo "  ✓ standards projections fresh"
+    else
+        echo "  ✗ standards projections stale (no refresh in 2h; standards-refresh.sh)"
+        ERRORS=$((ERRORS + 1))
+    fi
+else
+    echo "  ✗ standards-refresh.timer inactive (device carries stale standards)"
+    ERRORS=$((ERRORS + 1))
+fi
 # Lease housekeeping: reap TTL-expired leases with dead holder pids
 # (repo-lease gc never touches a lease whose pid is alive).
 if command -v repo-lease >/dev/null 2>&1; then
