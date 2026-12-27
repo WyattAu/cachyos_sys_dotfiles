@@ -628,6 +628,21 @@ else
 fi
 
 echo "Estate cost capture:"
+# repo-lease presence and versioning (SimpleInfrastructureStack#263): the
+# script is load-bearing (push hooks in every canon repo); it must exist,
+# be executable, and match the chezmoi-tracked copy.
+REPO_LEASE="$HOME/.local/bin/repo-lease"
+SOURCE_LEASE="$HOME/.local/share/chezmoi/scripts/repo-lease"
+if [[ -x "$REPO_LEASE" ]]; then
+    echo "  ✓ repo-lease present"
+    if [[ -f "$SOURCE_LEASE" ]] && ! cmp -s "$REPO_LEASE" "$SOURCE_LEASE"; then
+        echo "  ✗ repo-lease drifts from the tracked source copy (SimpleInfrastructureStack#263)"
+        ERRORS=$((ERRORS + 1))
+    fi
+else
+    echo "  ✗ repo-lease missing or not executable (push hooks depend on it; SimpleInfrastructureStack#263)"
+    ERRORS=$((ERRORS + 1))
+fi
 # Lease housekeeping: reap TTL-expired leases with dead holder pids
 # (repo-lease gc never touches a lease whose pid is alive).
 if command -v repo-lease >/dev/null 2>&1; then
