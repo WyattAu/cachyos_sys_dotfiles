@@ -1,0 +1,138 @@
+#!/usr/bin/env bash
+# repo-lease: advisory exclusive-write leases for repos shared by concurrent
+# agent sessions on this host. Atomic claim (mkdir), TTL expiry, loud steals.
+#   repo-lease acquire <repo> [ttl-min]   # idempotent per-session; BUSY if held
+#   repo-lease release <repo> [--force]
+#   repo-lease status <repo>              # FREE | LIVE | STALE
+#   repo-lease held <repo>                # exit 0 iff MY session holds a live lease
+#   repo-lease exec <repo> [ttl] -- cmd   # hold during cmd, always release
+#   repo-lease gc                       # reap TTL-expired leases with dead pids
+set -euo pipefail
+ROOT="${ESTATE_LEASES:-$HOME/.local/share/estate/leases}"
+SESSION="${REPO_LEASE_SESSION:-${OPENCODE_SESSION_ID:-pid-$$}}"
+
+# Cross-host federation (item 101): with ESTATE_LEASE_TARGET set, every
+# lease operation executes on the shared-store host, so leases hold
+# across machines (the workstation, hosting01, services01 all point at
+# one store on services01). Falls back LOCAL, loudly, when the target
+# is unreachable: a coordination outage must not block pushes, and
+# same-host collisions stay covered by the local table. "--local"
+# bypasses the remote for one call.
+if [ "${ESTATE_LEASE_TARGET:-}" != "" ] && [ "${1:-}" != "--local" ]; then
+  REMOTE_SCRIPT="${ESTATE_LEASE_REMOTE_SCRIPT:-$HOME/.local/bin/repo-lease}"
+  remote_dispatch() {
+    ssh -i "${ESTATE_LEASE_KEY:-$HOME/.config/opencode/keys/hosting01-deploy-ed25519}" -o ControlMaster=auto -o ControlPath="$HOME/.ssh/estate-lease-%r@%h:%p" -o ControlPersist=300 -o ConnectTimeout=10 "$ESTATE_LEASE_TARGET"       "ESTATE_LEASES=\${ESTATE_LEASES:-\$HOME/.local/share/estate/leases}        REPO_LEASE_SESSION=\${REPO_LEASE_SESSION:-$SESSION}        test -x $REMOTE_SCRIPT && ESTATE_LEASE_TARGET= $REMOTE_SCRIPT $*" 2>/dev/null
+  }
+  # Liveness first (two tries): distinguish UNREACHABLE (safe to fall
+  # back local, loudly) from a REMOTE REFUSAL (must propagate - falling
+  # back local on BUSY is the double-lease collision this system
+  # exists to prevent).
+  reachable=""
+  for attempt in 1 2; do
+    if ssh -i "${ESTATE_LEASE_KEY:-$HOME/.config/opencode/keys/hosting01-deploy-ed25519}" -o ControlMaster=auto -o ControlPath="$HOME/.ssh/estate-lease-%r@%h:%p" -o ControlPersist=300 -o ConnectTimeout=10 "$ESTATE_LEASE_TARGET" true 2>/dev/null; then
+      reachable="yes"
+      break
+    fi
+    [ "$attempt" = 1 ] && sleep 1
+  done
+  if [ "$reachable" != "yes" ]; then
+    echo "repo-lease: remote store ($ESTATE_LEASE_TARGET) unreachable; LOCAL fallback (loud)" >&2
+  else
+    out=$(remote_dispatch "$@")
+    printf '%s\n' "$out"
+    exit 0
+  fi
+fi
+
+now() { date +%s; }
+d_of() { echo "$ROOT/$1.lease"; }
+
+is_live() {
+  local d; d=$(d_of "$1"); local f="$d/holder.json"
+  [ -d "$d" ] || return 1
+  [ -f "$f" ] || return 1
+  local ttl; ttl=$(grep -o '"ttl_min":[0-9]*' "$f" | cut -d: -f2); ttl=${ttl:-120}
+  local acq; acq=$(stat -c %Y "$f")
+  (( $(now) - acq < ttl * 60 ))
+}
+
+who() { cat "$(d_of "$1")/holder.json" 2>/dev/null | tr -d '\n' | head -c 120 || echo '(unknown)'; }
+
+claim() {  # repo ttl — caller ensured dir gone or fresh
+  local d; d=$(d_of "$1")
+  printf '{"pid":%s,"session":"%s","ttl_min":%s}\n' "$$" "$SESSION" "$2" > "$d/holder.json"
+}
+
+acquire() {
+  local repo=$1 ttl=${2:-120} d; d=$(d_of "$repo")
+  mkdir -p "$ROOT"
+  if mkdir "$d" 2>/dev/null; then
+    claim "$repo" "$ttl"; echo "lease: acquired $repo (session $SESSION, ttl ${ttl}m)"; return 0
+  fi
+  if grep -q "\"session\":\"$SESSION\"" "$d/holder.json" 2>/dev/null && is_live "$repo"; then
+    claim "$repo" "$ttl"; echo "lease: refreshed $repo (ttl ${ttl}m)"; return 0
+  fi
+  if ! is_live "$repo"; then
+    echo "lease: STEALING stale lease on $repo (was: $(who "$repo"))" >&2
+    rm -rf "$d"
+    if mkdir "$d" 2>/dev/null; then claim "$repo" "$ttl"; echo "lease: acquired $repo (stolen)"; return 0; fi
+  fi
+  echo "lease: BUSY $repo — held by: $(who "$repo")" >&2
+  return 1
+}
+
+release() {
+  local repo=$1 d; d=$(d_of "$repo"); local force=${2:-}
+  [ -d "$d" ] || { echo "lease: none on $repo"; return 0; }
+  if [ "$force" != "--force" ] && ! grep -q "\"session\":\"$SESSION\"" "$d/holder.json" 2>/dev/null; then
+    echo "lease: $repo held by another session; --force to override" >&2; return 1
+  fi
+  rm -rf "$d"; echo "lease: released $repo"
+}
+
+held() {
+  local d; d=$(d_of "$1")
+  [ -d "$d" ] || return 1
+  grep -q "\"session\":\"$SESSION\"" "$d/holder.json" 2>/dev/null && is_live "$1"
+}
+
+status() {
+  if [ -d "$(d_of "$1")" ]; then
+    is_live "$1" && echo "LIVE: $(who "$1")" || echo "STALE (acquire will steal)"
+  else echo "FREE"; fi
+}
+
+# gc: reap leases that are BOTH past TTL and whose holder pid is dead.
+# Pid-death alone is NOT a criterion: agents acquire from one-shot shells,
+# so the recorded pid is often gone while the owning session is alive.
+gc() {
+  local d repo pid reaped=0
+  [ -d "$ROOT" ] || { echo "lease: gc: no leases"; return 0; }
+  for d in "$ROOT"/*.lease; do
+    [ -d "$d" ] || continue
+    repo=$(basename "$d" .lease)
+    is_live "$repo" && continue
+    pid=$(grep -o '"pid":[0-9]*' "$d/holder.json" 2>/dev/null | cut -d: -f2)
+    if [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null; then
+      continue  # TTL expired but holder process alive: leave for acquire's steal
+    fi
+    rm -rf "$d"
+    reaped=$((reaped + 1))
+    echo "lease: gc reaped expired $repo (was: $(echo "$pid" | head -c 12))"
+  done
+  echo "lease: gc: $reaped reaped"
+}
+
+cmd=${1:-}; shift || true
+case "$cmd" in
+  acquire) acquire "${1:?repo}" "${2:-120}" ;;
+  release) release "${1:?repo}" "${2:-}" ;;
+  status)  status "${1:?repo}" ;;
+  held)    held "${1:?repo}" ;;
+  exec)    repo=${1:?repo}; ttl=${2:-120}; [ "${3:-}" = "--" ] || { echo "usage: exec <repo> [ttl] -- cmd..."; exit 2; }; shift 3
+           acquire "$repo" "$ttl" || exit 1
+           trap 'rm -rf "$ROOT/$repo.lease"' EXIT
+           "$@" ;;
+  gc)      gc ;;
+  *) echo "usage: repo-lease {acquire|release|status|held|exec|gc} ..." >&2; exit 2 ;;
+esac
