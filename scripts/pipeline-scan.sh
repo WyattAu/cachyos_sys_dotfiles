@@ -79,5 +79,16 @@ else
     fi
 fi
 
+# Publish the public demand feed to the x402-gate (live since 2026-12-27).
+# Failure must never fail the scan: a down gate is a feed problem, not a
+# mining problem.
+if [[ -f "$RADAR/state/public-feed.json" ]]; then
+    if "$HOME/dev/src/github.com/WyattAu/x402-gate/deploy/publish-feed.sh" >> "$LOG" 2>&1; then
+        echo "$(date -Is) feed published to x402-gate" >> "$LOG"
+    else
+        echo "$(date -Is) feed publish failed (gate down? non-fatal)" >> "$LOG"
+    fi
+fi
+
 # Bounded log window.
 ls -1t "$LOG_DIR"/*.log 2>/dev/null | tail -n +15 | xargs -r rm -f

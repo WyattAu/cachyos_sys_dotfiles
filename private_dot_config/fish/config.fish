@@ -54,6 +54,13 @@ if status is-interactive
         set -gx MESA_LOADER_DRIVER_OVERRIDE zink
     end
 
+    # FoundationDB client (aether-core test gate): user-local libfdb_c
+    # extracted from the CI .deb (7.3.27); gcc expands LIBRARY_PATH into
+    # linker -L paths so -lfdb_c resolves.
+    if test -d $HOME/.local/lib
+        set -gx LIBRARY_PATH $HOME/.local/lib
+    end
+
     # --- TOOLCHAIN INIT ---
     if type -q direnv
         direnv hook fish | source
