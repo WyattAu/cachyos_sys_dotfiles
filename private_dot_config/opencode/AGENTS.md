@@ -163,7 +163,7 @@ workstation (the janitor kills lean processes on sight) — run
 also hosts PVE VMs (docker01 tenant-prod is on it) — do not run
 memory-heavy (>8G) builds there without checking `free -g` first.
 
-## Clawdius workspace: vendored dependencies (learned 2026-12-27)
+## Clawdius workspace: vendored dependencies (2026-12-27; inc-cargo-config-vendor-escalation)
 
 The clawdius workspace VENDORS select dependencies under `vendor/` with
 a nonstandard hand-maintained layout. For any maintenance cycle or
