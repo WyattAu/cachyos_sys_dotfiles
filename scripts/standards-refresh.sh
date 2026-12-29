@@ -33,10 +33,16 @@ fi
 
 # Sync the wyattau-* skill copies OpenCode loads (never touch non-wyattau
 # skills: those are owned by their own installers).
+# The dst basename is the SKILL.md frontmatter name (the audit's contract:
+# dirname == name is always clean). A positional wyattau-$name transform
+# double-suffixed the -standards canons (wyattau-context-standards vs the
+# frontmatter's wyattau-context) - regressed 2026-12-29, fixed same day.
 synced=0
 for src in "$DIST"/skills/*/; do
     name="$(basename "$src")"
-    dst="$SKILLS/wyattau-$name"
+    fm_name="$(awk '/^name:/{print $2; exit}' "$src/SKILL.md" 2>/dev/null)"
+    dst_name="${fm_name:-wyattau-$name}"
+    dst="$SKILLS/$dst_name"
     if ! diff -qr "$src" "$dst" >/dev/null 2>&1; then
         rm -rf "$dst" && cp -r "$src" "$dst" && synced=$((synced + 1))
     fi

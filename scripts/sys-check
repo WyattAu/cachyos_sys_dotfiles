@@ -739,7 +739,9 @@ if [[ "$FJ_CODE" =~ ^(200|301|302|303)$ ]]; then
     fi
     # The shell can be up while the repo data layer is broken (HTTP 500):
     # pushes, clones and every API call then fail even though the home page renders.
-    FJ_DATA=$(curl -s -o /dev/null -w '%{http_code}' --max-time 25 "https://forgejo.wyattau.com/api/v1/repos/search?limit=1" 2>/dev/null || echo "000")
+    # 45s tolerance: services01's disk rides hosting01's degraded PERC
+    # (backlog P1) - DB-backed endpoints run 18-30s until that is fixed.
+    FJ_DATA=$(curl -s -o /dev/null -w '%{http_code}' --max-time 45 "https://forgejo.wyattau.com/api/v1/repos/search?limit=1" 2>/dev/null || echo "000")
     if [ "$FJ_DATA" != "200" ]; then
         echo "  ✗ forgejo repo data unavailable (HTTP $FJ_DATA) - git push/clone will fail"
         ERRORS=$((ERRORS + 1))
