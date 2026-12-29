@@ -162,3 +162,21 @@ workstation (the janitor kills lean processes on sight) — run
 `nix develop -c lake build` on hosting01 instead. The R730
 also hosts PVE VMs (docker01 tenant-prod is on it) — do not run
 memory-heavy (>8G) builds there without checking `free -g` first.
+
+## Clawdius workspace: vendored dependencies (learned 2026-12-27)
+
+The clawdius workspace VENDORS select dependencies under `vendor/` with
+a nonstandard hand-maintained layout. For any maintenance cycle or
+agent session working in that repo:
+
+- NEVER add, remove, or bump a dependency version in any Cargo.toml —
+  vendored-source resolution only accepts vendored versions.
+  (`prost-types = "0.14"` was attempted 3 times by 3 different models
+  and always failed; the vendored prost line is 0.13.5.)
+- If a build/test error names a missing or version-mismatched crate:
+  revert with `git checkout -- '**/Cargo.toml'`, then output
+  `ESCALATION: requires dependency vendoring (human task)` with the
+  exact error, and finish. Dependency changes are human tasks — they
+  require regenerating the vendor directory.
+- Run `cargo fmt` on every file you touch before finishing (the lint
+  gate fails otherwise).
