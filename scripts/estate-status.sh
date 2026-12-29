@@ -21,21 +21,23 @@ vl=$(probe "$VL_URL/health")
 
 vmalert_json=$(ssh -i "$SIS_KEY" -o BatchMode=yes -o ConnectTimeout=10 "$SIS_HOST" \
     'sudo -n docker exec monitoring-vmalert wget -qO- http://127.0.0.1:8880/api/v1/rules' 2>/dev/null)
-rules=$(printf '%s' "$vmalert_json" | python3 -c "
+rules=$(printf '%s' "$vmalert_json" | python3 -c '
 import json, sys
 try:
     d = json.load(sys.stdin)
-    g = d['data']['groups']
-    errs = sum(1 for gr in g for r in gr['rules'] if r.get('lastError'))
+    g = d["data"]["groups"]
+    errs = sum(1 for gr in g for r in gr["rules"] if r.get("lastError"))
     states = {}
     for gr in g:
-        for r in gr['rules']:
-            states[r.get('state')] = states.get(r.get('state'), 0) + 1
-    absent = 'yes' if any(gr['name'] == 'absent_signals' for gr in g) else 'MISSING'
-    print(f\"{len(g)}|{errs}|{absent}|{states.get('firing', 0)}|{states.get('pending', 0)}\")
+        for r in gr["rules"]:
+            states[r.get("state", "inactive")] = states.get(r.get("state", "inactive"), 0) + 1
+    absent = "yes" if any(gr["name"] == "absent_signals" for gr in g) else "MISSING"
+    n_firing = states.get("firing", 0)
+    n_pending = states.get("pending", 0)
+    print(f"{len(g)}|{errs}|{absent}|{n_firing}|{n_pending}")
 except Exception:
-    print('-|-|-|-|-')
-") 
+    print("-|-|-|-|-")
+')
 IFS='|' read -r ngroups nerrs absent nfiring npending <<< "$rules"
 
 forgejo=$(probe "https://forgejo.wyattau.com/api/healthz")

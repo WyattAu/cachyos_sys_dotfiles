@@ -725,19 +725,21 @@ for recv in 192.168.1.191 192.168.0.120; do
     fi
 done
 # Forgejo control plane (forgejo.wyattau.com → 192.168.0.110:3000)
-FJ_CODE=$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 https://forgejo.wyattau.com/ 2>/dev/null || echo "000")
+# The homepage probe allows 20s: under repo-crawler load blame/commits pages
+# run 8-22s each and the git backend queues; the API probes below stay fast.
+FJ_CODE=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 https://forgejo.wyattau.com/ 2>/dev/null || echo "000")
 if [[ "$FJ_CODE" =~ ^(200|301|302|303)$ ]]; then
     echo "  ✓ forgejo.wyattau.com responding (HTTP $FJ_CODE)"
     # A 200 can still be the Installation page: config/database missing after a
     # migration. Then nothing can be pushed and the web UI lies about health.
-    FJ_TITLE=$(curl -s --max-time 5 https://forgejo.wyattau.com/ 2>/dev/null | grep -o '<title>[^<]*' | head -1)
+    FJ_TITLE=$(curl -s --max-time 20 https://forgejo.wyattau.com/ 2>/dev/null | grep -o '<title>[^<]*' | head -1)
     if [[ "$FJ_TITLE" == *Installation* ]]; then
         echo "  ✗ forgejo serves its INSTALLATION page (config/database missing: migration incomplete, pushes impossible)"
         ERRORS=$((ERRORS + 1))
     fi
     # The shell can be up while the repo data layer is broken (HTTP 500):
     # pushes, clones and every API call then fail even though the home page renders.
-    FJ_DATA=$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 "https://forgejo.wyattau.com/api/v1/repos/search?limit=1" 2>/dev/null || echo "000")
+    FJ_DATA=$(curl -s -o /dev/null -w '%{http_code}' --max-time 25 "https://forgejo.wyattau.com/api/v1/repos/search?limit=1" 2>/dev/null || echo "000")
     if [ "$FJ_DATA" != "200" ]; then
         echo "  ✗ forgejo repo data unavailable (HTTP $FJ_DATA) - git push/clone will fail"
         ERRORS=$((ERRORS + 1))

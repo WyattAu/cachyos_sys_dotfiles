@@ -1,4 +1,4 @@
-# Estate status — generated 2026-12-29 02:07 UTC by scripts/estate-status.sh
+# Estate status — generated 2026-12-29 02:58 UTC by scripts/estate-status.sh
 
 ## Pipeline health (live probes)
 
@@ -8,7 +8,7 @@
 | VictoriaLogs (http://192.168.0.136:9428) | HTTP 200 |
 | Forgejo healthz | HTTP 000 |
 | vmalert rule groups | 30 (errors: 0, absent_signals: yes) |
-| Alerts | 0 firing, 11 pending |
+| Alerts | 2 firing, 9 pending |
 | Watchdog on services01 | active |
 | Watchdog on workstation (LAN probe) | active |
 
