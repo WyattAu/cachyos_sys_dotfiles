@@ -1,0 +1,12 @@
+[Unit]
+Description=External deadman probing the services01 monitoring pipeline over LAN
+After=network-online.target
+[Service]
+Type=oneshot
+Environment=VM_WRITE_URL=http://192.168.0.136:8428/api/v1/write
+Environment=VM_QUERY_URL=http://192.168.0.136:8428
+Environment=VL_URL=http://192.168.0.136:9428
+Environment=FRESH_MAX=3600
+Environment=STATE_DIR=%h/.cache/estate-watchdog-lan
+Environment=FAIL_THRESHOLD=3
+ExecStart=%h/.local/bin/observability-watchdog.sh

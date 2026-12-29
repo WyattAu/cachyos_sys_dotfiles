@@ -1,0 +1,8 @@
+[Unit]
+Description=Probe services01 monitoring pipeline every 5 minutes
+[Timer]
+OnBootSec=4min
+OnUnitActiveSec=5min
+Persistent=true
+[Install]
+WantedBy=timers.target
