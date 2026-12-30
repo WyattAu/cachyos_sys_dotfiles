@@ -71,11 +71,11 @@ path:line: <emoji> <severity>: <problem>. <fix>.
 totals: N🔴 N🟡 N🔵 N❓
 ```
 
-Or `No issues.` Findings sorted file → line ascending.
+Or `No issues.` Findings sorted file -> line ascending.
 
 ## Chaining patterns
 
-**Locate → fix → verify** (most common):
+**Locate -> fix -> verify** (most common):
 
 1. `cavecrew-investigator` returns site list.
 2. Main thread picks 1-2 sites, hands paths to `cavecrew-builder`.
@@ -92,7 +92,7 @@ Skip investigator. Hand exact path:line to `cavecrew-builder` directly.
 
 - Don't use `cavecrew-builder` when you don't already know the file. Spawn
   investigator first or main thread will eat tokens passing context.
-- Don't chain `cavecrew-investigator → cavecrew-builder` for a 5-file
+- Don't chain `cavecrew-investigator -> cavecrew-builder` for a 5-file
   refactor. Builder will return `too-big.` and you'll have wasted a turn.
 - Don't ask `cavecrew-reviewer` for "general feedback"; it returns findings
   only, no architecture opinions. Use `Code Reviewer` for that.
@@ -101,6 +101,6 @@ Skip investigator. Hand exact path:line to `cavecrew-builder` directly.
 
 ## Auto-clarity (inherited)
 
-Subagents drop caveman → normal English for security warnings, irreversible-
+Subagents drop caveman -> normal English for security warnings, irreversible-
 action confirmations, and any output where fragment ambiguity could be
 misread. Resume caveman after.

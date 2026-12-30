@@ -12,8 +12,8 @@
 
 ```bash
 penthera https://example.com -o reports/scan.json
-# → reports/scan.json  (machine-readable)
-# → reports/scan.md    (human-readable)
+# -> reports/scan.json  (machine-readable)
+# -> reports/scan.md    (human-readable)
 ```
 
 Reports should go in `reports/` (gitignored). Do not write scan artifacts into `skills/penthera/`.

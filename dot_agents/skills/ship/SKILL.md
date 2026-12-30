@@ -44,8 +44,8 @@ Don't use for creating pull requests or reviewing changes before committing.
 
 ## Error Handling
 
-- If lint or tests fail → report all errors, stop; do not commit or push
-- If `git push` is rejected (non-fast-forward) → run `git pull --rebase` then
+- If lint or tests fail -> report all errors, stop; do not commit or push
+- If `git push` is rejected (non-fast-forward) -> run `git pull --rebase` then
   retry push once
-- If pre-commit hook fails → fix reported issues, re-stage, create a NEW
+- If pre-commit hook fails -> fix reported issues, re-stage, create a NEW
   commit (never `--amend`)

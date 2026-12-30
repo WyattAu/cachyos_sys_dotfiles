@@ -60,6 +60,19 @@ jobs:
           done
           echo "All shell scripts pass ShellCheck."
 
+      # --- DOC-STYLE char rule (estate-registries lint_docs.py; this repo's
+      # docs sit outside that lint's default paths, so enforce here) ---
+      - name: Docs char lint (ASCII punctuation in docs + skills)
+        run: |
+          bad=$(grep -rlP '[\x{2013}\x{2014}\x{2018}\x{2019}\x{201C}\x{201D}\x{2192}\x{2026}]' \
+            docs/*.md dot_agents/skills/*/SKILL.md 2>/dev/null || true)
+          if [ -n "$bad" ]; then
+            echo "DOC-STYLE violations (em/en dash, curly quotes, arrows, ellipsis):"
+            echo "$bad"
+            exit 1
+          fi
+          echo "docs char lint: ok"
+
       # --- Jinja2 templates ---
       - name: Jinja2 template validation
         run: |

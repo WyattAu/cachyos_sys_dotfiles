@@ -13,11 +13,11 @@ You are drafting from technical evidence, not certifying compliance.
   backs an answer, cite it. If it doesn't, mark the answer **`NEEDS HUMAN INPUT`**
 , never invent a control, a policy, or a "yes".
 - **Organisational questions are not answerable from a scan.** Incident-response
-  process, staff training, backups, vendor contracts, data-retention policy →
+  process, staff training, backups, vendor contracts, data-retention policy ->
   always `NEEDS HUMAN INPUT`. Say so plainly.
 - **Never state or imply certification.** Penthera produces evidence toward a
   duty of care; it does not certify anything. Keep the disclaimer in every doc.
-- Prefer "as of <scan date>, an automated scan found…" phrasing over absolutes.
+- Prefer "as of <scan date>, an automated scan found..." phrasing over absolutes.
 
 ## The data you have
 
@@ -52,7 +52,7 @@ For each `actionPlan[]` item, in order:
    renew cert, change DNS): the owner must do it; a developer/agent cannot.
 4. **Verify**, "re-scan with `--baseline` to confirm this finding is gone."
 
-Offer to apply the developer-side fixes via **Workflow 4** (scan → fix → verify).
+Offer to apply the developer-side fixes via **Workflow 4** (scan -> fix -> verify).
 
 ## Document 2, Security-questionnaire response
 
@@ -69,7 +69,7 @@ column from scan data; mark anything unbacked `NEEDS HUMAN INPUT`.
 | # | Question | Answer | Evidence |
 |---|----------|--------|----------|
 | 1 | Is all traffic served over HTTPS/TLS? | Yes/No | `tls.protocol`, HSTS in `fingerprint` |
-| 2 | Are security headers (CSP, X-Frame-Options…) set? | Partial | header findings / absence |
+| 2 | Are security headers (CSP, X-Frame-Options...) set? | Partial | header findings / absence |
 | 3 | Is email spoofing protection (SPF/DMARC) in place? | Yes/Partial/No | `emailAuth` |
 | 4 | Are dependencies scanned for known CVEs? | Yes | Retire.js probe ran (`executedProbes`) + findings |
 | 5 | Is access control tested (authz, IDOR)? | Yes | auth/idor probes in `executedProbes` |

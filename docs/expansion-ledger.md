@@ -11,7 +11,7 @@ path, command, or log.
 
 | # | Item | Status | Evidence / next |
 |---|------|--------|-----------------|
-| 1 | Fleet graph as data | DONE | `scripts/fleet-graph.sh` → `~/.local/share/fleet/graph.json` (estate.data v1, 9 hosts, ifaces, neighbors, docker, mounts, USB, listeners) |
+| 1 | Fleet graph as data | DONE | `scripts/fleet-graph.sh` -> `~/.local/share/fleet/graph.json` (estate.data v1, 9 hosts, ifaces, neighbors, docker, mounts, USB, listeners) |
 | 2 | One-command health pass | DONE | `scripts/estate-doctor.sh` (sys-check, mcp-doctor, gitleaks, drift, disk, docker, systemd, timers, swap, cargo-target), logs in `~/.cache/estate-doctor/` |
 | 3 | Single host table | NEXT | duplicated in `fleet-graph.sh` and `host-diff.sh`; extract `fleet-hosts.tsv` and source it from both |
 | 4 | Merge service catalog into graph | NEXT | `service-catalog.sh` already emits `estate.service-catalog`; graph should embed it |
@@ -123,9 +123,9 @@ path, command, or log.
 
 | # | Item | Status | Evidence / next |
 |---|------|--------|-----------------|
-| 70 | Spec → tests generation | NEXT | REQ anchors become conformance tests |
+| 70 | Spec -> tests generation | NEXT | REQ anchors become conformance tests |
 | 71 | Generate host_vars from intent | NEXT | layering becomes an output, not a source |
-| 72 | Codegen MCP tool signatures | NEXT | schema → dispatch |
+| 72 | Codegen MCP tool signatures | NEXT | schema -> dispatch |
 | 73 | Repo doctor meta-command | DONE | `estate-doctor.sh` |
 | 74 | Skills as generators | NEXT | canon router emits the right skill set per task |
 | 75 | Self-writing CI | NEXT | propose the next gate from the last 20 failures |

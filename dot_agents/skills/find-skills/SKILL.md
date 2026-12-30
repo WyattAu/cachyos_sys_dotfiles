@@ -70,10 +70,10 @@ npx skills find [query]
 
 For example:
 
-- User asks "how do I make my React app faster?" → `npx skills find react
+- User asks "how do I make my React app faster?" -> `npx skills find react
   performance`
-- User asks "can you help me with PR reviews?" → `npx skills find pr review`
-- User asks "I need to create a changelog" → `npx skills find changelog`
+- User asks "can you help me with PR reviews?" -> `npx skills find pr review`
+- User asks "I need to create a changelog" -> `npx skills find changelog`
 
 ### Step 4: Verify Quality Before Recommending
 

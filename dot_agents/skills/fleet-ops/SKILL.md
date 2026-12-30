@@ -20,7 +20,7 @@ Rules learned the hard way (each cost a lost or wasted run):
   unless `--model` names an authed one (the OpenCode Console key expires).
 - **The prompt must say: commit when done** - the collector discards
   uncommitted worktrees (a whole two-sigma analysis was lost this way).
-- **Run dispatches detached** (`setsid nohup … &`) - a server restart kills
+- **Run dispatches detached** (`setsid nohup ... &`) - a server restart kills
   foreground waits but not detached workers.
 
 ## Inspect

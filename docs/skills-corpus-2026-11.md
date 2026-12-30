@@ -1,4 +1,4 @@
-# Agent-skill corpus analysis → estate skill pack
+# Agent-skill corpus analysis -> estate skill pack
 
 status: CURRENT
 method: shallow clone of 13 public skill repositories (2026-11-04), stdlib
@@ -14,7 +14,7 @@ scanner over every `SKILL.md` (`skill_scan.py`, ~40 MB of markdown)
 | total bytes (unique) | 40.9 MB |
 | median skill length | 984 words |
 | mean skill length | 1,154 words |
-| descriptions with explicit trigger phrasing | 31–100% (repo-dependent) |
+| descriptions with explicit trigger phrasing | 31-100% (repo-dependent) |
 | skills shipping `references/` | 22% |
 | skills shipping `scripts/` | 8% |
 
@@ -28,7 +28,7 @@ Repos sampled: `anthropics/skills`, `anthropics/claude-plugins-official`,
 ## Measured signals
 
 1. **Trigger phrasing separates curated from bulk corpora.** Curated repos
-   put "Use when …" triggers in 70–100% of descriptions (addyosmani 96%,
+   put "Use when ..." triggers in 70-100% of descriptions (addyosmani 96%,
    obra 100%, caveman 75%, anthropics 70%); the 8,974-skill bulk dump is at
    31%, ECC at 46%. A skill without triggers is not retrieved.
 2. **Brevity correlates with the skills people actually cite.**
@@ -78,7 +78,7 @@ floor).
 ## Rejected
 
 - **Bulk importing thousands of skills.** 8,974 skills at a 31% trigger
-  rate is retrieval noise, and every loaded skill costs 300–900 tokens.
+  rate is retrieval noise, and every loaded skill costs 300-900 tokens.
   The estate keeps a curated set with audited triggers.
 - **Marketing-copy descriptions.** They read well and never fire.
 - **Harness-locked hooks.** Rules stay in portable markdown; hooks are a
@@ -115,8 +115,8 @@ first, Hyrum's law).
 `estate-design` (930 words + references/floor.md, references/page-kinds.md,
 references/copy.md, references/architecture.md) combines:
 
-- process: subject grounding → three dealt directions → token plan →
-  genericness review → build → four-width screenshot critique;
+- process: subject grounding -> three dealt directions -> token plan ->
+  genericness review -> build -> four-width screenshot critique;
 - the floor: ten checkable non-waivables (tokens-only colors/fonts,
   focus-visible, reduced-motion, transform/opacity-only animation,
   overflow-x: clip, minmax(0,1fr), hover/press layer, one-section-per-

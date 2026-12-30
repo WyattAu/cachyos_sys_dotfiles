@@ -1,6 +1,6 @@
 ---
 name: manimgx-video
-description: Create math and 3D animations with ManimGX — the estate's video engine for agents (Manim CE-compatible Python API on a Rust GPU core, ~90x faster than Manim CE). Use when the user wants an animated explainer, math/physics visualization, graph or diagram animation, or a rendered MP4 clip; complements the ECC manim-video skill (which targets the generic Manim CE CLI) with the installed, smoke-tested ManimGX path.
+description: Create math and 3D animations with ManimGX - the estate's video engine for agents (Manim CE-compatible Python API on a Rust GPU core, ~90x faster than Manim CE). Use when the user wants an animated explainer, math/physics visualization, graph or diagram animation, or a rendered MP4 clip; complements the ECC manim-video skill (which targets the generic Manim CE CLI) with the installed, smoke-tested ManimGX path.
 ---
 
 # ManimGX Video

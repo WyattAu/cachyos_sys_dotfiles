@@ -50,8 +50,8 @@ cd caveman-compress && python3 -m scripts <absolute_filepath>
 - Filler: just, really, basically, actually, simply, essentially, generally
 - Pleasantries: "sure", "certainly", "of course", "happy to", "I'd recommend"
 - Hedging: "it might be worth", "you could consider", "it would be good to"
-- Redundant phrasing: "in order to" → "to", "make sure to" → "ensure", "the
-  reason is because" → "because"
+- Redundant phrasing: "in order to" -> "to", "make sure to" -> "ensure", "the
+  reason is because" -> "because"
 - Connective fluff: "however", "furthermore", "additionally", "in addition"
 
 ### Preserve EXACTLY (never modify)
