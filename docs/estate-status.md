@@ -1,4 +1,4 @@
-# Estate status - generated 2026-12-30 12:02 UTC by scripts/estate-status.sh
+# Estate status - generated 2026-12-30 14:52 UTC by scripts/estate-status.sh
 
 Derived, not hand-written: every number below comes from a live probe at
 generation time. Re-run `scripts/estate-status.sh` to refresh.
@@ -20,7 +20,7 @@ Sources:
 | VictoriaLogs (http://192.168.0.136:9428) | HTTP 200 |
 | Forgejo healthz | HTTP 200 |
 | vmalert rule groups | 30 (errors: 0, absent_signals: yes) |
-| Alerts | 6 firing, 1 pending |
+| Alerts | 0 firing, 6 pending |
 | Watchdog on services01 | active |
 | Watchdog on workstation (LAN probe) | active |
 | Pin-drift guard (estate-repin-check) | active |
