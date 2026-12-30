@@ -4,6 +4,9 @@
 # Probes the monitoring pipeline on services01 (health endpoints, vmalert
 # rule surface, firing/pending alerts), checks the local watchdog timer, and
 # renders docs/estate-status.md with a timestamp. Read-only everywhere.
+# Alert counts come from vmalert's rule states, not the ALERTS series: the
+# ALERTS time series only carries state transitions, so a rule that fires and
+# resolves between scrapes never appears there.
 set -u
 
 SIS_HOST="${SIS_HOST:-wyatt@192.168.0.136}"
