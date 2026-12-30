@@ -52,7 +52,7 @@ wd_srv=$(ssh -i "$SIS_KEY" -o BatchMode=yes -o ConnectTimeout=10 "$SIS_HOST" \
 wd_lan=$(systemctl --user is-active estate-watchdog.timer 2>/dev/null)
 now=$(date -u '+%Y-%m-%d %H:%M UTC')
 
-cat > "$OUT" <<EOF
+cat > "$OUT" <<EOF_ESTATE
 # Estate status - generated $now by scripts/estate-status.sh
 
 Derived, not hand-written: every number below comes from a live probe at
@@ -72,8 +72,8 @@ Sources:
 
 | Check | Result |
 |---|---|
-| VictoriaMetrics (`$VM_URL`) | HTTP $vm |
-| VictoriaLogs (`$VL_URL`) | HTTP $vl |
+| VictoriaMetrics (from $VM_URL) | HTTP $vm |
+| VictoriaLogs (from $VL_URL) | HTTP $vl |
 | Forgejo healthz | HTTP $forgejo |
 | vmalert rule groups | $ngroups (errors: $nerrs, absent_signals: $absent) |
 | Alerts | $nfiring firing, $npending pending |
@@ -88,7 +88,7 @@ Sources:
 - services01 has no swap (zram pending)
 - NAS SSH key rejected since 2026-12-21 (operator console task)
 - docker01/docker02/m710q/gpu-lab powered off (verify quarterly)
-EOF
+EOF_ESTATE
 
 echo "wrote $OUT"
 [ "$vm" = "200" ] && [ "$vl" = "200" ] && [ "$nerrs" = "0" ]
