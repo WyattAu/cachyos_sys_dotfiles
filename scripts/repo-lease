@@ -91,12 +91,34 @@ release() {
 }
 
 held() {
-  local d; d=$(d_of "$1")
+  local d
+  if [ -z "${1:-}" ]; then
+    # No repo arg: list every lease whose holder session is still live.
+    local repo any=0
+    for d in "$ROOT"/*.lease; do
+      [ -d "$d" ] || continue
+      repo=$(basename "$d" .lease)
+      if held "$repo"; then echo "$repo"; any=1; fi
+    done
+    [ "$any" -eq 1 ] || echo "(none held)"
+    return 0
+  fi
+  d=$(d_of "$1")
   [ -d "$d" ] || return 1
   grep -q "\"session\":\"$SESSION\"" "$d/holder.json" 2>/dev/null && is_live "$1"
 }
 
 status() {
+  if [ -z "${1:-}" ]; then
+    # No repo arg: report every lease directory.
+    local d repo
+    for d in "$ROOT"/*.lease; do
+      [ -d "$d" ] || continue
+      repo=$(basename "$d" .lease)
+      printf '%s: ' "$repo"; status "$repo"
+    done
+    return 0
+  fi
   if [ -d "$(d_of "$1")" ]; then
     is_live "$1" && echo "LIVE: $(who "$1")" || echo "STALE (acquire will steal)"
   else echo "FREE"; fi
@@ -127,8 +149,8 @@ cmd=${1:-}; shift || true
 case "$cmd" in
   acquire) acquire "${1:?repo}" "${2:-120}" ;;
   release) release "${1:?repo}" "${2:-}" ;;
-  status)  status "${1:?repo}" ;;
-  held)    held "${1:?repo}" ;;
+  status)  status "${1:-}" ;;
+  held)    held "${1:-}" ;;
   exec)    repo=${1:?repo}; ttl=${2:-120}; [ "${3:-}" = "--" ] || { echo "usage: exec <repo> [ttl] -- cmd..."; exit 2; }; shift 3
            acquire "$repo" "$ttl" || exit 1
            trap 'rm -rf "$ROOT/$repo.lease"' EXIT
