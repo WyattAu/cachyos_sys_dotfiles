@@ -15,20 +15,20 @@ chezmoi (user-space configs) + Ansible (system provisioning).
 
 | Hostname | Machine | Layers |
 |----------|---------|--------|
-| `wyattdeskacercachy` | Acer desktop | common → arch_native → cachyos → host |
-| `msi-z16` | MSI Creator Z16 laptop | common → arch_native → cachyos → host |
-| `msi-ge66` | MSI GE66 Raider laptop | common → arch_native → cachyos → host |
-| `wsl-dev` | WSL2 (Arch) | common → host |
+| `wyattdeskacercachy` | Acer desktop | common -> arch_native -> cachyos -> host |
+| `msi-z16` | MSI Creator Z16 laptop | common -> arch_native -> cachyos -> host |
+| `msi-ge66` | MSI GE66 Raider laptop | common -> arch_native -> cachyos -> host |
+| `wsl-dev` | WSL2 (Arch) | common -> host |
 
 `cachyos-x8664` may appear as a generic CachyOS name; treat like a
 native host. WSL excludes KDE/desktop roles via `.chezmoiignore.tmpl`.
 
 ## Workflows
 
-- `sys-sync`; canonical full sync: snapper snapshot → `chezmoi update`
+- `sys-sync`; canonical full sync: snapper snapshot -> `chezmoi update`
 
-  → `ansible-playbook local.yml` (become) → `chezmoi apply --force` →
-  KDE reload → smoke tests. `--dry-run` = `--check` + `chezmoi diff`.
+  -> `ansible-playbook local.yml` (become) -> `chezmoi apply --force` ->
+  KDE reload -> smoke tests. `--dry-run` = `--check` + `chezmoi diff`.
 
 - `sys-check`; hourly systemd timer + post-sync. Exit code = number of
 
@@ -45,12 +45,12 @@ native host. WSL excludes KDE/desktop roles via `.chezmoiignore.tmpl`.
 
 - Playbook: `ansible/local.yml` (hosts: localhost, become). Roles run in
 
-  order: packages → toolchains → opencode → directories → hardware →
-  system → vault → monitoring → containers → performance.
+  order: packages -> toolchains -> opencode -> directories -> hardware ->
+  system -> vault -> monitoring -> containers -> performance.
 
-- Variables layer in `host_vars/`: `common.yml` → `arch_native.yml` →
+- Variables layer in `host_vars/`: `common.yml` -> `arch_native.yml` ->
 
-  `arch_only.yml` / `cachyos.yml` → `<hostname>.yml`. Add host packages
+  `arch_only.yml` / `cachyos.yml` -> `<hostname>.yml`. Add host packages
   to the right layer, not the playbook.
 
 - AUR via `kewlfft.aur.aur` + paru, builds in `/var/tmp/aur_build`

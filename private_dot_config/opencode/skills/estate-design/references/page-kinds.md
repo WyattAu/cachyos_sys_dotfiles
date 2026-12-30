@@ -1,7 +1,7 @@
 # Page kinds and section anatomy
 
 Declare the kind on the page and let it drive structure, imagery, and the
-motion budget. `<html data-type="…">` + `<meta name="site-kind" content="…">`.
+motion budget. `<html data-type="...">` + `<meta name="site-kind" content="...">`.
 
 ## The kind table
 
@@ -18,32 +18,32 @@ A maker with a door (bakery with a web shop) is a **place**; its shop is a
 section. It is a **product** only when nothing happens at the door.
 
 Effects, scenes, shader moments, dark heroes: **software/gaming/tech only**.
-Places and services: photography (12–20 images on a full page), flat color,
-type, real icons, the hover layer — no effect layer.
+Places and services: photography (12-20 images on a full page), flat color,
+type, real icons, the hover layer - no effect layer.
 
 ## Primary verb orders the sections
 
 Derive the page's one primary verb and let it sequence the page:
 
-- **try** (app, tool): hero with live demo → how it works → proof → start.
-- **buy** (physical product): product renders → details/specs → offer →
+- **try** (app, tool): hero with live demo -> how it works -> proof -> start.
+- **buy** (physical product): product renders -> details/specs -> offer ->
 
   order path.
 
-- **book / visit** (clinic, restaurant, venue): photographs lead → what
+- **book / visit** (clinic, restaurant, venue): photographs lead -> what
 
-  awaits (visit block on screen two) → offer → booking/contact.
+  awaits (visit block on screen two) -> offer -> booking/contact.
 
-- **hire** (studio, freelancer): work samples → proof of people → process →
+- **hire** (studio, freelancer): work samples -> proof of people -> process ->
 
   contact.
 
-- **sign up** (software, API): hero → concrete capability → proof → plan.
-- **join** (community, membership): who it is for → what happens inside →
+- **sign up** (software, API): hero -> concrete capability -> proof -> plan.
+- **join** (community, membership): who it is for -> what happens inside ->
 
   join path.
 
-- **subscribe / attend**: the offer up front → schedule/content → commit.
+- **subscribe / attend**: the offer up front -> schedule/content -> commit.
 
 ## Section discipline
 
@@ -56,7 +56,7 @@ Derive the page's one primary verb and let it sequence the page:
 
   per-section effects or animations.
 
-- Every image, at every width, renders — no empty ground, ever.
+- Every image, at every width, renders - no empty ground, ever.
 
 ## Copy per kind
 

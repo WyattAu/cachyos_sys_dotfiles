@@ -96,7 +96,7 @@ echo -e "${BLUE}>> Applying user dotfiles...${NC}"
 if command -v chezmoi >/dev/null 2>&1; then
   su -c "chezmoi apply --force" "$REAL_USER"
 else
-  echo -e "${YELLOW}>> chezmoi not found — skipping dotfile apply. Run 'chezmoi apply --force' manually.${NC}"
+  echo -e "${YELLOW}>> chezmoi not found - skipping dotfile apply. Run 'chezmoi apply --force' manually.${NC}"
 fi
 
 echo -e "${GREEN}>> System Provisioning Complete.${NC}"

@@ -1,9 +1,9 @@
 # =========================================================================
-# LAYER 1: BASE — Installed on ALL systems (WSL + Arch Native + CachyOS)
+# LAYER 1: BASE - Installed on ALL systems (WSL + Arch Native + CachyOS)
 # =========================================================================
 
 # --- MONITORING ---
-# Telegram chat for alertmanager notifications (bot token NOT stored here —
+# Telegram chat for alertmanager notifications (bot token NOT stored here -
 # it lives in /etc/alertmanager/telegram-token, deployed by vm-setup.sh)
 telegram_chat_id: 8905506473
 
@@ -51,7 +51,7 @@ estate_watchdog_fresh_max: 3600
 
 # --- SSH: WORKSTATION KEYS AUTHORIZED ON ALL HOSTS ---
 # Pubkeys only (never private). Every host running local.yml authorizes
-# these for the local user — gives the workstation fleet-wide access
+# these for the local user - gives the workstation fleet-wide access
 # over the tailnet. Ansible manages them as a marked block.
 ssh_authorized_keys:
   - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEnFvs3qfjUVQZ9ep/TF7XTlJG7qb5HWnDZ/PJ5+wEkM wyatt@msi-ge66
@@ -59,7 +59,7 @@ ssh_authorized_keys:
 # --- TAILSCALE / HEADSCALE ---
 # Client enrolls against the self-hosted Headscale control server
 # (SimpleInfrastructureStack on TrueNAS). The pre-auth key is NOT stored
-# here — it lives at /etc/tailscale/headscale-authkey (0600) or in Vault
+# here - it lives at /etc/tailscale/headscale-authkey (0600) or in Vault
 # at secret/vpn/tailscale; the enrollment script retries via timer until
 # one is available (see local.yml section 10g).
 headscale_url: "https://headscale.wyattau.com"
@@ -82,7 +82,7 @@ common_packages:
   - trivy                     # container/IaC CVE scanning (docker stacks)
 
   # --- Security / pentest toolkit (native, not containerized) ---
-  # All from official repos. The agent drives these via shell directly —
+  # All from official repos. The agent drives these via shell directly -
   # one-shot CLIs don't need MCP wrappers. A Kali container was evaluated
   # and deferred: single-operator box, no multi-tenant isolation need;
   # revisit only for malware detonation (dynamic analysis of unknowns).
@@ -139,7 +139,7 @@ common_packages:
   - jdk8-openjdk
   - jdk17-openjdk
   - jdk21-openjdk
-  - jdk25-openjdk             # Java 25 — required by MC 26.x
+  - jdk25-openjdk             # Java 25 - required by MC 26.x
 
   # Formatters & Linters (used by conform.nvim)
   - stylua                   # Lua
@@ -162,15 +162,15 @@ common_packages:
   - msr-tools
   - cpupower
 
-  # Reverse Engineering (MCP backends — see opencode role + opencode.jsonc)
+  # Reverse Engineering (MCP backends - see opencode role + opencode.jsonc)
   - radare2                   # Binary analysis framework (r2mcp MCP server)
-  - rizin                     # r2 fork — RzIL emulation backend for r2mcp
+  - rizin                     # r2 fork - RzIL emulation backend for r2mcp
   - ghidra                    # RE platform; GhidraMCP extension deployed by opencode role
 
   # Android
   - android-tools
 
-  # Graphics (baseline — works everywhere including WSLg)
+  # Graphics (baseline - works everywhere including WSLg)
   - mesa
   - mesa-utils
   - vulkan-icd-loader
@@ -187,20 +187,20 @@ common_packages:
   # Infrastructure as Code
   - terraform
 
-  # Mesh VPN (enrolls to self-hosted Headscale — see local.yml section 10g)
+  # Mesh VPN (enrolls to self-hosted Headscale - see local.yml section 10g)
   - tailscale
 
   # Flatpak
   - flatpak
 
-  # Browser (community repo build — was librewolf-bin)
+  # Browser (community repo build - was librewolf-bin)
   - librewolf
 
 # --- FLATPAK APPS (installed on all systems) ---
 flatpak_apps:
   - org.vinegarhq.Sober    # Roblox client
 
-# --- AUR PACKAGES (CLI only — safe on all platforms) ---
+# --- AUR PACKAGES (CLI only - safe on all platforms) ---
 common_aur_pkgs:
   - github-desktop-bin
   - sublime-merge

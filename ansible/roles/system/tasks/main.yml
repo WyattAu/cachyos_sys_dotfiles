@@ -15,7 +15,7 @@
         append: yes
 
     # AUDIT-KEEP (x5, service loops): layer lists are shared across hosts
-    # with different hardware — e.g. msi-audio only exists on MSI laptops.
+    # with different hardware - e.g. msi-audio only exists on MSI laptops.
     # A missing unit on one host must not abort the whole sync.
     - name: Enable Common Services (Layer 1)
       systemd:
@@ -146,7 +146,7 @@
         state: absent
 
     - name: Set KDE portal preferences
-      # NOTE: the file MUST be named "portals.conf" — the portal ignores
+      # NOTE: the file MUST be named "portals.conf" - the portal ignores
       # any other name (the previous "kde-portals.conf" never applied).
       ansible.builtin.copy:
         dest: /etc/xdg-desktop-portal/portals.conf
@@ -214,7 +214,7 @@
         mode: "0644"
 
     # KEEP ignore-free: requires ansible.posix (installed via bootstrap + CI).
-    # If firewalld is not running the module fails fast — that's a real error.
+    # If firewalld is not running the module fails fast - that's a real error.
     - name: Open KDE Connect ports in firewalld
       ansible.posix.firewalld:
         port: "{{ item }}"
@@ -304,10 +304,10 @@
         force: yes
   when: not is_wsl
 
-# SECTION 10g: TAILSCALE (mesh VPN) — see tailscale.yml
+# SECTION 10g: TAILSCALE (mesh VPN) - see tailscale.yml
 - include_tasks: tailscale.yml
 
-# SECTION 10h: LAN GATEWAY FIREWALL — single-firewall rule (firewalld
+# SECTION 10h: LAN GATEWAY FIREWALL - single-firewall rule (firewalld
 # only; ufw disabled/masked) + NAT + a forwarding canary. Runs only on
 # hosts flagged sis_lan_gateway in host_vars. See gateway-firewall.yml
 # for the 2026-11-01 outage this prevents.

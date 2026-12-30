@@ -1,5 +1,5 @@
 # =========================================================================
-# LAYER 3: cachyos-x8664 — Headless CachyOS server (192.168.1.191)
+# LAYER 3: cachyos-x8664 - Headless CachyOS server (192.168.1.191)
 # Tailnet node 100.64.0.2 ("cachyos-server" in SSH config).
 # Enrolled 2026-09-01; backup exit node + LAN subnet router.
 # =========================================================================

@@ -1,5 +1,5 @@
 #!/bin/bash
-# fleet-watch — preemptive guards. Never acts (no kills, no freezes):
+# fleet-watch - preemptive guards. Never acts (no kills, no freezes):
 # only watches and pages via ntfy (topic acts as the secret).
 #   1 PSI memory pressure      (page at 10% avg10, 10-min cooldown)
 #   2 crash-loop coredumps     (>=3 same exe in 10 min, 10-min cooldown)
@@ -26,7 +26,7 @@ cool() { local last; last=$(cat "$STATE/$1" 2>/dev/null || echo 0); \
 psi10=$(awk '/some/{for(i=1;i<=NF;i++) if ($i ~ /^avg10=/) {sub("avg10=","",$i); print $i}}' /proc/pressure/memory 2>/dev/null)
 psi10=${psi10:-0}
 awk -v p="$psi10" 'BEGIN{exit !(p+0>10)}' && cool psi 600 && \
-  page "⚠️ MEMORY PRESSURE: PSI some avg10=${psi10}% — batch thrash, desktop at risk"
+  page "⚠️ MEMORY PRESSURE: PSI some avg10=${psi10}% - batch thrash, desktop at risk"
 
 # 2. crash-loop: >=3 coredumps of the same exe in the last 10 minutes
 recent=$(coredumpctl list --since "-10 min" --no-pager 2>/dev/null | awk '{print $7}' | sort | uniq -c | sort -rn | head -1)
@@ -95,7 +95,7 @@ if [ -n "$sweep" ]; then
   oldest=$(echo "$sweep" | awk '{print $4}' | sort | head -1)
   key="local-build"; last=$(cat "$STATE/$key" 2>/dev/null || echo 0)
   now=$(date +%s); [ $((now-last)) -ge 3600 ] && {
-    page "🏗️ LOCAL BUILD: $n rustc/cargo workers >15 min on the workstation — should have offloaded (offload-build.sh)"
+    page "🏗️ LOCAL BUILD: $n rustc/cargo workers >15 min on the workstation - should have offloaded (offload-build.sh)"
     echo "$now" > "$STATE/$key"
   }
 fi

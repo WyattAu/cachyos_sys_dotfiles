@@ -1,11 +1,11 @@
 # =========================================================================
-# LAYER 2: NATIVE LINUX — Installed on ALL bare-metal Linux (Arch + CachyOS)
+# LAYER 2: NATIVE LINUX - Installed on ALL bare-metal Linux (Arch + CachyOS)
 # Nothing here should conflict with CachyOS repos or defaults.
 #
 # Split into three profiles:
-#   native_packages           — server-safe core (all bare-metal hosts)
-#   native_desktop_packages   — desktop/GUI (skipped when is_headless=true)
-#   native_gaming_packages    — gaming stack (skipped when is_headless=true)
+#   native_packages           - server-safe core (all bare-metal hosts)
+#   native_desktop_packages   - desktop/GUI (skipped when is_headless=true)
+#   native_gaming_packages    - gaming stack (skipped when is_headless=true)
 # Same split applies to the AUR lists below.
 # =========================================================================
 
@@ -29,7 +29,7 @@ native_packages:
   # Sound (base stack)
   - pipewire
 
-  # Virtualization (KVM — unreliable inside WSL2, server-useful)
+  # Virtualization (KVM - unreliable inside WSL2, server-useful)
   - qemu-full
   - virt-manager
   - virt-viewer
@@ -98,7 +98,7 @@ native_gaming_packages:
   - winetricks
   - retroarch               # Unified emulation frontend
   - steam-rom-manager-git   # chaotic-aur prebuilt; conflicts with the AUR
-                            # appimage — chaotic > AUR per layering doctrine
+                            # appimage - chaotic > AUR per layering doctrine
 
 # --- NATIVE AUR: CORE (server-safe) ---
 native_aur_pkgs:
@@ -139,7 +139,7 @@ native_gaming_aur_pkgs:
   # (both provide `steam-rom-manager`), and chaotic > AUR per doctrine.
   - theclicker              # Auto clicker (Wayland + X11, uinput/evdev)
   - prismlauncher           # Minecraft launcher
-  - jdk25-graalvm-bin       # GraalVM 25 — superior JIT for Minecraft (ZGC)
+  - jdk25-graalvm-bin       # GraalVM 25 - superior JIT for Minecraft (ZGC)
 
 # --- NATIVE SERVICES (started on all bare-metal hosts) ---
 native_services:

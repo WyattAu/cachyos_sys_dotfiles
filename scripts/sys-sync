@@ -1,5 +1,5 @@
 #!/bin/bash
-# sys-sync — Full system sync (pull + provision + apply + verify)
+# sys-sync - Full system sync (pull + provision + apply + verify)
 # Usage: sys-sync [--dry-run]
 
 set -e
@@ -10,7 +10,7 @@ SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 
 # Dry-run mode
 if [[ "$1" == "--dry-run" ]]; then
-    echo ">> DRY RUN — no changes will be applied"
+    echo ">> DRY RUN - no changes will be applied"
     cd ~/.local/share/chezmoi/ansible
     sudo ansible-playbook local.yml -i localhost, --check --extra-vars "user=$USER"
     chezmoi diff

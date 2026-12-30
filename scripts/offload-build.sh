@@ -1,5 +1,5 @@
 #!/bin/bash
-# offload-build.sh — run a repo build/test on hosting01 (R730, 32 threads, 39G RAM).
+# offload-build.sh - run a repo build/test on hosting01 (R730, 32 threads, 39G RAM).
 # usage: offload-build.sh <local-repo-path> [command...]
 #   default command: cargo build --release
 # Flow: push current branch -> sync on hosting01 (/root/src/<name>) -> run detached

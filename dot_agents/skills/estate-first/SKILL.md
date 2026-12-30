@@ -19,24 +19,24 @@ forever.
    gh search repos --owner WyattAu "<topic>"
 ```text
 
-2. **Local dev tree** (211 checkouts, often ahead of origin):
+1. **Local dev tree** (211 checkouts, often ahead of origin):
 
 ```text
    ls ~/dev/src/github.com/WyattAu/
    rg -l "<keyword>" ~/dev/src/github.com/WyattAu/ --type rust -g '!target'
 ```text
 
-3. **Estate crates already in-tree**: if the target repo depends on
+1. **Estate crates already in-tree**: if the target repo depends on
 
    `aileron-*`, `clawdius-*`, or `standards` crates, check their exports
    before adding ANY new dependency - the module you need is often
    already a `pub use` away.
 
-4. **Public ecosystems**: crates.io (`cargo search`), skills.sh, GitHub
+2. **Public ecosystems**: crates.io (`cargo search`), skills.sh, GitHub
 
    general.
 
-5. **Write new code** only if steps 1-4 found nothing adaptable. If an
+3. **Write new code** only if steps 1-4 found nothing adaptable. If an
 
    estate crate almost fits, extend it (PR to that repo) rather than
    forking logic locally.

@@ -1,5 +1,5 @@
 #!/bin/bash
-# vm-setup — One-time setup for VictoriaMetrics + Telegram alerts
+# vm-setup - One-time setup for VictoriaMetrics + Telegram alerts
 # Run this after vault-init.sh to configure monitoring alerts
 
 set -e

@@ -33,7 +33,7 @@ Tool names are prefixed `radare2_` and `ghidra_` (under Code Mode:
 
    connection error, the Ghidra GUI is closed or has no program open.
    Tell the user to run `ghidraRun`, open the binary in CodeBrowser, and
-   confirm the GhidraMCPPlugin is enabled (File → Configure → Developer).
+   confirm the GhidraMCPPlugin is enabled (File -> Configure -> Developer).
    Do not retry more than once; fall back to `radare2`.
 
 3. **Triage before depth.** Run the r2 one-shot triage tool first; only
@@ -46,7 +46,7 @@ Tool names are prefixed `radare2_` and `ghidra_` (under Code Mode:
 
    info tool; format, arch, bits, compiler, protections (PIE/RELRO/NX).
 
-2. **Triage (r2)**: strings → imports/exports → entry points → function
+2. **Triage (r2)**: strings -> imports/exports -> entry points -> function
 
    list after auto-analysis. Look for crypto constants, network APIs,
    suspicious import clusters (`exec`, `ptrace`, `mmap` + `chmod +x`).
@@ -65,9 +65,9 @@ Tool names are prefixed `radare2_` and `ghidra_` (under Code Mode:
 
    tools to evaluate code paths with crafted inputs.
 
-6. **Report**: summarize entry → key functions → IO (args/files/network)
+6. **Report**: summarize entry -> key functions -> IO (args/files/network)
 
-   → verdict. Reference addresses as `sym.name @ 0xaddr`.
+   -> verdict. Reference addresses as `sym.name @ 0xaddr`.
 
 ## Environment notes
 

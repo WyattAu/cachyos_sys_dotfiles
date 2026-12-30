@@ -1,5 +1,5 @@
 #!/bin/bash
-# sys-check — smoke tests to verify system matches declared state
+# sys-check - smoke tests to verify system matches declared state
 # Run after sys-sync or manually to validate system health
 #
 # Host profiles:
@@ -40,7 +40,7 @@ if [[ "$IS_HEADLESS" == false ]]; then
 fi
 
 echo "Disk janitor:"
-# Only enforced where the unit is deployed — other fleet hosts may not have
+# Only enforced where the unit is deployed - other fleet hosts may not have
 # pulled the chezmoi state yet, and that must not page anyone.
 if [[ -f "$HOME/.config/systemd/user/disk-janitor.timer" ]]; then
     if systemctl --user is-active --quiet disk-janitor.timer 2>/dev/null; then
@@ -53,7 +53,7 @@ else
     echo "  - disk-janitor.timer not deployed on this host"
 fi
 
-# Disk alert timer — same policy: only enforced where the unit is deployed
+# Disk alert timer - same policy: only enforced where the unit is deployed
 if [[ -f "$HOME/.config/systemd/user/disk-alert.timer" ]]; then
     if systemctl --user is-active --quiet disk-alert.timer 2>/dev/null; then
         echo "  ✓ disk-alert.timer"
@@ -65,7 +65,7 @@ else
     echo "  - disk-alert.timer not deployed on this host"
 fi
 
-# need-radar weekly estate scan — same policy: only enforced where deployed
+# need-radar weekly estate scan - same policy: only enforced where deployed
 if [[ -f "$HOME/.config/systemd/user/need-radar.timer" ]]; then
     if systemctl --user is-active --quiet need-radar.timer 2>/dev/null; then
         echo "  ✓ need-radar.timer"
@@ -88,7 +88,7 @@ if [[ -f /etc/systemd/system/estate-watchdog.timer ]]; then
     fi
 fi
 
-# trendkit daily collection — only checked once the unit is provisioned
+# trendkit daily collection - only checked once the unit is provisioned
 # (installed by ansible when trendkit_enabled: true and the binary exists)
 if [[ -f /etc/systemd/system/trendkit-collect.timer ]]; then
     echo "trendkit:"
@@ -110,7 +110,7 @@ if [[ -f /etc/systemd/system/trendkit-collect.timer ]]; then
         echo "  ✗ trendkit binary missing (cargo build --release in ~/dev/src/github.com/WyattAu/trendkit)"
         ERRORS=$((ERRORS + 1))
     fi
-    # Digest delivery — the report step is fail-soft (ExecStartPost with
+    # Digest delivery - the report step is fail-soft (ExecStartPost with
     # "-"), so a broken digest never shows in the unit status. The
     # binary records every attempt in digest_runs; alert when the newest
     # attempt is missing, stale, or failed. Checked only once the table
@@ -163,7 +163,7 @@ fi
 
 echo "SSH agent:"
 # The session agent is keychain's, with a random per-session socket under
-# ~/.keychain — interactive shells get SSH_AUTH_SOCK from the profile, the
+# ~/.keychain - interactive shells get SSH_AUTH_SOCK from the profile, the
 # systemd sys-check unit does not. 2026-11-07: every hourly run reported
 # "no keys loaded" and failed on that alone. Discover the socket the way a
 # login shell would, newest first (keychain starts a fresh agent per boot).
@@ -206,7 +206,7 @@ if command -v ansible-playbook &>/dev/null; then
     if python3 -c "from ansible.plugins.action.unarchive import ActionModule" &>/dev/null; then
         echo "  ✓ ansible-core modules self-consistent"
     else
-        echo "  ✗ ansible-core broken (mid-upgrade tear) — sudo pacman -Syu ansible-core"
+        echo "  ✗ ansible-core broken (mid-upgrade tear) - sudo pacman -Syu ansible-core"
         ERRORS=$((ERRORS + 1))
     fi
 else
@@ -288,7 +288,7 @@ for (let i = 0; i < s.length; i++) {
 JSON.parse(o);' "$HOME/.config/opencode/opencode.jsonc" >/dev/null 2>&1; then
         echo "  ✓ opencode.jsonc valid"
     else
-        echo "  ✗ opencode.jsonc does not parse — fix private_dot_config/opencode template"
+        echo "  ✗ opencode.jsonc does not parse - fix private_dot_config/opencode template"
         ERRORS=$((ERRORS + 1))
     fi
 else
@@ -307,7 +307,7 @@ fi
 # dot_agents/skills. Drift here means an on-machine edit never went back
 # through sys-save / the source repo. Tool-owned entries are ignored:
 # the ECC installer symlinks its bundle (~/.local/share/ecc-skills) into
-# this dir and agent-reach manages itself — their lifecycle belongs to
+# this dir and agent-reach manages itself - their lifecycle belongs to
 # the tool, not the fleet source. Only real (non-symlink) live entries
 # are compared.
 if [[ -d "$HOME/.agents/skills" && -d "$HOME/.local/share/chezmoi/dot_agents/skills" ]]; then
@@ -354,7 +354,7 @@ if command -v bun >/dev/null 2>&1 && [[ -f "$HOME/.local/share/chezmoi/tests/plu
         ERRORS=$((ERRORS + 1))
     fi
 fi
-# MCP backends — ghidra-mcp may only be at ~/.local/bin (systemd PATH is minimal)
+# MCP backends - ghidra-mcp may only be at ~/.local/bin (systemd PATH is minimal)
 for tool in r2pm bunx; do
     if command -v "$tool" >/dev/null 2>&1; then
         echo "  ✓ $tool"
@@ -413,7 +413,7 @@ fi
 if gh auth token >/dev/null 2>&1; then
     echo "  ✓ gh token available (github MCP auth)"
 else
-    echo "  ✗ gh not authenticated — github MCP cannot start (gh auth login)"
+    echo "  ✗ gh not authenticated - github MCP cannot start (gh auth login)"
     ERRORS=$((ERRORS + 1))
 fi
 # Playwright chromium cache
@@ -423,14 +423,14 @@ else
     echo "  ✗ playwright chromium missing (bunx playwright install chromium)"
     ERRORS=$((ERRORS + 1))
 fi
-# Terraform MCP image — only fails when docker works but the image is absent.
+# Terraform MCP image - only fails when docker works but the image is absent.
 # The image has vanished twice (2026-11-21/22, suspect an agent-side
-# docker prune we can't attribute) — auto-heal by re-pulling before paging.
+# docker prune we can't attribute) - auto-heal by re-pulling before paging.
 if docker info >/dev/null 2>&1; then
     if docker image inspect hashicorp/terraform-mcp-server:1.3.0 >/dev/null 2>&1; then
         echo "  ✓ terraform MCP image"
     elif docker pull -q hashicorp/terraform-mcp-server:1.3.0 >/dev/null 2>&1; then
-        echo "  ✓ terraform MCP image (re-pulled — it had been removed again)"
+        echo "  ✓ terraform MCP image (re-pulled - it had been removed again)"
     else
         echo "  ✗ terraform MCP image not pulled and re-pull failed (opencode ansible role)"
         ERRORS=$((ERRORS + 1))
@@ -439,7 +439,7 @@ else
     echo "  ⚠ terraform MCP image check skipped (docker down)"
 fi
 
-# mcp-doctor (GATING as of loop 4 — graduated from advisory): per-server
+# mcp-doctor (GATING as of loop 4 - graduated from advisory): per-server
 # diagnostics naming WHICH server degraded. Cheap checks only (no --deep:
 # that spawns every server). Failures gate; warnings stay informational.
 # Provenance: v0.1.0 ran green across loop 4's advisory period.
@@ -458,7 +458,7 @@ except Exception:
         echo "  ✗ mcp-doctor output unreadable"
         ERRORS=$((ERRORS + 1))
     else
-        echo "  ✗ mcp-doctor reports $DOC_FAIL MCP failure(s) — run: mcp-doctor"
+        echo "  ✗ mcp-doctor reports $DOC_FAIL MCP failure(s) - run: mcp-doctor"
         ERRORS=$((ERRORS + 1))
     fi
 else
@@ -470,7 +470,7 @@ echo "LLM context (CONTEXT-CORE):"
 CONTEXT_AUDIT="$HOME/dev/src/github.com/WyattAu/context-standards/scripts/context-audit.py"
 if [[ -f "$CONTEXT_AUDIT" ]]; then
     if ! python3 "$CONTEXT_AUDIT" --adoption >/dev/null 2>&1; then
-        echo "  ✗ context-audit violations — run: python3 $CONTEXT_AUDIT --adoption"
+        echo "  ✗ context-audit violations - run: python3 $CONTEXT_AUDIT --adoption"
         ERRORS=$((ERRORS + 1))
     else
         echo "  ✓ context-audit clean"
@@ -480,7 +480,7 @@ else
 fi
 
 echo "Lean proof fleet:"
-# Baseline pinned by engineering-standards LEAN-PKG (v4.35.0 — game-spec +
+# Baseline pinned by engineering-standards LEAN-PKG (v4.35.0 - game-spec +
 # clawdius-spec). Scan is warn-only until the last drifted package (morph,
 # v4.27.0, active WIP) lands its bump PR; then flip the WARN branch to
 # ERRORS increments so hourly runs page again.
@@ -492,7 +492,7 @@ for tc in "$HOME"/dev/src/github.com/WyattAu/*/lean-toolchain; do
     if [[ "$got" == "$LEAN_BASELINE" ]]; then
         echo "  ✓ $pkg"
     else
-        echo "  ⚠ $pkg: '$got' (fleet baseline $LEAN_BASELINE — WARN-only until bump PRs land)"
+        echo "  ⚠ $pkg: '$got' (fleet baseline $LEAN_BASELINE - WARN-only until bump PRs land)"
     fi
 done
 shopt -u nullglob
@@ -568,7 +568,7 @@ else
 fi
 
 echo "Estate registries:"
-# Canon repo + oracle — only enforced where the dev tree is deployed
+# Canon repo + oracle - only enforced where the dev tree is deployed
 # (same policy as the timers above: absent deployment must not page).
 REG="$HOME/dev/src/github.com/WyattAu/estate-registries"
 if [[ -d "$REG" ]]; then
@@ -581,14 +581,14 @@ if [[ -d "$REG" ]]; then
 else
     echo "  - estate-registries not deployed on this host"
 fi
-# L0 pointer file — deploys to every OpenCode host via chezmoi.
+# L0 pointer file - deploys to every OpenCode host via chezmoi.
 if [[ -f "$HOME/.config/opencode/instructions/estate-registries.md" ]]; then
     echo "  ✓ estate-registries L0 pointer"
 else
     echo "  ✗ estate-registries.md pointer missing (chezmoi drift)"
     ERRORS=$((ERRORS + 1))
 fi
-# Weekly concept-lint timer — only enforced where the unit is deployed.
+# Weekly concept-lint timer - only enforced where the unit is deployed.
 if [[ -f "$HOME/.config/systemd/user/estate-concept-lint.timer" ]]; then
     if systemctl --user is-active --quiet estate-concept-lint.timer 2>/dev/null; then
         echo "  ✓ estate-concept-lint.timer"
@@ -599,7 +599,7 @@ if [[ -f "$HOME/.config/systemd/user/estate-concept-lint.timer" ]]; then
 else
     echo "  - estate-concept-lint.timer not deployed on this host"
 fi
-# Weekly pin train — only enforced where the unit is deployed.
+# Weekly pin train - only enforced where the unit is deployed.
 if [[ -f "$HOME/.config/systemd/user/pin-train.timer" ]]; then
     if systemctl --user is-active --quiet pin-train.timer 2>/dev/null; then
         echo "  ✓ pin-train.timer"
@@ -616,7 +616,7 @@ echo "Incident theater:"
 # incidents/). Each failure here IS the incident class recurring.
 # inc-accessctl-cargo-target-abs-path: no committed cargo config may
 # point target-dir at an absolute host path (CI runners cannot create
-# it — accessctl 2026-11-16).
+# it - accessctl 2026-11-16).
 CARGO_HITS="$(find "$HOME/dev/src/github.com/WyattAu" -maxdepth 4 \
     -path '*/.cargo/config*' -type f 2>/dev/null \
     | xargs -r grep -lE 'target-dir[[:space:]]*=[[:space:]]*"/' 2>/dev/null | wc -l)"
@@ -685,42 +685,42 @@ echo "Estate infra:"
 if ping -c 1 -W 2 192.168.0.110 >/dev/null 2>&1; then
     echo "  ✓ truenas (192.168.0.110) reachable"
 else
-    echo "  ✗ truenas (192.168.0.110) unreachable — Forgejo + runners + backups impacted"
+    echo "  ✗ truenas (192.168.0.110) unreachable - Forgejo + runners + backups impacted"
     ERRORS=$((ERRORS + 1))
 fi
 # NAS deep health (2026-12-19 incidents: docker layer-store deletion +
-# zfs mirror DEGRADED — both invisible to ping-level checks until breakage)
+# zfs mirror DEGRADED - both invisible to ping-level checks until breakage)
 if ping -c 1 -W 2 192.168.0.110 >/dev/null 2>&1; then
     NAS_KEY="$HOME/.ssh/id_ed25519_ferro_test"
     nas_pool=$(timeout 8 ssh -i "$NAS_KEY" -o BatchMode=yes -o ConnectTimeout=4 truenas_admin@192.168.0.110 'zpool status 2>/dev/null | grep -cE "DEGRADED|FAULTED" || true' 2>/dev/null || echo unknown)
     if [ "$nas_pool" = "0" ]; then
         echo "  ✓ NAS zpool state: ONLINE"
     else
-        echo "  ✗ NAS zpool DEGRADED/FAULTED ($nas_pool matches) — replace the failing disk; redundancy is gone"
+        echo "  ✗ NAS zpool DEGRADED/FAULTED ($nas_pool matches) - replace the failing disk; redundancy is gone"
         ERRORS=$((ERRORS + 1))
     fi
     nas_probe=$(timeout 12 ssh -i "$NAS_KEY" -o BatchMode=yes -o ConnectTimeout=4 truenas_admin@192.168.0.110 'sudo -n docker create --name syscheck-layer-probe postgres:16-alpine true >/dev/null 2>&1 && sudo -n docker rm -f syscheck-layer-probe >/dev/null 2>&1 && echo ok || echo broken' 2>/dev/null || echo unknown)
     if [ "$nas_probe" = "ok" ]; then
         echo "  ✓ NAS docker layer registration: ok"
     else
-        echo "  ✗ NAS docker layer store damaged — new container creation fails (incident 2026-12-19); repair = docker storage reinit in a maintenance window"
+        echo "  ✗ NAS docker layer store damaged - new container creation fails (incident 2026-12-19); repair = docker storage reinit in a maintenance window"
         ERRORS=$((ERRORS + 1))
     fi
     nas_loop=$(timeout 8 ssh -i "$NAS_KEY" -o BatchMode=yes -o ConnectTimeout=4 truenas_admin@192.168.0.110 'sudo -n docker ps --format "{{.Names}} {{.Status}}" | grep -c Restarting || true' 2>/dev/null || echo unknown)
     if [ "$nas_loop" = "0" ]; then
         echo "  ✓ NAS containers: none crash-looping"
     else
-        echo "  ✗ NAS containers crash-looping ($nas_loop) — headscale/iam class"
+        echo "  ✗ NAS containers crash-looping ($nas_loop) - headscale/iam class"
         ERRORS=$((ERRORS + 1))
     fi
 fi
-# Compile fabric receivers (board + hosting01 distccd) — a dead receiver
+# Compile fabric receivers (board + hosting01 distccd) - a dead receiver
 # silently degrades every build via distcc fallback
 for recv in 192.168.1.191 192.168.0.120; do
     if timeout 3 bash -c "echo > /dev/tcp/$recv/3632" 2>/dev/null; then
         echo "  ✓ distcc receiver $recv:3632 reachable"
     else
-        echo "  ✗ distcc receiver $recv:3632 unreachable — builds fall back to localhost"
+        echo "  ✗ distcc receiver $recv:3632 unreachable - builds fall back to localhost"
         ERRORS=$((ERRORS + 1))
     fi
 done
@@ -751,11 +751,11 @@ else
     ERRORS=$((ERRORS + 1))
 fi
 # NAS pool capacity over ssh (pool_HDD_x2 is ZFS-compressed: df is the signal,
-# du lies — 2026-12-15 incident: 100% fill with 413M free while du read 582G).
+# du lies - 2026-12-15 incident: 100% fill with 413M free while du read 582G).
 NAS_PCT=$(timeout 12 ssh -o BatchMode=yes -o ConnectTimeout=6 truenas "df --output=pcent /mnt/pool_HDD_x2" 2>/dev/null | tail -1 | tr -dc '0-9')
 if [ -n "$NAS_PCT" ]; then
     if [ "$NAS_PCT" -ge 90 ]; then
-        echo "  ✗ NAS pool_HDD_x2 ${NAS_PCT}% full — prune /mnt/pool_HDD_x2/vzdump (df is the signal, du lies)"
+        echo "  ✗ NAS pool_HDD_x2 ${NAS_PCT}% full - prune /mnt/pool_HDD_x2/vzdump (df is the signal, du lies)"
         ERRORS=$((ERRORS + 1))
     else
         echo "  ✓ NAS pool_HDD_x2 at ${NAS_PCT}% (watermark 90)"
@@ -769,7 +769,7 @@ fi
 if mountpoint -q /mnt/truebackup 2>/dev/null; then
     echo "  ✓ /mnt/truebackup mounted (pika target)"
 else
-    echo "  ✗ /mnt/truebackup NOT mounted — pika hourly target missing; mount 192.168.0.110:/mnt/pool_HDD_x2/wyattdesk-backups /mnt/truebackup"
+    echo "  ✗ /mnt/truebackup NOT mounted - pika hourly target missing; mount 192.168.0.110:/mnt/pool_HDD_x2/wyattdesk-backups /mnt/truebackup"
     ERRORS=$((ERRORS + 1))
 fi
 
@@ -780,7 +780,7 @@ else
     # Send Telegram alert on failure
     TELEGRAM_TOKEN_FILE="/etc/alertmanager/telegram-token"
     # NOTE: this file is NOT a chezmoi template (symlinked straight from the
-    # source repo), so chat_id is hardcoded — it is already plaintext in
+    # source repo), so chat_id is hardcoded - it is already plaintext in
     # host_vars/common.yml. Only the token lives outside the repo.
     CHAT_ID="8905506473"
     # daily: the R730 config-drift alarm (the prevention plan's gap-closer)
@@ -799,7 +799,7 @@ fi
 if [[ -f "$TELEGRAM_TOKEN_FILE" && "$CHAT_ID" != "0" ]]; then
         TOKEN=$(cat "$TELEGRAM_TOKEN_FILE")
         HOSTNAME=$(hostname)
-        MSG="⚠️ sys-check: $HOSTNAME — $ERRORS check(s) failed"
+        MSG="⚠️ sys-check: $HOSTNAME - $ERRORS check(s) failed"
         curl -s -X POST "https://api.telegram.org/bot${TOKEN}/sendMessage" \
             -d chat_id="$CHAT_ID" \
             -d text="$MSG" \
@@ -810,11 +810,11 @@ echo "Unit hygiene:"
 bad=0
 for u in ~/.config/systemd/user/*.service; do
   grep -qE "ExecStart=.*target/(debug|release)/" "$u" 2>/dev/null && {
-    echo "  ✗ $(basename "$u"): ExecStart inside a cargo target dir (binary vanishes on artifact sweeps — install to ~/.local/bin)"
+    echo "  ✗ $(basename "$u"): ExecStart inside a cargo target dir (binary vanishes on artifact sweeps - install to ~/.local/bin)"
     bad=$((bad+1))
   }
   grep -qE "^\[Service\]" "$u" && ! grep -qE "^Restart=" "$u" && ! grep -q "Type=oneshot" "$u" && {
-    echo "  ⚠ $(basename "$u"): no Restart= (dies silently — add Restart=on-failure)"
+    echo "  ⚠ $(basename "$u"): no Restart= (dies silently - add Restart=on-failure)"
   }
 done
 [ "$bad" -eq 0 ] && echo "  ✓ no target-dir ExecStarts"

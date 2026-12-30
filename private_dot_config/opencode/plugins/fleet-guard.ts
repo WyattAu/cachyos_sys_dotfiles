@@ -1,13 +1,13 @@
 /**
- * fleet-guard — OpenCode plugin for the WyattAu estate (V2 plugin API).
+ * fleet-guard - OpenCode plugin for the WyattAu estate (V2 plugin API).
  *
  * Two hooks:
  *
- * 1. permission.evaluate — auto-allow read-only MCP tools (lean-lsp
+ * 1. permission.evaluate - auto-allow read-only MCP tools (lean-lsp
  *    diagnostics, time, osint lookups) so they never prompt. Everything
  *    else falls through to the configured rules unchanged.
  *
- * 2. tool.execute.after — scan tool output for patterns that look like
+ * 2. tool.execute.after - scan tool output for patterns that look like
  *    leaked credentials (AWS keys, private keys, API tokens) and warn
  *    before they reach the model's context.
  *
@@ -166,7 +166,7 @@ export default Plugin.define({
             }
             debug(alert)
             console.warn(
-              "fleet-guard: POSSIBLE SECRET IN TOOL OUTPUT — " +
+              "fleet-guard: POSSIBLE SECRET IN TOOL OUTPUT - " +
                 `pattern ${pattern.source} matched. ` +
                 "Do not copy this output into a commit, issue, or report. " +
                 "Rotate the credential if it is real.",

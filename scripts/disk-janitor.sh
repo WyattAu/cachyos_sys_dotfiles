@@ -7,7 +7,7 @@
 # - Cleans /tmp scratch, checkpoints opencode WAL
 # Never touches source files, ~/data, models, or a dir being written to.
 LOG="${JANITOR_LOG:-${XDG_CACHE_HOME:-$HOME/.cache}/janitor.log}"
-# Idle IO class: bulk du/rm must not stall interactive IO (2026-12-19 —
+# Idle IO class: bulk du/rm must not stall interactive IO (2026-12-19 -
 # mass-freeze banned by inc-mass-sigstop-desktop-freeze; ionice is the
 # sanctioned pressure relief)
 ionice -c3 -p $$ >/dev/null 2>&1 || true
@@ -26,7 +26,7 @@ echo "mode: $mode (idle threshold: $idle)"
 
 # Only ever removes: cargo `target` dirs, Lean `.lake` dirs, and *evidence-backed*
 # build output dirs (CACHEDIR.TAG or CMakeCache.txt present, or nested under target/).
-# Never touches anything inside node_modules/ or a vendored dependency tree —
+# Never touches anything inside node_modules/ or a vendored dependency tree -
 # those contain real source files that happen to live in a dir called "build".
 is_artifact_dir() {
   local t="$1"
@@ -73,7 +73,7 @@ for inc in "$SHARED_TARGET/debug/incremental" "$SHARED_TARGET/release/incrementa
 done
 
 # graduated cap: when the shared target exceeds 150G, prune PER-CRATE
-# incremental dirs idle >6h even while the target overall stays hot —
+# incremental dirs idle >6h even while the target overall stays hot -
 # the estate fleet rebuilds through one shared target continuously and
 # the old whole-dir idle gate never fired (165G observed 2026-12-14).
 sz_kb=$(du -sk "$SHARED_TARGET" 2>/dev/null | cut -f1)
@@ -89,7 +89,7 @@ fi
 
 # Out-of-tree target roots. Some loops run cargo with --target-dir pointing at
 # $HOME/dev/.targets/<name> (and ~/.cache/<name>-target). Those dirs are not
-# named `target`, so the sweep above never matches them — a 183G loop dir
+# named `target`, so the sweep above never matches them - a 183G loop dir
 # filled the disk on 2026-11-21. Treat each top-level child as an artifact
 # root: remove it when untouched for the tiered idle window, or when it is
 # huge (>40G) and cold (>6h). Never remove a root some process still
@@ -143,7 +143,7 @@ sweep_target_root() {
   [ -d "$d" ] || return 0
   if pgrep -f "$d/" >/dev/null 2>&1; then
     # A root hosting a deployed binary never goes fully idle (the running
-    # process holds it "in use") — clawdius-acp grew to 91G this way. Prune
+    # process holds it "in use") - clawdius-acp grew to 91G this way. Prune
     # only the regenerable build-script/incremental subdirs when THEY are
     # idle; binaries, deps and rlibs stay untouched.
     for sub in debug/incremental release/incremental; do
@@ -181,7 +181,7 @@ for d in "$HOME/dev/.targets"/*/; do
 done
 
 # same for ~/.cache/<name>-target variants (cargo-target-gui, cargo-target-196,
-# zz-camp-target, ...) — the shared cargo-target keeps its own 100G cap below
+# zz-camp-target, ...) - the shared cargo-target keeps its own 100G cap below
 for d in "$HOME/.cache"/*target*/; do
   [ -d "$d" ] || continue
   case "${d%/}" in "$SHARED_TARGET") continue ;; esac
@@ -205,17 +205,17 @@ find /tmp/opencode -maxdepth 1 -mindepth 1 -mtime +1 -exec rm -rf {} \; 2>/dev/n
 find /tmp -maxdepth 1 -mindepth 1 -mtime +3 -exec rm -rf {} \; 2>/dev/null
 
 # tmpfs guard: agents relocate cargo targets into /tmp/opencode/*-target.
-# The tmpfs is 16G — an 11G target nearly filled it (2026-11-12). Fleet rule:
+# The tmpfs is 16G - an 11G target nearly filled it (2026-11-12). Fleet rule:
 # heavy builds never live in /tmp. Reap relocated target dirs idle >1h.
 find /tmp/opencode -maxdepth 1 -type d -name "*-target" -mmin +60 -exec rm -rf {} \; 2>/dev/null
 
-# same guard for relocated targets in ~/.cache (zz-camp-target etc.) —
+# same guard for relocated targets in ~/.cache (zz-camp-target etc.) -
 # the sweep above only matches dirs named exactly "target"
 find "${XDG_CACHE_HOME:-$HOME/.cache}" -maxdepth 1 -type d -name "*-target" ! -name "cargo-target" -mmin +60 -exec rm -rf {} \; 2>/dev/null
 
 # tmpfs guard #2: big agent scratch in /tmp/opencode that isn't a build dir.
 # 14G of downloaded Sentinel-1 SAFE archives sat there 9h and took the 16G
-# tmpfs to 97% (2026-11-21) — fleet rule says heavy data never lives in /tmp.
+# tmpfs to 97% (2026-11-21) - fleet rule says heavy data never lives in /tmp.
 # Reap any /tmp/opencode child >2G with nothing written in 60min; when the
 # tmpfs itself is nearly full (<2G free), reap anything idle >5min.
 tmpfs_free_mb=$(df -BM --output=avail /tmp 2>/dev/null | tail -1 | tr -dc '0-9')
@@ -241,7 +241,7 @@ if [ -f "$wal" ]; then
   fi
 fi
 
-# 7. shared target cap: past ~100G it's mostly cold artifacts — a rebuild is
+# 7. shared target cap: past ~100G it's mostly cold artifacts - a rebuild is
 #    cheaper than the disk it holds. Only when fully idle for 6h+.
 if [ -d "$SHARED_TARGET" ]; then
   cap_kb=$(du -sk "$SHARED_TARGET" 2>/dev/null | cut -f1)
@@ -258,7 +258,7 @@ fi
 # Batch compute spawned at nice 0 (rustc/cargo/cbmc from agent fleets) gets
 # pushed to 19, and the opencode fleet itself to 5, so interactive work
 # keeps absolute priority even between janitor sweeps (2026-12-13).
-# catch-all: ANY user process at nice <= 0 (whatever its name — the old
+# catch-all: ANY user process at nice <= 0 (whatever its name - the old
 # name-list approach whack-a-moled: queue_duel, miri, sccache, absence_check
 # all slipped through) gets demoted to 19. Desktop processes are excluded.
 # opencode fleet separately: -> 5 (agents stay above batch, below desktop).
@@ -275,7 +275,7 @@ for p in $(pgrep -x opencode); do
 done
 
 # lean enforcement: Lean/lake/elan processes are FORBIDDEN on this
-# workstation (2026-12-15) — Lean work offloads to hosting01 (nix develop
+# workstation (2026-12-15) - Lean work offloads to hosting01 (nix develop
 # + lake) or runs elsewhere; interactive builds here filled the disk and
 # saturated the CPU repeatedly. Kill on sight.
 for p in $(pgrep -x lean 2>/dev/null; pgrep -x lake 2>/dev/null); do

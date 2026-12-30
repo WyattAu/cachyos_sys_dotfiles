@@ -1,4 +1,4 @@
-# Measurement — fixed cadence, readable causality
+# Measurement - fixed cadence, readable causality
 
 ## Sources
 
@@ -9,7 +9,7 @@
 | organic sessions, conversions | server logs / privacy-first analytics | weekly |
 | AI citations per target query | direct engine asks, fresh session | monthly |
 | referring domains, brand mentions | link index + mention search | monthly |
-| rank positions for cluster heads | a rank tracker or manual p1–p10 check | weekly |
+| rank positions for cluster heads | a rank tracker or manual p1-p10 check | weekly |
 
 ## Rules
 
@@ -24,7 +24,7 @@
 
 3. **Report deltas with dates**: "+3 positions on cluster X since the
 
-   schema ship on <date>" — not absolute numbers without baselines.
+   schema ship on <date>" - not absolute numbers without baselines.
 
 4. **Both KPI families**: classic (positions, sessions, conversions) and
 
@@ -39,6 +39,6 @@
 ## Report shape (monthly, one page)
 
 - Deltas table: metric | last | now | delta | candidate cause
-- Citations: query → cited us? → cited instead?
+- Citations: query -> cited us? -> cited instead?
 - Work shipped this month (dated)
 - Next month's plan (ranked by expected impact)

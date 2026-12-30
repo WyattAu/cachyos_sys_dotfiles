@@ -1,14 +1,26 @@
-# AGENTS.md — Rules for AI agents editing this repository
+# AGENTS.md - Rules for AI agents editing this repository
 
 This is a chezmoi + Ansible fleet repo for Arch/CachyOS/WSL machines.
 Read `README.md` first for architecture. The rules below are lessons
-that cost real debugging time — follow them.
+that cost real debugging time - follow them.
+
+## Where the truth lives
+
+| What it holds | Path |
+|---|---|
+| architecture, workflows, validation ladder | `README.md` |
+| hard rules and known traps | `AGENTS.md` |
+| deployed system state | `ansible/local.yml` |
+| executable workflows (not templates) | `scripts/` |
+| pointer: canonical monitoring stack | `truenas/README.md` |
+| generated pipeline status | `docs/estate-status.md` |
+| fleet-wide data values | `.chezmoidata/defaults.toml` |
 
 ## Hard rules
 
 1. **`.chezmoidata/*.toml`: tables go LAST.** In TOML, every key after a
    `[table]` header belongs to that table. A table placed mid-file
-   swallows all following scalars — the `kde_*` template loss is on
+   swallows all following scalars - the `kde_*` template loss is on
    record (inc-toml-tables-swallow-scalars). After any `.chezmoidata`
    edit, run `chezmoi data | grep '<a-scalar-you-did-not-touch>'` to
    confirm it still exists.
@@ -41,7 +53,7 @@ that cost real debugging time — follow them.
 5. **Sys-check must stay green.** `scripts/sys-check` validates the
    fleet hourly and alerts via Telegram. Anything it checks (opencode
    binaries, MCP backends, Ghidra extension, playwright cache, docker
-   image) is load-bearing — update the check when you change the thing.
+   image) is load-bearing - update the check when you change the thing.
 
 ## Workflow
 
@@ -55,17 +67,17 @@ that cost real debugging time — follow them.
 - Ansible user-level tasks use `become: true, become_user: "{{ user }}"`
   with `HOME: "/home/{{ user }}"` in the environment.
 - The opencode role self-verifies (final `assert` block) and auto-detects
-  GhidraMCP releases via redirect + expanded-assets scraping — do not
+  GhidraMCP releases via redirect + expanded-assets scraping - do not
   replace that with the GitHub API (inc-gh-api-rate-limit-role-failure).
 - `scripts/sys-save` runs a Nix push gate when config-relevant files
-  change; prefer `sys-save` — a hand `git push` skips the gate
+  change; prefer `sys-save` - a hand `git push` skips the gate
   (inc-sys-save-bypass).
 
 ## NEVER mass-freeze processes (2026-12-18, inc-mass-sigstop-desktop-freeze)
 
 SIGSTOP-ing processes by nice class froze the entire desktop session
 twice: on this box the legacy `-4` population is the WHOLE desktop
-(terminals, apps, portals — not batch compute). Batch work is
+(terminals, apps, portals - not batch compute). Batch work is
 identified by the worker binary (rustc/miri/lake…), never by nice
 value. If a low-impact operation is needed (btrfs balance, compaction),
 use `ionice -c3` (idle IO class) instead of freezing anything.
@@ -79,8 +91,8 @@ Cargo builds/test suites expected to exceed ~5 minutes: offload with
 rust 1.100), runs the command DETACHED there, and prints tail/scp
 commands for progress and artifacts (`EXIT=n` in offload.log).
 Uncommitted files stay local. hosting01 also has nightly + miri
-(added 2026-12-28): the verification lane — miri/loom/property tests,
-CPU-bound and machine-independent — offloads there by default. Only
+(added 2026-12-28): the verification lane - miri/loom/property tests,
+CPU-bound and machine-independent - offloads there by default. Only
 timing benchmarks (they measure THIS machine's allocator/hardware)
 stay local. Do NOT offload: quick `cargo check`
 (<1 min), GPU work, interactive prompts; check `free -g` before >8G
@@ -90,7 +102,7 @@ builds (docker01 tenant-prod shares the R730).
 
 - GhidraMCP extension (12.1.4-built) is verified compatible with Arch
   ghidra 12.1.2 via headless import; the role warns on every sync until
-  versions match. Expected — do not "fix" the warning.
+  versions match. Expected - do not "fix" the warning.
 - The fleet has `bun` + `pnpm` + `nodejs-lts` but NO `npm`/`npx`. Use
   `bunx` for npm-packaged MCP servers.
 - `wsl-dev` runs the full stack (Nix excluded); `.chezmoiignore.tmpl`

@@ -2,11 +2,11 @@ Iterate on a Lean 4 proof in the clawdius repo.
 
 Target file and theorem: $ARGUMENTS
 
-Use the lean-lsp MCP server (22 tools) as the PRIMARY feedback channel —
+Use the lean-lsp MCP server (22 tools) as the PRIMARY feedback channel -
 NOT `lake env lean` single-file checks (30s+ each).
 
-1. `lean_goal` at the proof position — see the exact goal state
-2. `lean_multi_attempt` with candidate tactics — test in-place:
+1. `lean_goal` at the proof position - see the exact goal state
+2. `lean_multi_attempt` with candidate tactics - test in-place:
 
    ["simp", "omega", "decide", "exact Or.inl rfl", "induction x"]
 
@@ -16,7 +16,7 @@ NOT `lake env lean` single-file checks (30s+ each).
    - `lean_leansearch` (natural language → mathlib)
    - `lean_loogle` (type pattern → mathlib)
    - `lean_hammer_premise` (goal → premises for simp/aesop)
-5. Verify with `lean_verify` (axiom check — catches unsound axioms)
+5. Verify with `lean_verify` (axiom check - catches unsound axioms)
 
 Rules (from clawdius AGENTS.md):
 

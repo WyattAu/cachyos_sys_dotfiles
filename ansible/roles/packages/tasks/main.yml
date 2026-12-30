@@ -40,7 +40,7 @@
       exit 1
     fi
 
-    # 4. Import signing key — ONLY if missing from the keyring. Once the
+    # 4. Import signing key - ONLY if missing from the keyring. Once the
     #    repo is live the key is already trusted; re-fetching unconditionally
     #    makes every sync depend on keyserver reachability (ProtonVPN routes
     #    often block keyserver.ubuntu.com).
@@ -66,7 +66,7 @@
   ansible.builtin.command: pacman -Sy
   register: pacman_sync
   changed_when: false
-  # Transient DNS/VPN stalls abort the whole play — 2026-11-04: pacman -Sy
+  # Transient DNS/VPN stalls abort the whole play - 2026-11-04: pacman -Sy
   # could not resolve any mirror (proton0 owns the default DNS route) and
   # the run died here, so the monitoring role never installed the alerting
   # fix. One blip must not cost the rest of the fleet config.
@@ -81,7 +81,7 @@
     # Never upgrade the controller stack out from under the running play:
     # 2026-11-04 the in-run upgrade replaced ansible-core 2.21.5 with 2.22.0
     # mid-play and the lazily-loaded unarchive action plugin then imported
-    # the new urls.py against the old collections.py — the whole run died
+    # the new urls.py against the old collections.py - the whole run died
     # with "cannot import name 'OrderedSet'". 2026-12-07 the same class hit
     # python-cryptography 51: urls.py imports cryptography lazily, and the
     # opencode role's first unarchive load crashed on a half-swapped module.
@@ -99,7 +99,7 @@
 - name: Resolve package conflicts and complete upgrade (repo transitions)
   # Only runs when the module-based upgrade failed. `yes |` accepts the
   # conflict prompts; if the upgrade still fails, the play fails here.
-  # Same ignore as above — see the note there.
+  # Same ignore as above - see the note there.
   ansible.builtin.shell: set -o pipefail; yes | pacman -Syu --ignore ansible-core,ansible,python
   when: sysupgrade is failed
   changed_when: true
@@ -208,7 +208,7 @@
 - name: Surface failed AUR builds
   ansible.builtin.debug:
     msg: >-
-      {{ 'WARNING — failed AUR packages: '
+      {{ 'WARNING - failed AUR packages: '
          ~ (aur_install.results
             | selectattr('failed', 'equalto', true)
             | map(attribute='item')

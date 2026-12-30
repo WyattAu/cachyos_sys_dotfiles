@@ -47,9 +47,9 @@ and mathlib search without full lake builds.
 3. If a tactic works, edit the file and verify with `lean_diagnostic_messages`
 4. If nothing works, search:
    - `lean_local_search` (local declarations, fastest)
-   - `lean_leansearch` (natural language → mathlib)
-   - `lean_loogle` (type pattern → mathlib)
-   - `lean_hammer_premise` (goal → premises for simp/aesop)
+   - `lean_leansearch` (natural language -> mathlib)
+   - `lean_loogle` (type pattern -> mathlib)
+   - `lean_hammer_premise` (goal -> premises for simp/aesop)
 
 ### Before committing
 

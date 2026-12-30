@@ -1,5 +1,5 @@
 #!/bin/bash
-# vault-init — Initialize HashiCorp Vault and configure secrets engines
+# vault-init - Initialize HashiCorp Vault and configure secrets engines
 # Run once after installing Vault. Stores unseal key and root token locally.
 set -e
 

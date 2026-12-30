@@ -1,4 +1,4 @@
-# estate-design — trigger evals
+# estate-design - trigger evals
 
 Per estate-skill-forge: five prompts that MUST trigger the skill, three
 near-miss prompts that MUST NOT, and the expected behavior contract.
@@ -9,31 +9,31 @@ Re-run after any description change; 4/5 positives required to ship.
 1. "Build a landing page for our backup tool; the current one looks
 
    AI-generated."
-   → triggers on: build UI + "looks AI-generated" (genericness tell).
+   -> triggers on: build UI + "looks AI-generated" (genericness tell).
 
-2. "Redesign the settings screen of the desktop app — it's a wall of
+2. "Redesign the settings screen of the desktop app - it's a wall of
 
    cards."
-   → triggers on: redesign + app screen (the card-kit tell).
+   -> triggers on: redesign + app screen (the card-kit tell).
 
 3. "Which typeface pair and type scale should the docs site use?"
 
-   → triggers on: typography choice.
+   -> triggers on: typography choice.
 
-4. "Review this component's props API — every usage needs to reach into
+4. "Review this component's props API - every usage needs to reach into
 
    its DOM."
-   → triggers on: component API structure (shallow-module symptom).
+   -> triggers on: component API structure (shallow-module symptom).
 
 5. "Add a dark theme to the design system."
 
-   → triggers on: design-system + theme change (token-file change rule).
+   -> triggers on: design-system + theme change (token-file change rule).
 
 ## MUST NOT trigger (expect no estate-design load)
 
-1. "Fix the flaky integration test in CI." → debugging, not design.
-2. "Design a logo for the estate." → explicitly out of scope (brand-mark).
-3. "Refactor the sqlite layer to use rusqlite transactions." → backend
+1. "Fix the flaky integration test in CI." -> debugging, not design.
+2. "Design a logo for the estate." -> explicitly out of scope (brand-mark).
+3. "Refactor the sqlite layer to use rusqlite transactions." -> backend
 
    architecture, no UI surface.
 

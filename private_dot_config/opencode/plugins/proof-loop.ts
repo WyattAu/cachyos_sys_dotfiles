@@ -1,5 +1,5 @@
 /**
- * proof-loop — autonomous plan → research → prove → implement → test → validate
+ * proof-loop - autonomous plan → research → prove → implement → test → validate
  * iteration loop for OpenCode, driven by the harness (not by model obedience).
  *
  * How it works
@@ -9,15 +9,15 @@
  *   /loop stop           kill the loop
  *
  * The plugin owns the state machine. When the session goes idle, it:
- *   1. checks budget (tokens/cost/wall-clock/iterations) — exceeded → wrap-up turn
- *   2. runs the phase's gate ITSELF (lake build, cargo, TLC — exit codes, not promises)
+ *   1. checks budget (tokens/cost/wall-clock/iterations) - exceeded → wrap-up turn
+ *   2. runs the phase's gate ITSELF (lake build, cargo, TLC - exit codes, not promises)
  *      gate failure → same-phase retry prompt with the output tail (max N retries)
  *      gate pass    → advance to the next phase and prompt for it
  *   3. loop state lives in plugin storage + a session instruction entry, so
  *      auto-compaction can never lose the phase machine.
  *
  * Unattended safety: while a loop is active on a session, permission prompts
- * ("ask" rules, e.g. git push) are auto-DENIED and recorded — reported at wrap-up.
+ * ("ask" rules, e.g. git push) are auto-DENIED and recorded - reported at wrap-up.
  *
  * Project config (optional): <project>/.opencode/proof-loop.json
  *   {
@@ -176,7 +176,7 @@ function detectGates(phase: Phase, directory: string): Gate[] {
       if (!jar) {
         gates.push({
           name: "tla-toolchain",
-          run: `echo "TLA+ specs present (${tla.join(", ")}) but tla2tools.jar not found — set TLA2TOOLS_JAR or install to ~/tools/tla/" && exit 1`,
+          run: `echo "TLA+ specs present (${tla.join(", ")}) but tla2tools.jar not found - set TLA2TOOLS_JAR or install to ~/tools/tla/" && exit 1`,
           timeoutSecs: 10,
           failOn: [],
         })
@@ -249,7 +249,7 @@ async function runPhaseGates(phase: Phase, directory: string, cfg: ProjectConfig
 
 function recap(state: LoopState): string {
   const done = state.phases.slice(0, state.phaseIdx).join(" → ")
-  return `[proof-loop] iteration ${state.iteration + 1}/${state.maxIterations} — phase ${state.phases[state.phaseIdx].toUpperCase()}${done ? ` (this iteration: ${done} ✓)` : ""}`
+  return `[proof-loop] iteration ${state.iteration + 1}/${state.maxIterations} - phase ${state.phases[state.phaseIdx].toUpperCase()}${done ? ` (this iteration: ${done} ✓)` : ""}`
 }
 
 const PHASE_PROMPTS: Record<string, (state: LoopState) => string> = {
@@ -259,24 +259,24 @@ PHASE: plan. Write the iteration plan to \`.loop/plan.md\` (create the dir):
 - the single most valuable unit of work for THIS iteration, scoped to fit one pass of research → prove → implement → test → validate
 - acceptance criteria per phase, concretely checkable
 - what "done" means for the iteration goal
-Read AGENTS.md / repo docs first so the plan fits house rules. Do NOT implement anything. When the plan file is written, end your turn — the harness gates and advances the loop.`,
+Read AGENTS.md / repo docs first so the plan fits house rules. Do NOT implement anything. When the plan file is written, end your turn - the harness gates and advances the loop.`,
 
   research: (s) => `${recap(s)}
 
-PHASE: research. Resolve the plan's unknowns from REAL sources — specs, docs, upstream code in this repo — not training-data memory alone. Record findings with file/URL citations in \`.loop/research.md\`. If research invalidates the plan, revise \`.loop/plan.md\` accordingly. End your turn when done.`,
+PHASE: research. Resolve the plan's unknowns from REAL sources - specs, docs, upstream code in this repo - not training-data memory alone. Record findings with file/URL citations in \`.loop/research.md\`. If research invalidates the plan, revise \`.loop/plan.md\` accordingly. End your turn when done.`,
 
   prove: (s) => `${recap(s)}
 
 PHASE: prove. Do the formal proof work for the planned change.
-- Lean: use the lean-lsp MCP tools (lean_goal, lean_multi_attempt, lean_diagnostic_messages, lean_verify) as your feedback loop — NOT repeated full lake builds; the harness runs \`lake build\` as the gate after your turn.
+- Lean: use the lean-lsp MCP tools (lean_goal, lean_multi_attempt, lean_diagnostic_messages, lean_verify) as your feedback loop - NOT repeated full lake builds; the harness runs \`lake build\` as the gate after your turn.
 - TLA+: edit/extend the spec; the harness runs SANY/TLC as the gate.
-- NO \`sorry\` — a sorry survives \`lake build\` and FAILS the gate.
+- NO \`sorry\` - a sorry survives \`lake build\` and FAILS the gate.
 - Probe the negation before trusting a proof. Follow repo AGENTS.md proof rules.
-End your turn when lean-lsp shows your files clean — the gate runs after.`,
+End your turn when lean-lsp shows your files clean - the gate runs after.`,
 
   implement: (s) => `${recap(s)}
 
-PHASE: implement. Make the planned change. Keep edits minimal, typed, consistent with surrounding code. Commit locally at a clean checkpoint with a clear message. NEVER push (unattended loop — pushes are auto-denied). End your turn when the build would plausibly pass; the harness runs it as the gate.`,
+PHASE: implement. Make the planned change. Keep edits minimal, typed, consistent with surrounding code. Commit locally at a clean checkpoint with a clear message. NEVER push (unattended loop - pushes are auto-denied). End your turn when the build would plausibly pass; the harness runs it as the gate.`,
 
   test: (s) => `${recap(s)}
 
@@ -288,7 +288,7 @@ PHASE: validate. Final pass for this iteration:
 1. Re-read \`.loop/plan.md\` acceptance criteria and check each against the actual diff/state.
 2. Write a short report to \`.loop/validate-${s.iteration + 1}.md\`: what was proven/implemented/tested, gate results, defects found, deferred items.
 3. If the OVERALL loop goal is achieved, call the \`loop_control\` tool with {"action":"done","note":"why"}.
-Otherwise just end your turn — the harness validates gates and starts the next iteration.`,
+Otherwise just end your turn - the harness validates gates and starts the next iteration.`,
 }
 
 const RETRY_PROMPT = (state: LoopState, results: GateResult[]) => `${recap(state)}
@@ -296,13 +296,13 @@ const RETRY_PROMPT = (state: LoopState, results: GateResult[]) => `${recap(state
 GATE FAILED in phase ${state.phases[state.phaseIdx]} (attempt ${state.fails}/${state.maxPhaseFails}):
 ${results.filter((r) => !r.ok).map((r) => `- ${r.name}: ${r.detail}`).join("\n")}
 
-Fix the failure and end your turn — the gate re-runs after. Do not mark done while a gate is red.`
+Fix the failure and end your turn - the gate re-runs after. Do not mark done while a gate is red.`
 
-const WRAPUP_PROMPT = (state: LoopState, why: string) => `[proof-loop] LOOP STOPPING — ${why}
+const WRAPUP_PROMPT = (state: LoopState, why: string) => `[proof-loop] LOOP STOPPING - ${why}
 
 Write a wrap-up (also to \`.loop/handoff.md\`):
 - state of each phase this iteration: done / partial, with evidence
-- artifacts produced (\`.loop/*\`, proofs, commits — list commit hashes)
+- artifacts produced (\`.loop/*\`, proofs, commits - list commit hashes)
 - deferred permission-blocked actions: ${state.deferred.length ? JSON.stringify(state.deferred) : "none"}
 - exactly what a future session should pick up first
 Then end your turn. The loop will not prompt again.`
@@ -322,7 +322,7 @@ export default Plugin.define({
       try {
         const entryApi = (ctx.session as unknown as { instructions?: { entry?: { put: (i: unknown) => Promise<void>; remove: (i: unknown) => Promise<void> } } }).instructions?.entry
         if (!entryApi) {
-          debug({ at: Date.now(), msg: "instructions.entry API unavailable in this build — skipping context sync" })
+          debug({ at: Date.now(), msg: "instructions.entry API unavailable in this build - skipping context sync" })
           return
         }
         const used = await usedTokens(state)
@@ -422,10 +422,10 @@ export default Plugin.define({
           state.fails += 1
           if (state.fails >= state.maxPhaseFails) {
             state.status = "paused"
-            state.stopReason = `phase ${phase}: gate failed ${state.fails}× — needs human: ${failed[0].detail.slice(0, 150)}`
+            state.stopReason = `phase ${phase}: gate failed ${state.fails}× - needs human: ${failed[0].detail.slice(0, 150)}`
             await save(state)
             await syncEntry(state)
-            await dispatch(state, `${recap(state)}\n\nGATE FAILED ${state.fails}× — loop PAUSED for human review:\n${failed[0].name}: ${failed[0].detail}\n\nDo not retry. Summarize the blocker in \`.loop/handoff.md\` and end your turn.`)
+            await dispatch(state, `${recap(state)}\n\nGATE FAILED ${state.fails}× - loop PAUSED for human review:\n${failed[0].name}: ${failed[0].detail}\n\nDo not retry. Summarize the blocker in \`.loop/handoff.md\` and end your turn.`)
             log(state, `paused: ${state.stopReason}`)
             return
           }
@@ -468,7 +468,7 @@ export default Plugin.define({
     const controller = new AbortController()
     void (async () => {
       try {
-        // NOTE: no `types` option — the server-side filter is unreliable in
+        // NOTE: no `types` option - the server-side filter is unreliable in
         // 2.0.32; filter manually below. Turn-end is signaled by
         // session.execution.* events in this build (`session.idle` exists in
         // the newer API spec but is NOT emitted here).
@@ -484,7 +484,7 @@ export default Plugin.define({
           const sessionID = (data.sessionID ?? (raw.properties as Record<string, unknown> | undefined)?.sessionID) as string | undefined
           if (!sessionID) continue
           // ownership: this plugin is instantiated once per known location,
-          // and execution events carry no location — resolve the session's
+          // and execution events carry no location - resolve the session's
           // directory and only let the instance living there advance the loop
           // (prevents N instances double-running gates and prompts).
           let evDir: string | undefined
@@ -512,7 +512,7 @@ export default Plugin.define({
           }
           if (outcome === "failed") {
             state.status = "paused"
-            state.stopReason = "turn failed (provider/model error) — /loop start to resume"
+            state.stopReason = "turn failed (provider/model error) - /loop start to resume"
             await save(state)
             await syncEntry(state)
             log(state, `paused (turn failed)`)
@@ -530,7 +530,7 @@ export default Plugin.define({
       editor.add({
         name: "loop_control",
         description:
-          "Proof-loop control. action=done: declare the loop's overall goal achieved — the harness stops after this turn and asks for a wrap-up. action=status: returns the current loop state JSON.",
+          "Proof-loop control. action=done: declare the loop's overall goal achieved - the harness stops after this turn and asks for a wrap-up. action=status: returns the current loop state JSON.",
         input: {
           type: "object",
           properties: {
@@ -577,7 +577,7 @@ export default Plugin.define({
       const state = await load(event.sessionID)
       if (!state || state.status === "done") return
       event.effect = "deny"
-      event.message = "proof-loop: unattended run — mutating 'ask' actions are deferred to the human. Record the need and work around it."
+      event.message = "proof-loop: unattended run - mutating 'ask' actions are deferred to the human. Record the need and work around it."
       state.deferred.push({ action: event.action, resources: [...(event.resources ?? [])] })
       state.deferred = state.deferred.slice(-20)
       await save(state)
@@ -588,7 +588,7 @@ export default Plugin.define({
     await ctx.command.transform((editor) => {
       editor.add({
         name: "loop",
-        description: "proof-loop: start | status | pause | stop  [—budget-tokens N] [—budget-cost X] [—max-iterations N] [—phases a,b,c]",
+        description: "proof-loop: start | status | pause | stop  [-budget-tokens N] [-budget-cost X] [-max-iterations N] [-phases a,b,c]",
         execute: async ({ sessionID, prompt }) => {
           const argv = (prompt.text ?? "").trim().split(/\s+/).filter(Boolean)
           const sub = argv.shift() ?? "status"

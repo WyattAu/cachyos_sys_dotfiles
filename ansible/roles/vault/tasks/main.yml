@@ -32,7 +32,7 @@
           WantedBy=timers.target
         mode: "0644"
 
-    # AUDIT-KEEP (x2): vault package is not yet in any package layer —
+    # AUDIT-KEEP (x2): vault package is not yet in any package layer -
     # only msi-ge66 has it installed manually. TODO: move `vault` into
     # cachyos_packages once the TrueNAS monitoring architecture lands.
     - name: Enable Vault service

@@ -1,5 +1,5 @@
 #!/bin/bash
-# estate-concept-lint — weekly redundancy candidates queue (EP-8).
+# estate-concept-lint - weekly redundancy candidates queue (EP-8).
 # Canonical lint logic lives in WyattAu/estate-registries lint/lint.py;
 # this wrapper adds fleet deployment guards (hosts without the dev tree
 # skip silently) and a state log.
@@ -15,5 +15,5 @@ echo "$(date -Is) concept-lint start" >> "$LOG"
 python3 "$REPO/lint/lint.py" >> "$LOG" 2>&1
 rc=$?
 echo "$(date -Is) concept-lint rc=$rc" >> "$LOG"
-# Candidates are not failures — the queue is the artifact.
+# Candidates are not failures - the queue is the artifact.
 exit 0

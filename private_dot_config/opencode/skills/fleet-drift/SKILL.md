@@ -26,7 +26,7 @@ services, MCP server surface, and the ansible-declared state.
 
 2. **Package drift**; compare `pacman -Q` against the host_vars
 
-   package lists (common → arch_native → arch_only/cachyos → hostname)
+   package lists (common -> arch_native -> arch_only/cachyos -> hostname)
 
 3. **Service drift**; `systemctl list-units --state=running` against
 

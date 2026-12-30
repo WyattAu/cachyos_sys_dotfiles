@@ -47,7 +47,7 @@ secrets are being added, moved, or referenced by MCP servers or scripts.
 
 ## When touching credentials
 
-- New MCP server needing a key → key file + wrapper read + a comment in
+- New MCP server needing a key -> key file + wrapper read + a comment in
 
   private_dot_config/opencode/private_opencode.jsonc.tmpl pointing at
   the key path.

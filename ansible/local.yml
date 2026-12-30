@@ -3,23 +3,23 @@
 # CACHYOS / ARCH MULTI-HOST PLAYBOOK
 # =========================================================================
 # Variable loading order (4-layer inheritance):
-#   Layer 1: common.yml           — ALL systems (WSL + Native)
-#   Layer 2: arch_native.yml      — All bare-metal Linux (Arch + CachyOS)
-#   Layer 2b: arch_only.yml       — Vanilla Arch only (conflicts with CachyOS)
-#   Layer 2c: cachyos.yml         — CachyOS only (optimized additions)
-#   Layer 3: <hostname>.yml       — Device-specific overrides
+#   Layer 1: common.yml           - ALL systems (WSL + Native)
+#   Layer 2: arch_native.yml      - All bare-metal Linux (Arch + CachyOS)
+#   Layer 2b: arch_only.yml       - Vanilla Arch only (conflicts with CachyOS)
+#   Layer 2c: cachyos.yml         - CachyOS only (optimized additions)
+#   Layer 3: <hostname>.yml       - Device-specific overrides
 #
 # Roles:
-#   packages    — Chaotic-AUR, pacman sync, AUR upgrade/install, flatpak
-#   toolchains  — Nix, Rust, Elan, direnv, pnpm
-#   opencode    — OpenCode binary + MCP backends (r2mcp, GhidraMCP, playwright)
-#   directories — Dev/personal/SSH dirs, Steam symlink, GHQ config
-#   hardware    — MSI audio, msi-ec module blacklisting
-#   system      — Groups, services, PipeWire, SDDM, KDE, fonts, security, snapper
-#   vault       — HashiCorp Vault auto-unseal
-#   monitoring  — VictoriaMetrics, alertmanager, vmagent
-#   containers  — Docker/Portainer
-#   performance — sysctl, CPU governor, SCX, NVMe, kernel params, huge pages
+#   packages    - Chaotic-AUR, pacman sync, AUR upgrade/install, flatpak
+#   toolchains  - Nix, Rust, Elan, direnv, pnpm
+#   opencode    - OpenCode binary + MCP backends (r2mcp, GhidraMCP, playwright)
+#   directories - Dev/personal/SSH dirs, Steam symlink, GHQ config
+#   hardware    - MSI audio, msi-ec module blacklisting
+#   system      - Groups, services, PipeWire, SDDM, KDE, fonts, security, snapper
+#   vault       - HashiCorp Vault auto-unseal
+#   monitoring  - VictoriaMetrics, alertmanager, vmagent
+#   containers  - Docker/Portainer
+#   performance - sysctl, CPU governor, SCX, NVMe, kernel params, huge pages
 # =========================================================================
 
 - hosts: localhost
@@ -236,14 +236,14 @@
     - name: Warn when trendkit enabled but binary missing
       debug:
         msg: >-
-          trendkit_enabled=true but the release binary is missing — run
+          trendkit_enabled=true but the release binary is missing - run
           `cargo build --release` in ~/dev/src/github.com/WyattAu/trendkit
       when:
         - trendkit_enabled | default(false)
         - not (trendkit_bin.stat.exists | default(false))
 
     # ----------------------------------------------------------------
-    # bizkit daily M&A watch — separate business scraper (EDGAR).
+    # bizkit daily M&A watch - separate business scraper (EDGAR).
     # Business signals live in bizkit.db under its own pipeline, NOT
     # in trendkit. Opt in per host with bizkit_enabled: true (requires
     # the release binary). Staggered 30 minutes after trendkit.
@@ -299,7 +299,7 @@
     - name: Warn when bizkit enabled but binary missing
       debug:
         msg: >-
-          bizkit_enabled=true but the release binary is missing — run
+          bizkit_enabled=true but the release binary is missing - run
           `cargo build --release` in ~/dev/src/github.com/WyattAu/bizkit
       when:
         - bizkit_enabled | default(false)

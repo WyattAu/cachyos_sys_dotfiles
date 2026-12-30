@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# estate-probe — instrumented test/build run: detached, capped, logged.
+# estate-probe - instrumented test/build run: detached, capped, logged.
 # The pattern used for every hang/deadlock diagnosis: run the suspect
 # command detached (survives session restarts), cap it (no infinite
 # hangs), log everything, print the log path. Diagnose from the log.

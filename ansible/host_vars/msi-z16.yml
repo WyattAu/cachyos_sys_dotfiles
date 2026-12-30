@@ -1,5 +1,5 @@
 # =========================================================================
-# HOST: msi-z16 — MSI Creator Z16 Laptop
+# HOST: msi-z16 - MSI Creator Z16 Laptop
 # =========================================================================
 # Hardware: AMD Ryzen (scx-scheds), NVIDIA + iGPU hybrid, MSI EC
 # Distro:   CachyOS (was Vanilla Arch, reinstalled)
@@ -10,7 +10,7 @@ is_laptop: true
 
 # --- Hardware Drivers & Peripherals ---
 # NOTE: CachyOS provides NVIDIA via linux-cachyos-lts-nvidia-open (managed by
-# the kernel metapackage). Do NOT add nvidia-open-dkms here — it conflicts.
+# the kernel metapackage). Do NOT add nvidia-open-dkms here - it conflicts.
 host_packages:
   - nvidia-utils
   - nvidia-settings
@@ -40,7 +40,7 @@ masked_services:
   - packagekit.service
 
 # --- Kernel Modules ---
-# msi_wmi conflicts with msi-ec on Creator Z16 — blacklist it so msi-ec
+# msi_wmi conflicts with msi-ec on Creator Z16 - blacklist it so msi-ec
 # can handle Fn keys (brightness, RGB, fan mode, etc.)
 blacklisted_modules:
   - msi_wmi
@@ -63,10 +63,10 @@ loaded_modules:
 # Switch to iGPU for battery: envycontrol -s integrated && reboot
 
 # --- Kernel Boot Parameters ---
-# Only hardware-specific params — no HFT-inspired tuning.
+# Only hardware-specific params - no HFT-inspired tuning.
 kernel_params:
   - "amdgpu.ppfeaturemask=0xffffffff"    # Unlock AMD power tuning
   - "ibt=off"                            # Disable Indirect Branch Tracking (perf)
 
 # --- Sysctl Tuning ---
-# Removed — Arch defaults are fine for laptop use.
+# Removed - Arch defaults are fine for laptop use.

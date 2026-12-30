@@ -36,9 +36,9 @@ it is a reference file behind a skill.
 ---
 name: kebab-case-unique            # ≤64 chars, matches directory
 description: |
-  1–2 sentences of what it does, then explicit triggers:
-  "Use when …", concrete nouns, error strings, tool names, synonyms.
-  End with scope limits: "Does not: …".
+  1-2 sentences of what it does, then explicit triggers:
+  "Use when ...", concrete nouns, error strings, tool names, synonyms.
+  End with scope limits: "Does not: ...".
 allowed-tools: read, grep, bash
 license: Apache-2.0
 ---
@@ -52,12 +52,12 @@ philosophy: "use when a Docker build fails on a missing system lib" beats
 
 | Part | Target | Hard limit |
 |---|---|---|
-| SKILL.md | 400–900 words | 2,000 words |
-| description | 200–400 chars | 500 chars |
+| SKILL.md | 400-900 words | 2,000 words |
+| description | 200-400 chars | 500 chars |
 | references/ | one topic per file | loaded selectively |
 | scripts/ | deterministic, `--help`, exit codes | no prose |
 
-Over budget → move depth into `references/<topic>.md` and keep SKILL.md a
+Over budget -> move depth into `references/<topic>.md` and keep SKILL.md a
 router with a "read this when" table.
 
 ## Writing rules

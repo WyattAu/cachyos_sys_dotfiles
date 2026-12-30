@@ -1,5 +1,5 @@
 #!/bin/bash
-# sys-monitor — Start/stop monitoring services on demand
+# sys-monitor - Start/stop monitoring services on demand
 # Usage: sys-monitor start|stop|status
 
 set -e

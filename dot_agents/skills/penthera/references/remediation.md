@@ -22,19 +22,19 @@ after a clean re-scan.
 
 | Finding category | Section |
 |------------------|---------|
-| `headers` | [Security headers](#security-headers) |
-| `auth`, `auth-bypass` | [Authentication](#authentication) |
-| `exposure` | [Exposed API docs](#exposed-api-docs) |
-| `cors`, `cors-misconfiguration` | [CORS](#cors) |
-| `rate-limiting` | [Rate limiting](#rate-limiting) |
-| `secrets` | [Hardcoded secrets](#hardcoded-secrets) |
-| `auth-bypass` (JWT) | [JWT](#jwt) |
-| `open-redirect` | [Open redirect](#open-redirect) |
-| `sqli`/`xss`/`ssti`/`ssrf`/`cmdi`/`injection` | [Injection](#injection) |
-| `transport`, `tls` | [HTTPS and TLS](#https-and-tls) |
-| `cookie` | [Insecure cookies](#insecure-cookies) |
-| `disclosure`, `info-leak` | [Information disclosure](#information-disclosure) |
-| `js-vulnerability`, `cve` | [Vulnerable JS libraries](#vulnerable-js-libraries) |
+| `headers` | **Security headers** (section 41) |
+| `auth`, `auth-bypass` | **Authentication** (section 94) |
+| `exposure` | **Exposed API docs** (section 145) |
+| `cors`, `cors-misconfiguration` | **CORS** (section 151) |
+| `rate-limiting` | **Rate limiting** (section 178) |
+| `secrets` | **Hardcoded secrets** (section 198) |
+| `auth-bypass` (JWT) | **JWT** |
+| `open-redirect` | **Open redirect** |
+| `sqli`/`xss`/`ssti`/`ssrf`/`cmdi`/`injection` | **Injection** |
+| `transport`, `tls` | **HTTPS and TLS** |
+| `cookie` | **Insecure cookies** |
+| `disclosure`, `info-leak` | **Information disclosure** |
+| `js-vulnerability`, `cve` | **Vulnerable JS libraries** |
 
 ---
 

@@ -1,21 +1,21 @@
 # Fleet Rules (always in context)
 
-- The chezmoi source is at ~/.local/share/chezmoi — edit the source, not the rendered files.
+- The chezmoi source is at ~/.local/share/chezmoi - edit the source, not the rendered files.
 - **Lean never runs on this workstation** (standing rule,
   inc-lean-janitor-kill): Lean/lake work offloads to hosting01 (`nix
-  develop -c lake build` there) or another machine — the janitor
+  develop -c lake build` there) or another machine - the janitor
   terminates lean processes here on sight.
 - Long builds/tests (>5 min) offload to hosting01 (32 threads) with
-  `~/.local/bin/offload-build.sh <repo> [cmd]` — push+sync+run detached,
+  `~/.local/bin/offload-build.sh <repo> [cmd]` - push+sync+run detached,
   never blocking this machine. Details in AGENTS.md Compute offloading.
 - `chezmoi apply --force` may be needed if KDE wrote to a managed file (plasmanotifyrc).
 - Validation ladder: chezmoi apply --dry-run → targeted checks → full apply.
 - The dev tree at ~/dev/src/github.com/WyattAu/ FLAPS (invisible windows on the btrfs).
   If a path suddenly doesn't exist, wait 30 seconds and retry. Files written during
-  an invisible window may vanish — always verify after writing, and commit + push
+  an invisible window may vanish - always verify after writing, and commit + push
   immediately when the tree is visible.
 - All MCP server keys are in ~/.config/opencode/keys/ (0600 files, read at spawn).
-- gitleaks, trivy, and the pentest toolkit are native binaries — run via shell.
+- gitleaks, trivy, and the pentest toolkit are native binaries - run via shell.
 - clawdius proofs: use the lean-lsp MCP server (22 tools) for fast feedback;
   lake build is the final gate only.
 - mcp-doctor is the per-server diagnostic; sys-check is the hourly gate.
@@ -24,7 +24,7 @@
   per-repo `.cargo/config.toml` files carrying that absolute path: CI runners
   cannot create `/home/wyatt/.cache` and every quality job fails
   (inc-accessctl-cargo-target-abs-path). NEVER point CARGO_TARGET_DIR into /tmp or
-  /tmp/opencode — the 16G tmpfs fills and the janitor collects
+  /tmp/opencode - the 16G tmpfs fills and the janitor collects
   /tmp/opencode/*-target dirs after 1h idle (inc-tmpfs-target-reap).
 {{ if eq .chezmoi.hostname "wyatt_desk_acer_cachy" }}- `/fast` (nvme0n1p2, 931G
   btrfs, nofail in fstab) holds the volatile compute state, keeping the

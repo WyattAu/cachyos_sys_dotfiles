@@ -1,5 +1,5 @@
 # =========================================================================
-# HOST: wsl-dev — WSL2 Development Container
+# HOST: wsl-dev - WSL2 Development Container
 # =========================================================================
 # WSL has no kernel control (Windows manages boot params, scheduler, etc.)
 # Only user-space tuning and packages are relevant here.

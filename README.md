@@ -15,7 +15,7 @@ Personal infrastructure-as-code for a multi-device Arch/CachyOS/WSL environment.
 | `vault-store.sh` | Store secrets in Vault from system. |
 | `sys-monitor start/stop/status` | Start/stop monitoring services on demand. |
 | `nix develop` | Enter reproducible dev shell (requires flake.nix in project). |
-| `mic-lock [on/off/set %]` | Mic auto-adjust protection — AGC apps blocked, mixers work. |
+| `mic-lock [on/off/set %]` | Mic auto-adjust protection - AGC apps blocked, mixers work. |
 | *TrueNAS monitoring* | Retired copy of an early stack. Canonical: `SimpleInfrastructureStack` `stacks/monitoring` (see [`truenas/README.md`](truenas/README.md)). |
 | `use flake` | Auto dev-shell: `.envrc` with `use flake` in any project → toolchain loads on `cd` (nix-direnv caches). |
 
@@ -30,7 +30,7 @@ Personal infrastructure-as-code for a multi-device Arch/CachyOS/WSL environment.
 
 ## Architecture
 
-```
+```text
 chezmoi/                          # Repo root (~/.local/share/chezmoi)
 ├── ansible/                      # System provisioning (run as root via bootstrap.sh)
 │   ├── local.yml               # Main playbook (~630 lines, 17 sections)
@@ -96,19 +96,19 @@ chezmoi/                          # Repo root (~/.local/share/chezmoi)
 ├── .chezmoiignore.tmpl       # Platform-conditional exclusions
 ├── .gitignore                # Git ignore rules
 └── dot_editorconfig          # Cross-editor formatting rules
-```
+```text
 
 ## Variable Loading Order
 
 The playbook loads host variables in this order. Later layers override earlier ones:
 
-```
+```text
 common.yml ─────┐
 arch_native.yml ───┤
 cachyos.yml ─────┤  Merged package/service/config lists
 arch_only.yml ───┤
 <hostname>.yml ───┘
-```
+```text
 
 - **WSL:** Loads `common.yml` + `<hostname>.yml` only. All native/cachyos/arch-only layers skipped.
 - **CachyOS native:** Loads `common.yml` + `arch_native.yml` + `cachyos.yml` + `<hostname>.yml`. Arch-only layer skipped.
@@ -152,7 +152,7 @@ Per-host values defined in each `<hostname>.yml` file. CachyOS uses Limine drop-
 | Acer Desktop (CachyOS) | `mitigations=off` | +5-30% IPC (personal box, not internet-facing) |
 | MSI Laptop (Arch) | `amdgpu.ppfeaturemask=0xffffffff`, `ibt=off` | Unlock AMD GPU overclocking, disable IBT for gaming perf |
 
-All other CachyOS defaults are optimal — no additional sysctl tuning or CPU governor overrides needed. `power-profiles-daemon` manages CPU frequency (balanced = powersave governor, allows turbo boost).
+All other CachyOS defaults are optimal - no additional sysctl tuning or CPU governor overrides needed. `power-profiles-daemon` manages CPU frequency (balanced = powersave governor, allows turbo boost).
 
 ### Sysctl Tuning
 
@@ -172,7 +172,7 @@ The playbook creates two directory trees:
 
 ### Development (`~/dev/`)
 
-```
+```text
 ~/dev/
 ├── src/          # GHQ root (all repos cloned here)
 ├── build/        # Build artifacts
@@ -180,11 +180,11 @@ The playbook creates two directory trees:
 ├── scripts/      # Personal scripts
 ├── benchmarks/   # Performance benchmarks
 └── docker/       # Docker compose files (Portainer, etc.)
-```
+```text
 
 ### Personal (`~/personal_structure` in host_vars)
 
-```
+```text
 ~/
 ├── Documents/
 │   ├── work/          # Work projects
@@ -216,7 +216,7 @@ The playbook creates two directory trees:
 ├── Screenshots/
 ├── Recordings/
 └── Inbox/              # Temporary landing zone
-```
+```text
 
 ## Gaming Stack
 
@@ -233,7 +233,7 @@ The playbook creates two directory trees:
 
 ## Minecraft Optimization (Prism Launcher)
 
-Global settings are **managed by chezmoi** — GUI edits to `prismlauncher.cfg` are overwritten on every `sys-sync` (anti-drift, same as KDE configs). Per-instance settings remain free.
+Global settings are **managed by chezmoi** - GUI edits to `prismlauncher.cfg` are overwritten on every `sys-sync` (anti-drift, same as KDE configs). Per-instance settings remain free.
 
 **Declared in config:**
 
@@ -243,7 +243,7 @@ Global settings are **managed by chezmoi** — GUI edits to `prismlauncher.cfg` 
 | JVM flags | Generational ZGC + LargePages + AlwaysPreTouch | Near-zero GC pauses; THP `[always]` → 2MB pages cut TLB misses |
 | Wrapper | `PIPEWIRE_LATENCY="128/48000" gamemoderun mangohud` | CPU governor switch, FPS overlay, no audio crackling |
 | GLFW | Native Wayland (`/usr/lib/libglfw.so`) | Kills XWayland input lag |
-| Java | GraalVM 25 (`jdk25-graalvm-bin`) or OpenJDK 25 — MC 26.x; OpenJDK 21 for older instances | GraalVM JIT = higher throughput |
+| Java | GraalVM 25 (`jdk25-graalvm-bin`) or OpenJDK 25 - MC 26.x; OpenJDK 21 for older instances | GraalVM JIT = higher throughput |
 
 **Fabric instance setup (one-time, via Prism GUI):**
 
@@ -286,14 +286,14 @@ Global settings are **managed by chezmoi** — GUI edits to `prismlauncher.cfg` 
 | `MESA_VK_DEVICE_SELECT` | `pci:xxxx:xx` | Force dGPU on AMD/Intel hybrid |
 | `SDL_VIDEODRIVER` | `wayland,x11` | SDL tools default to Wayland |
 
-**Verify sched priority (while MC running):** `ananicy-cpp status` — `java` should be categorized under games with elevated CPU/IO priority.
+**Verify sched priority (while MC running):** `ananicy-cpp status` - `java` should be categorized under games with elevated CPU/IO priority.
 
 **Verify setup:**
 
 ```bash
 pacman -Q prismlauncher jdk21-graalvm-bin jdk21-openjdk gamemode mangohud
 grep -E "MaxMemAlloc|JvmArgs" ~/.config/PrismLauncher/prismlauncher.cfg
-```
+```text
 
 ## Library & Reference Stack
 
@@ -301,7 +301,7 @@ grep -E "MaxMemAlloc|JvmArgs" ~/.config/PrismLauncher/prismlauncher.cfg
 |------|-----------|--------|
 | Calibre | `~/Library/Books/` | First launch: `books` → set library path |
 | Zotero | `~/Library/Papers/` | First launch: `zotero` → set data directory |
-| OCIS | Syncs to `ocis.wyattau.com` | `~/.config/ownCloud/owncloud.cfg` (runtime — not managed by chezmoi) |
+| OCIS | Syncs to `ocis.wyattau.com` | `~/.config/ownCloud/owncloud.cfg` (runtime - not managed by chezmoi) |
 
 **How to add a book:** Drop PDF → `books` → add to Calibre → OCIS syncs to server.
 **How to add a paper:** Download PDF → `zotero` → import → OCIS syncs to server.
@@ -327,7 +327,7 @@ grep -E "MaxMemAlloc|JvmArgs" ~/.config/PrismLauncher/prismlauncher.cfg
 | Lean 4 | `elan-init.sh -y` | `~/.elan/bin/lean` exists |
 | Nix | Official multi-user installer | `/nix/store` exists |
 
-All three are installed by the playbook as the actual user (not root), with idempotency guards — they only install once.
+All three are installed by the playbook as the actual user (not root), with idempotency guards - they only install once.
 
 ## OpenCode Toolchain
 
@@ -337,45 +337,45 @@ Portable AI-coding setup: the OpenCode binary plus 22 MCP servers (18 enabled + 
 
 | Server | Type | Backing | Purpose |
 |--------|------|---------|---------|
-| `context7` | remote | — | Library/framework docs lookup |
-| `github` | local | `github-mcp-server stdio` (official binary, role-installed) | Repos, PRs, issues, Actions, code scanning — token from `gh auth token` at spawn time |
+| `context7` | remote | - | Library/framework docs lookup |
+| `github` | local | `github-mcp-server stdio` (official binary, role-installed) | Repos, PRs, issues, Actions, code scanning - token from `gh auth token` at spawn time |
 | `fetch` | local | `uvx` | Web page → markdown |
 | `sequential-thinking` | local | `bunx` | Structured multi-step reasoning |
 | `memory` | local | `bunx` | Persistent cross-session knowledge graph (`~/.local/share/opencode/memory.json`) |
 | `git` | local | `uvx` | Git operations |
-| `dbhub` | local | `bunx` (bytebase) | **Disabled globally** — per-project DB gateway: SQLite/PG/MySQL/Oracle, read-only guardrails, 2 tools |
-| `redis` | local | `uvx` (official redis/mcp-redis) | **Disabled globally** — per-project Redis: 53 tools (data ops, JSON, vector search); point `--url` at the project's Redis |
+| `dbhub` | local | `bunx` (bytebase) | **Disabled globally** - per-project DB gateway: SQLite/PG/MySQL/Oracle, read-only guardrails, 2 tools |
+| `redis` | local | `uvx` (official redis/mcp-redis) | **Disabled globally** - per-project Redis: 53 tools (data ops, JSON, vector search); point `--url` at the project's Redis |
 | `terraform` | local | docker (`hashicorp/terraform-mcp-server:1.3.0`) | Registry lookups: providers, modules, policies |
 | `playwright` | local | `bunx` | Browser automation (Chromium in `~/.cache/ms-playwright`) |
-| `radare2` | local | `r2pm -r r2mcp` | Binary analysis, decompile, ESIL emulation — sandboxed to `~/dev` (`-s`, single dir) |
-| `ghidra` | local | `ghidra-mcp` (uv tool) | Deep RE — requires Ghidra running with the program open |
+| `radare2` | local | `r2pm -r r2mcp` | Binary analysis, decompile, ESIL emulation - sandboxed to `~/dev` (`-s`, single dir) |
+| `ghidra` | local | `ghidra-mcp` (uv tool) | Deep RE - requires Ghidra running with the program open |
 | `codebase-memory` | local | `codebase-memory-mcp` (AUR) | Tree-sitter knowledge graph: search_graph/get_architecture replace grep/read cycles |
-| `reversecore` | local | `reversecore-mcp` (uv tool, py3.12) | RE/malware toolkit — r2 sessions, YARA, CAPA, LIEF, IOC extraction; sandboxed to `~/dev/sandbox` |
+| `reversecore` | local | `reversecore-mcp` (uv tool, py3.12) | RE/malware toolkit - r2 sessions, YARA, CAPA, LIEF, IOC extraction; sandboxed to `~/dev/sandbox` |
 | `lean-lsp` | local | `uvx` (lean-lsp-mcp) | Lean 4 LSP bridge for clawdius proofs: goal states, live diagnostics, multi-attempt tactics, loogle/leansearch |
 | `time` | local | `uvx` (reference) | Current/converted time, timezones |
 | `sentry` | remote | `mcp.sentry.dev/mcp` (OAuth `/mcps`) | Error tracking, issue triage |
-| `linear` | remote | `mcp.linear.app/mcp` (OAuth `/mcps`) | Issues, projects, cycles — note: `/sse` path is dead, use `/mcp` |
-| `firecrawl` | local | `bunx` | Web crawl/extract/JS render — key: `~/.config/opencode/keys/firecrawl` |
-| `exa` | local | `bunx` | Neural web search — key: `~/.config/opencode/keys/exa` |
-| `forgejo` | local | `bunx` | Self-hosted forge (git.wyattau.com): repos/issues/PRs/files/CI — 54 tools, safe-write surface; token: `~/.config/opencode/keys/forgejo` |
-| `osint` | local | `bunx` | 37 OSINT tools / 12 sources (DNS, WHOIS, crt.sh, Wayback, BGP, Shodan*, VT*) — 21 keyless; *need key files |
+| `linear` | remote | `mcp.linear.app/mcp` (OAuth `/mcps`) | Issues, projects, cycles - note: `/sse` path is dead, use `/mcp` |
+| `firecrawl` | local | `bunx` | Web crawl/extract/JS render - key: `~/.config/opencode/keys/firecrawl` |
+| `exa` | local | `bunx` | Neural web search - key: `~/.config/opencode/keys/exa` |
+| `forgejo` | local | `bunx` | Self-hosted forge (git.wyattau.com): repos/issues/PRs/files/CI - 54 tools, safe-write surface; token: `~/.config/opencode/keys/forgejo` |
+| `osint` | local | `bunx` | 37 OSINT tools / 12 sources (DNS, WHOIS, crt.sh, Wayback, BGP, Shodan*, VT*) - 21 keyless; *need key files |
 | `virustotal` | remote | `ai.virustotal.com/mcp` (OAuth `/mcps`) | Official VT threat intel: files, URLs, domains, IPs |
-| `shodan` | local | `bunx` | **Disabled** — needs `SHODAN_API_KEY` (`~/.config/opencode/keys/shodan`) |
-| `filesystem` | local | `bunx` | Read/write/search files — sandboxed to `~/dev` |
+| `shodan` | local | `bunx` | **Disabled** - needs `SHODAN_API_KEY` (`~/.config/opencode/keys/shodan`) |
+| `filesystem` | local | `bunx` | Read/write/search files - sandboxed to `~/dev` |
 
 Servers are gated by `[opencode.mcp]` flags in `.chezmoidata/defaults.toml`; disable per host in `~/.config/chezmoi/chezmoi.toml`:
 
 ```toml
 [data.opencode.mcp]
 playwright = false   # example: skip browser automation on a small VM
-```
+```text
 
 ### Skills, Agents, Commands
 
 | Path (global) | ID | Purpose |
 |---------------|----|---------|
 | `skills/re-toolchain/SKILL.md` | `re-toolchain` | Auto-discovered RE workflow: triage with r2 → escalate to Ghidra, emulate-don't-execute rules |
-| `agents/re.md` | `re` | Sandboxed RE subagent — MCP tools only; shell/edit/web denied |
+| `agents/re.md` | `re` | Sandboxed RE subagent - MCP tools only; shell/edit/web denied |
 | `commands/re-triage.md` | `/re-triage <path> [theme]` | Background static triage of a binary, report in fixed format |
 
 ### Update Policy (`ansible/roles/opencode`)
@@ -384,7 +384,7 @@ playwright = false   # example: skip browser automation on a small VM
 |-----------|-----------|
 | OpenCode binary | installs once; set `opencode_self_update: true` (host_vars) to re-run installer every sync |
 | r2mcp | installs once (source build); `opencode_r2mcp_update: true` forces rebuild |
-| GhidraMCP | **auto** — re-downloads + reinstalls when the upstream release tag changes (`.resolved-tag` marker); pin with `ghidramcp_plugin_url` |
+| GhidraMCP | **auto** - re-downloads + reinstalls when the upstream release tag changes (`.resolved-tag` marker); pin with `ghidramcp_plugin_url` |
 | Playwright Chromium | installs once (`~/.cache/ms-playwright` guard) |
 | Terraform MCP image | pinned tag in role defaults; bump `opencode_terraform_mcp_image` |
 
@@ -392,7 +392,7 @@ The role ends with an `assert` verification block, and `sys-check` validates the
 
 ### One-Time Manual Steps (per machine)
 
-1. `gh auth login` — the GitHub MCP server reads its token from the gh
+1. `gh auth login` - the GitHub MCP server reads its token from the gh
    keyring at spawn time (`gh auth token`), so no secret lives in dotfiles
    and gh's own rotation rules apply. Needs scopes `repo`, `workflow`,
    `read:org` (`gh auth refresh -s workflow,read:org`).
@@ -423,14 +423,14 @@ ProtonVPN is installed on all native Linux hosts (excluded on WSL). The stack in
 | Auto-Connect | Off | Manual connection on launch |
 | Secure Core | Off | Route through privacy-friendly countries (slower) |
 
-**Split tunneling** is enabled by default but can be toggled off in the GUI at any time. When on, only apps you explicitly add go through the VPN — useful for keeping gaming traffic direct while routing browsers through the VPN.
+**Split tunneling** is enabled by default but can be toggled off in the GUI at any time. When on, only apps you explicitly add go through the VPN - useful for keeping gaming traffic direct while routing browsers through the VPN.
 
 ### First-Run Setup
 
 1. Open `proton_vpn_qt` from the application menu
 2. Sign in with your Proton account (interactive, stored in keyring)
 3. Configure split tunneling apps if desired (Settings → Split Tunneling)
-4. All other settings match the defaults above — adjust in the GUI as needed
+4. All other settings match the defaults above - adjust in the GUI as needed
 
 ### CLI Usage
 
@@ -440,7 +440,7 @@ protonvpn c -p wireguard  # Connect with specific protocol
 protonvpn c US         # Connect to specific country
 protonvpn d            # Disconnect
 protonvpn s            # Show status
-```
+```text
 
 ### Per-Host VPN Overrides
 
@@ -449,14 +449,14 @@ Add to `~/.config/chezmoi/chezmoi.toml` on any machine:
 ```toml
 vpn_protocol = "openvpn"
 vpn_split_tunneling = false
-```
+```text
 
 ## Shell Setup
 
 **Primary shell:** Fish (`~/.config/fish/config.fish`)
 
 Key bindings:
-- `Ctrl+G` — Fuzzy-find a GHQ repo and `cd` into it
+- `Ctrl+G` - Fuzzy-find a GHQ repo and `cd` into it
 
 Key aliases:
 | Alias | Command |
@@ -503,7 +503,7 @@ books            # Calibre → set library path to ~/Library/Books
 zotero           # Set data dir to ~/Library/Papers
 heroic           # Connect Epic + GOG accounts
 proton_vpn_qt    # Sign in with Proton account, configure split tunneling
-```
+```text
 
 Steps 1-2 take ~10 minutes. Step 3-4 are one-time. Step 5 takes ~15 minutes. After that, the system is fully configured.
 
@@ -521,7 +521,7 @@ Steps 1-2 take ~10 minutes. Step 3-4 are one-time. Step 5 takes ~15 minutes. Aft
 ```bash
 sys-sync    # Pull changes, reinstall packages, apply configs, reload KDE
 save        # Capture dotfile changes, commit, push to GitHub
-```
+```text
 
 `sys-sync` runs automatically via systemd timer: 15 minutes after boot, then daily.
 
@@ -547,8 +547,8 @@ save        # Capture dotfile changes, commit, push to GitHub
 ```bash
 # 1. Install Arch (or CachyOS), create user, log in
 # 2. curl -sSf <https://raw.githubusercontent.com/WyattAu/cachyos_sys_dotfiles/master/scripts/bootstrap.sh> | sudo bash
-# 3. Reboot. Done — everything provisioned automatically.
-```
+# 3. Reboot. Done - everything provisioned automatically.
+```text
 
 If the new machine needs custom hardware or tuning, create a new `<hostname>.yml` in `ansible/host_vars/` and set the hostname (`hostnamectl set-hostname <name>`) before running the bootstrap.
 
@@ -586,7 +586,7 @@ cd ~/.local/share/chezmoi
 git log --oneline -5  # find the good commit
 git checkout <commit> -- <file>
 chezmoi apply --force
-```
+```text
 
 ### Secrets Recovery (Vault)
 
@@ -597,19 +597,21 @@ material to `~/Library/Vault/`, which pika-backup carries to TrueNAS.
 **Recovery procedure after disk loss:**
 
 1. Reinstall + bootstrap as usual, then: `sudo pacman -S vault`
-2. Restore two things from backup:
-   - `/opt/vault/data/` (system backup / snapper archives)
-   - `~/Library/Vault/` (pika-backup / TrueNAS)
-3. Unseal:
-   ```bash
-   sudo systemctl start vault
-   export VAULT_ADDR=<http://127.0.0.1:8200>
-   vault operator unseal "$(cat ~/Library/Vault/unseal.key)"
-   export VAULT_TOKEN="$(cat ~/Library/Vault/token)"
-   vault kv list secret/   # verify
-   ```
-4. Restore secrets to disk if needed, e.g. SSH key:
-   `vault kv get -field=private_key secret/ssh/ed25519 > ~/.ssh/id_ed25519 && chmod 600 ~/.ssh/id_ed25519`
+**Restore two things from backup:** `/opt/vault/data/` (system backup /
+snapper archives) and `~/Library/Vault/` (pika-backup / TrueNAS).
+
+**Unseal:**
+
+```bash
+sudo systemctl start vault
+export VAULT_ADDR=<http://127.0.0.1:8200>
+vault operator unseal "$(cat ~/Library/Vault/unseal.key)"
+export VAULT_TOKEN="$(cat ~/Library/Vault/token)"
+vault kv list secret/   # verify
+```text
+
+**Restore secrets to disk if needed**, e.g. SSH key:
+`vault kv get -field=private_key secret/ssh/ed25519 > ~/.ssh/id_ed25519 && chmod 600 ~/.ssh/id_ed25519`
 
 **Higher-assurance option:** also record the unseal key in a password manager
 or on paper. Without it (and without the backup), Vault contents are
@@ -623,7 +625,7 @@ export VAULT_TOKEN="$(cat ~/.vault-secrets/token)"
 vault kv put secret/ocis/credentials url=<https://ocis.wyattau.com> username=USER password=PASS
 vault-store.sh      # re-captures SSH key + gh token if changed
 vault-backup.sh     # refresh recovery mirror
-```
+```text
 
 ### What's Preserved vs Lost
 
@@ -641,7 +643,7 @@ vault-backup.sh     # refresh recovery mirror
 | `sys-sync` fails with Ansible errors | Check that `bootstrap.sh` installed required collections (`community.general`, `kewlfft.aur`, `community.docker`) |
 | Performance tuning not applied after reboot | CachyOS: run `sudo limine-update` then reboot. Arch: kernel params are set via GRUB automatically. |
 | `sys-sync` alias not found | The alias is defined in Fish's interactive block. Use `/home/<user>/.local/share/chezmoi/scripts/sys-sync` directly, or open a new Fish shell |
-| Portainer not starting | Check `docker ps -a` — the compose file is at `~/dev/docker/portainer-compose.yml` |
+| Portainer not starting | Check `docker ps -a` - the compose file is at `~/dev/docker/portainer-compose.yml` |
 | Steam games not at `~/Games/Steam/` | The symlink is created on first Fish launch. Run `fish` then check `ls ~/Games/Steam` |
 | OCIS sync not working | Run `owncloudclient` → add account → `ocis.wyattau.com` → configure folder pairs |
 | ProtonVPN won't connect | Ensure `gnome-keyring` is running; check `protonvpn s` for status; verify `NetworkManager` is active |
@@ -650,4 +652,4 @@ vault-backup.sh     # refresh recovery mirror
 
 - **Remote:** `<https://github.com/WyattAu/cachyos_sys_dotfiles.git>`
 - **Branch:** `master`
-- **License:** Personal (no LICENSE file — add one if publishing)
+- **License:** Personal (no LICENSE file - add one if publishing)

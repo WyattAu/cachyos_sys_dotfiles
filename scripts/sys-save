@@ -15,7 +15,7 @@ echo ">> Syncing managed dotfiles..."
 # kconf_updaterc: KDE updates migration timestamps
 # plasma-org.kde.plasma.desktop-appletsrc: panel layout contains UUIDs
 # plasmanotifyrc: Plasma rewrites it whenever a notification is seen/dismissed
-#   ([Applications][...] Seen= entries) — re-adding would snapshot transient
+#   ([Applications][...] Seen= entries) - re-adding would snapshot transient
 #   notification state into the fleet source for every other host.
 EXCLUDE_PATTERNS="kdeglobals plasmashellrc kconf_updaterc plasma-org plasmanotifyrc"
 
@@ -41,12 +41,12 @@ if [[ -n $(git status -s) ]]; then
 
     # Push gate: hermetic OpenCode config check when config-relevant files
     # changed. Skipped when nix is unavailable (WSL has no Nix). A failure
-    # blocks the push — the committed state is what the check evaluates.
+    # blocks the push - the committed state is what the check evaluates.
     if command -v nix >/dev/null 2>&1; then
         if git diff --name-only HEAD~1 2>/dev/null | grep -qE '^(\.chezmoidata/|private_dot_config/opencode/|flake\.nix$|tests/config\.nix$)'; then
-            echo ">> Config files changed — running hermetic config check..."
+            echo ">> Config files changed - running hermetic config check..."
             if ! nix build .#checks.x86_64-linux.opencode-config -L; then
-                echo ">> ✗ Config check FAILED — push blocked."
+                echo ">> ✗ Config check FAILED - push blocked."
                 echo "   Fix or revert, recommit, then re-run sys-save."
                 exit 1
             fi

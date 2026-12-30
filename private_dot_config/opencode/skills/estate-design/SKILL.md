@@ -23,7 +23,7 @@ cleverness. This skill is the guardrail for both.
 
 1. **Identify the subject** before designing: what it is, who it is for, its
 
-   one primary job. Distinctive choices grow out of the subject's world —
+   one primary job. Distinctive choices grow out of the subject's world -
    industry, materials, vernacular; never out of your default taste.
 
 2. **Deal three directions**, even when the brief names a style: three
@@ -33,7 +33,7 @@ cleverness. This skill is the guardrail for both.
    brief's own words then always win.
 
 3. **Write the token plan** for the chosen direction:
-   - Color: 4–6 named hex values (base, surface, ink, accent, accent-2).
+   - Color: 4-6 named hex values (base, surface, ink, accent, accent-2).
    - Type: one or two families with roles (display/body/mono), a type scale,
 
      body line-length under ~80 characters.
@@ -81,7 +81,7 @@ cleverness. This skill is the guardrail for both.
 8. One section per screen at 1440×900; equal left/right content edges.
 9. Every interactive element gets the hover/press layer (lift 2px, image
 
-   zoom 1.02–1.03, press state, underline draw); via the motion layer,
+   zoom 1.02-1.03, press state, underline draw); via the motion layer,
    once, consistently.
 
 10. Accessibility is the floor, not a feature: contrast, focus, reduced
@@ -99,7 +99,7 @@ drive structure and effects:
 | gaming / tech | games, hardware | shader/scene moments allowed |
 | product | physical goods sold online | real product renders + photos |
 | service | clinics, studios, agencies | proof of people, photography |
-| place | cafes, shops, hotels | 12–20 real photos, no effect layer |
+| place | cafes, shops, hotels | 12-20 real photos, no effect layer |
 
 Effects and creative moments belong to tech kinds only. A bakery gets
 photographs, flat color, and type; never shaders. Derive the page's primary
@@ -128,7 +128,7 @@ sections.
 
 Write from the user's perspective ("notifications", not "webhook config");
 active voice; CTAs say what happens ("Save changes", not "Submit"); an
-action keeps its name through the whole flow (Publish → Published); errors
+action keeps its name through the whole flow (Publish -> Published); errors
 explain what happened and how to fix it without apologizing; empty states
 invite action. No invented metrics, testimonials, or customer counts; ever.
 

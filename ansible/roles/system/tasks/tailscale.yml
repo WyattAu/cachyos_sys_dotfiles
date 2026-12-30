@@ -26,7 +26,7 @@
         mode: "0755"
         content: |
           #!/bin/bash
-          # tailscale-enroll — idempotent enrollment against Headscale.
+          # tailscale-enroll - idempotent enrollment against Headscale.
           # Invoked by tailscale-enroll.service (timer-driven). Exits 0
           # when already enrolled or when no auth key is available yet;
           # exits 1 only on a real enrollment failure (timer retries).
@@ -61,7 +61,7 @@
           fi
 
           if [ -z "$AUTHKEY" ]; then
-              log "no auth key ($KEY_FILE or Vault secret/vpn/tailscale) — skipping"
+              log "no auth key ($KEY_FILE or Vault secret/vpn/tailscale) - skipping"
               exit 0
           fi
 
@@ -75,7 +75,7 @@
               log "enrolled successfully"
               exit 0
           fi
-          log "enrollment failed — retrying on next timer tick"
+          log "enrollment failed - retrying on next timer tick"
           exit 1
 
     - name: Create tailscale-enroll service
@@ -123,7 +123,7 @@
 
     # Subnet-router / exit-node hosts: firewalld must trust tailnet
     # ingress and masquerade tailnet->LAN traffic (routes silently
-    # blackhole otherwise — ip_forward alone is not enough).
+    # blackhole otherwise - ip_forward alone is not enough).
     - name: Trust tailscale0 interface (subnet router)
       ansible.posix.firewalld:
         zone: trusted

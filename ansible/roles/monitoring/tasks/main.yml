@@ -57,7 +57,7 @@
       when: telegram_token_stat.stat.exists
 
     # sys-check.service runs as {{ user }}, which is NOT in the alertmanager
-    # group — without this ACL every alert dies on "cat: Permission denied"
+    # group - without this ACL every alert dies on "cat: Permission denied"
     # and the whole fleet goes silent (2026-11-03: 3 failed syncs, zero pages).
     - name: Allow the sys-check user to read the telegram token
       ansible.posix.acl:
@@ -137,7 +137,7 @@
     # --- Central monitoring (TrueNAS remote-write) ---
     # Active only when monitoring_remote_write_url is set on the host
     # (host_vars override). vmagent buffers locally when the collector
-    # is unreachable — safe for sleeping laptops.
+    # is unreachable - safe for sleeping laptops.
     - name: Deploy vmagent config (central remote-write)
       ansible.builtin.template:
         src: templates/vmagent-conf.yml.j2
@@ -280,7 +280,7 @@
           Environment=HOME=/home/{{ user }}
           # systemd's default PATH omits ~/.local/bin, which made every
           # hourly run report the user-level MCP binaries (mcp-doctor,
-          # reversecore-mcp, ...) as "missing" — a permanent false red.
+          # reversecore-mcp, ...) as "missing" - a permanent false red.
           Environment=PATH=/home/{{ user }}/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin
           ExecStart=/home/{{ user }}/.local/bin/sys-check
         mode: "0644"

@@ -24,14 +24,14 @@ copy destroys a design as fast as template-feeling layout.
 
 6. **Errors direct, never apologetic**: state what happened, why, and the
 
-   way out. "Upload failed — the file is 30 MB; the limit is 25. Compress
+   way out. "Upload failed - the file is 30 MB; the limit is 25. Compress
    and retry." Not "Oops! Something went wrong."
 
 7. **Empty states invite action**: say what will appear here and offer the
 
    one action that creates it.
 
-8. **No filler**: no "simply", "easily", "just", "powerful", "seamless" —
+8. **No filler**: no "simply", "easily", "just", "powerful", "seamless" -
 
    the words that carry no information.
 
@@ -39,7 +39,7 @@ copy destroys a design as fast as template-feeling layout.
 
 Design with the brief's real content wherever it exists. If inventing
 placeholder copy, invent *specific* copy (a real-sounding product name, a
-plausible price, a concrete outcome) — generic placeholder ("Your content
+plausible price, a concrete outcome) - generic placeholder ("Your content
 here", "Feature one") reads as unfinished and biases every layout decision.
 
 ## Numbers and claims

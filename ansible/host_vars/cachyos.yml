@@ -1,5 +1,5 @@
 # =========================================================================
-# LAYER 2c: CACHYOS-SPECIFIC — Packages/services unique to CachyOS installs
+# LAYER 2c: CACHYOS-SPECIFIC - Packages/services unique to CachyOS installs
 # Only loaded when /etc/cachyos-release is detected.
 # CachyOS provides optimized builds from its own repos automatically, so
 # most packages from arch_native.yml Just Work with CachyOS's versions.

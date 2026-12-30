@@ -46,16 +46,16 @@ to do about it. Every step builds on the previous; don't skip ahead.
 
 ### Phase 2: Capability detection
 
-8. `run_capa`; MITRE ATT&CK mapping (what CAN this binary do?)
-9. `run_capa_quick`; faster, uses a rule subset
-10. If packed: `binwalk` or `die` to identify the packer, then unpack
+1. `run_capa`; MITRE ATT&CK mapping (what CAN this binary do?)
+2. `run_capa_quick`; faster, uses a rule subset
+3. If packed: `binwalk` or `die` to identify the packer, then unpack
 
     before deeper analysis
 
 ### Phase 3: IOC extraction
 
-11. `extract_iocs`; pull IPs, URLs, domains, hashes, registry keys
-12. Cross-reference IOCs: check against known-good before flagging
+1. `extract_iocs`; pull IPs, URLs, domains, hashes, registry keys
+2. Cross-reference IOCs: check against known-good before flagging
 
 ### Phase 4: Decision
 

@@ -28,7 +28,7 @@ unless there is a measured reason not to.
 
 2. **Framing**: JSON-RPC 2.0, one request per stdin line, one response per
 
-   stdout line. stdout is the protocol — diagnostics go to stderr.
+   stdout line. stdout is the protocol - diagnostics go to stderr.
 
 3. **Methods**: `initialize` (protocolVersion 2024-11-05, serverInfo),
 
@@ -38,8 +38,8 @@ unless there is a measured reason not to.
 
 4. **Dispatch**: one `call_tool(name, args)` returning
 
-   `Result<Value, String>` — Ok serializes into content, Err becomes
-   isError text. Unknown tool → error.
+   `Result<Value, String>` - Ok serializes into content, Err becomes
+   isError text. Unknown tool -> error.
 
 5. **Config**: register in the opencode template (chezmoi source) as a
 
@@ -53,7 +53,7 @@ unless there is a measured reason not to.
 
 2. **Drop-in compatibility**: same tool names, same argument names, same
 
-   result semantics — agents must not notice the swap.
+   result semantics - agents must not notice the swap.
 
 3. **Add the guard the third-party one lacks** (memory-kit: nothing;
 
@@ -67,7 +67,7 @@ unless there is a measured reason not to.
 
 5. **Swap in place under the old server key** (namespace stays
 
-   `tools.<old-name>.*`) — or register alongside when validating; the
+   `tools.<old-name>.*`) - or register alongside when validating; the
    old entry is retired only after a parity window.
 
 6. **Migrate data with an import command** (`<name>-kit import <file>`),
@@ -82,19 +82,19 @@ unless there is a measured reason not to.
 
 - External processes (adb, gh) block forever when the peer dies: wrap in
 
-  `timeout` (or a bounded wait) — never raw blocking calls.
+  `timeout` (or a bounded wait) - never raw blocking calls.
 
 - Remote HTTP servers: pin tool hashes with mcp-sentinel; un-pinned
 
   remote definitions are a standing supply-chain advisory.
 
-- Response shaping is part of the API: slim objects, excerpted bodies —
+- Response shaping is part of the API: slim objects, excerpted bodies -
 
   tool output is agent context budget (see estate-context-economy).
 
 ## Ship checklist
 
-- [ ] handshake: initialize → serverInfo with version
+- [ ] handshake: initialize -> serverInfo with version
 - [ ] tools/list: full catalog, correct inputSchema
 - [ ] every tool: happy path + one failure path, live
 - [ ] drop-in: old tool names/args preserved

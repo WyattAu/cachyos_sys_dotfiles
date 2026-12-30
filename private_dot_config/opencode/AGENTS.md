@@ -11,8 +11,8 @@ Prefer MCP tools over guessing:
 - **git** MCP: prefer for status/diff/log/staging inspection; use built-in shell for anything exotic.
 - **github**: issues, PRs, releases, actions. Always paginate (5–10 items), set `minimal_output` where available, and call `get_me` before permission-sensitive operations.
 - **memory**: store durable facts about the user, environment, and project decisions (entities + observations). Check it when context suggests prior work; keep entries small. Do not store secrets or ephemeral task state.
-- **sequential-thinking**: for multi-step debugging or architecture decisions only — not routine edits.
-- **playwright**: general browser automation/screenshots. The **aileron** tools are for the Aileron browser specifically; if aileron tools error with "connection refused", the Aileron browser is not running — say so instead of retrying.
+- **sequential-thinking**: for multi-step debugging or architecture decisions only - not routine edits.
+- **playwright**: general browser automation/screenshots. The **aileron** tools are for the Aileron browser specifically; if aileron tools error with "connection refused", the Aileron browser is not running - say so instead of retrying.
 - **time**: any "today", deadline, or timezone computation; never guess dates.
 
 ## Context discipline (always on)
@@ -47,7 +47,7 @@ Prefer MCP tools over guessing:
 - Before writing new code, check whether the WyattAu GitHub estate
 
   already has it: `gh search code --owner WyattAu "<keyword>"`, the
-  local dev tree (`~/dev/src/github.com/WyattAu/`, 405 checkouts —
+  local dev tree (`~/dev/src/github.com/WyattAu/`, 405 checkouts -
   consult the estate kit catalog first: L0/L1 crates.io kits, see
   skygauge docs/estate-kit-mapping.md), and the
   `estate-first` skill for the full workflow. Extend estate crates
@@ -63,9 +63,9 @@ Prefer MCP tools over guessing:
   session start when hunting for a tool; anything interesting gets the
   penthera-style safety audit before install.
 
-## Estate loops — clawdius (code evolution) + crawlkit (SEO/AEO)
+## Estate loops - clawdius (code evolution) + crawlkit (SEO/AEO)
 
-Dispatch these for a repo instead of hand-rolling scripts — full
+Dispatch these for a repo instead of hand-rolling scripts - full
 commands live in the `clawdius`/`crawlkit` skills and repos:
 
 - code too slow or flaky → clawdius evolve loop (sandboxed, gate-compatible)
@@ -74,15 +74,15 @@ commands live in the `clawdius`/`crawlkit` skills and repos:
 
   worktree task variant with collect/publish gates.
 
-**Blast-radius triage** (before choosing rigor): classify changes —
+**Blast-radius triage** (before choosing rigor): classify changes -
 T1 research/offline tooling → lightweight gates; T2 control-plane/risk
 → full suite + dirty-machine testing (memory-starved, fault-injected);
 T3 hot-path/execution → asm/synthesis audit of abstractions, sanitizers
 (ASan/UBSan/miri), constraint-space tests (bounds, overflow, rounding),
 and PCAP/RTL replay when hardware paths exist. Numeric code uses fixed-
-point or checked arithmetic — no silent overflow on money-paths.
+point or checked arithmetic - no silent overflow on money-paths.
 
-## Asynchronous execution — never block, never report mid-task
+## Asynchronous execution - never block, never report mid-task
 
 Local verification and CI gates are TIME GATES: a restart, a flaky
 runner, or a month-end cache limit will interrupt a blocking wait.
@@ -92,7 +92,7 @@ The deeper failure: agents treat "report status" as a deliverable and
 - **DONE criteria before work**: every task states its concrete
 
   finished artifact (the merged PR, the directory with all files, the
-  passing suite). The turn ends when that artifact exists — status
+  passing suite). The turn ends when that artifact exists - status
   updates are not deliverables. Tasks without DONE criteria: ask for
   them or define them first.
 
@@ -113,7 +113,7 @@ The deeper failure: agents treat "report status" as a deliverable and
 
 - **Offload long builds**: builds/tests over ~5 min go to hosting01
 
-  (see Compute offloading above) via git push + ssh — their env is
+  (see Compute offloading above) via git push + ssh - their env is
   intact and 32-thread.
 
 - **Report DONE or BLOCKED**: turns end with either the finished
@@ -125,19 +125,19 @@ The deeper failure: agents treat "report status" as a deliverable and
 
   content-relevant subset green (compile + tests + audits for code;
   none of the gates are required for docs-only diffs). Never block a
-  turn waiting on a Benchmark/SAST run — the flaky long-runners are
+  turn waiting on a Benchmark/SAST run - the flaky long-runners are
   documented, not content.
 
 - **Watchdogs over hope**: for services that must stay up (gateways,
 
   pollers), install a systemd timer that restarts on missing health
-  signals — manual restarts get forgotten. Anything that must happen
+  signals - manual restarts get forgotten. Anything that must happen
   later goes into a timer or a file, never into intention.
 
-## Estate data standard (estate.data v1) — MANDATORY for persisted state
+## Estate data standard (estate.data v1) - MANDATORY for persisted state
 
 Every JSON file written as durable runtime state (configs, caches,
-indexes, session stores — anything a tool saves and reads back later)
+indexes, session stores - anything a tool saves and reads back later)
 MUST use the estate data envelope, never a bare payload blob:
 
 ```json
@@ -148,19 +148,19 @@ MUST use the estate data envelope, never a bare payload blob:
 
   kind is never loaded as another).
 
-- `ver` is the payload schema version — bump on breaking payload
+- `ver` is the payload schema version - bump on breaking payload
 
   changes; loaders reject newer versions than they know.
 
 - Atomic writes (tmp + rename); corrupt/unknown files start empty but
 
-  LOUD (log it — state loss is never silent).
+  LOUD (log it - state loss is never silent).
 
 - Deterministic serialization: maps as BTreeMap, so equal state equals
 
   equal bytes.
 
-- Rust: use `clawdius-core`'s `datafmt` module (`save`/`load`) — do not
+- Rust: use `clawdius-core`'s `datafmt` module (`save`/`load`) - do not
 
   hand-roll serde_json state files. New state files without the
   envelope are review blockers.
@@ -168,7 +168,7 @@ MUST use the estate data envelope, never a bare payload blob:
 ## Session hygiene
 
 - Context is finite: paginate, cap output lengths, and avoid dumping large tool results.
-- Old tool outputs may be pruned by compaction — re-read a file before editing it after long gaps.
+- Old tool outputs may be pruned by compaction - re-read a file before editing it after long gaps.
 
 ## Estate devices & access (hardware, keys, services)
 
@@ -191,15 +191,15 @@ Never paste key contents - paths only.
 
 Compute offloading to hosting01: `~/.local/bin/offload-build.sh <repo> [cmd…]`
 for builds/tests > ~5 min (32 threads, 3.1T scratch; detached; EXIT=n in
-`/root/src/<name>/offload.log`) — details in `~/AGENTS.md`, which owns
+`/root/src/<name>/offload.log`) - details in `~/AGENTS.md`, which owns
 this contract.
 
 Do NOT offload: quick `cargo check` (<1 min), small single-crate tests,
 anything needing GPU, or anything with interactive prompts. Lean/lake
 work is the exception that MUST offload: it is banned on this
-workstation (the janitor kills lean processes on sight) — run
+workstation (the janitor kills lean processes on sight) - run
 `nix develop -c lake build` on hosting01 instead. The R730
-also hosts PVE VMs (docker01 tenant-prod is on it) — do not run
+also hosts PVE VMs (docker01 tenant-prod is on it) - do not run
 memory-heavy (>8G) builds there without checking `free -g` first.
 
 ## Clawdius workspace: vendored dependencies (2026-12-27; inc-cargo-config-vendor-escalation)
@@ -208,7 +208,7 @@ The clawdius workspace VENDORS select dependencies under `vendor/` with
 a nonstandard hand-maintained layout. For any maintenance cycle or
 agent session working in that repo:
 
-- NEVER add, remove, or bump a dependency version in any Cargo.toml —
+- NEVER add, remove, or bump a dependency version in any Cargo.toml -
 
   vendored-source resolution only accepts vendored versions.
   (`prost-types = "0.14"` was attempted 3 times by 3 different models
@@ -218,7 +218,7 @@ agent session working in that repo:
 
   revert with `git checkout -- '**/Cargo.toml'`, then output
   `ESCALATION: requires dependency vendoring (human task)` with the
-  exact error, and finish. Dependency changes are human tasks — they
+  exact error, and finish. Dependency changes are human tasks - they
   require regenerating the vendor directory.
 
 - Run `cargo fmt` on every file you touch before finishing (the lint

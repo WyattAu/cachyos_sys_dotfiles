@@ -42,7 +42,7 @@ return:      <format>; ≤15 lines, file:line pointers, no transcripts
 stop:        when the goal is met or the budget is spent
 ```text
 
-Vague goal → vague result → re-work, which costs more than doing it
+Vague goal -> vague result -> re-work, which costs more than doing it
 inline.
 
 ## Parallelism rules

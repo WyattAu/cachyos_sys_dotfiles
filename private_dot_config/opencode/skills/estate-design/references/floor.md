@@ -1,4 +1,4 @@
-# The floor — full rule list with fixes
+# The floor - full rule list with fixes
 
 Non-waivable rules distilled from Hallmark's floor, tasteskill's house
 rules, and Anthropic's frontend-design guidance. Each is checkable in code
@@ -8,10 +8,10 @@ or in a screenshot.
 
 ```css
 :root {
-  --color-base: #…; --color-surface: #…; --color-ink: #…;
-  --color-accent: #…; --color-accent-2: #…;
-  --font-display: …; --font-body: …; --font-mono: …;
-  --space-1: …; --radius-*: …;
+  --color-base: #...; --color-surface: #...; --color-ink: #...;
+  --color-accent: #...; --color-accent-2: #...;
+  --font-display: ...; --font-body: ...; --font-mono: ...;
+  --space-1: ...; --radius-*: ...;
 }
 ```text
 
@@ -39,7 +39,7 @@ h1, h2, h3 { overflow-wrap: break-word; min-width: 0; }
 ```text
 
 Micro-interaction set (apply once, everywhere, via one layer): linked cards
-lift 2px; photos zoom 1.02–1.03 inside their frame; buttons step on hover
+lift 2px; photos zoom 1.02-1.03 inside their frame; buttons step on hover
 and press on click; link underlines draw. No tilt, no carousels, no timed
 tabs.
 
@@ -63,8 +63,8 @@ tabs.
 
 - Eyebrow labels; tracked capitals or small caps for labels; middle-dot
 
-  meta strings ("A · B · C"); `WORD — fragment` labels; arrows glued to
-  link text ("Read more →").
+  meta strings ("A · B · C"); `WORD - fragment` labels; arrows glued to
+  link text ("Read more ->").
 
 - One italic/bold word inside a roman heading.
 - Invented metrics, testimonials, client counts, logo walls.

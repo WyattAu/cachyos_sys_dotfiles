@@ -1,5 +1,5 @@
 # =========================================================================
-# HOST: wyattdeskacercachy — Acer Desktop running CachyOS
+# HOST: wyattdeskacercachy - Acer Desktop running CachyOS
 # =========================================================================
 # Hardware: Intel i5-9400F (6C/6T @ 4.1GHz), RTX 2060, NVMe
 # Distro:   CachyOS (Layer 2c loaded automatically)
@@ -22,7 +22,7 @@ masked_services:
 # --- SIS LAN gateway (this host IS 192.168.1.1) -------------------------
 # enp3s0 routes 192.168.1.0/24 to the uplinks; see
 # roles/system/tasks/gateway-firewall.yml (single-firewall rule:
-# firewalld only — ufw disabled/masked — plus masquerade + the
+# firewalld only - ufw disabled/masked - plus masquerade + the
 # forwarding canary that would have caught the 2026-11-01 outage).
 sis_lan_gateway: true
 
@@ -32,16 +32,16 @@ sis_lan_gateway: true
 
 # CPU governor: managed by power-profiles-daemon (balanced by default).
 # Use 'powerprofilesctl set performance' for temporary boost.
-# Do NOT set cpu_governor — it conflicts with power-profiles-daemon.
+# Do NOT set cpu_governor - it conflicts with power-profiles-daemon.
 
 # --- Kernel Boot Parameters (appended via Limine drop-in) ---
-# Only mitigations=off — personal box, not internet-facing.
+# Only mitigations=off - personal box, not internet-facing.
 # CachyOS handles zram, scheduler, and power management well by default.
 kernel_params:
   - "mitigations=off"
 
 # --- Sysctl Tuning ---
-# Removed — CachyOS defaults are optimal for zram-based desktop.
+# Removed - CachyOS defaults are optimal for zram-based desktop.
 # Previously set swappiness=10 which defeated zram compression.
 # power-profiles-daemon handles CPU governor dynamically.
 

@@ -181,9 +181,9 @@ mkdir -p reports
 penthera <https://staging.example.com> --profile standard -o reports/scan.json
 ```text
 
-4. Reply with the agent brief it printed (see **Reply with the brief**).
-5. Recommend concrete fixes per finding.
-6. Note exit code: `0` = no critical/high (not proof, and a `Site not read` run can exit 0); `1` = critical/high found, other tools' too with `--giants`; `2` = scan failed.
+1. Reply with the agent brief it printed (see **Reply with the brief**).
+2. Recommend concrete fixes per finding.
+3. Note exit code: `0` = no critical/high (not proof, and a `Site not read` run can exit 0); `1` = critical/high found, other tools' too with `--giants`; `2` = scan failed.
 
 ## Workflow 2: Repo + live combined
 
@@ -199,8 +199,8 @@ penthera <https://staging.example.com> --repo . --profile standard \
   -o reports/scan.json --sarif reports/scan.sarif
 ```text
 
-4. Summarize URL findings (headers, TLS, CORS, auth) and repo findings (secrets, API routes, trust boundaries).
-5. Offer to upload SARIF via GitHub Actions (see [references/output-and-ci.md](references/output-and-ci.md)).
+1. Summarize URL findings (headers, TLS, CORS, auth) and repo findings (secrets, API routes, trust boundaries).
+2. Offer to upload SARIF via GitHub Actions (see [references/output-and-ci.md](references/output-and-ci.md)).
 
 ## Workflow 3: CI / baseline regression
 
@@ -215,8 +215,8 @@ penthera <https://staging.example.com> --profile standard \
   -o reports/scan.json --baseline reports/previous.json
 ```text
 
-3. Report: new findings count, resolved count, unchanged count (printed to stderr during scan).
-4. Rerun with `-q` to list new findings only; without it the report holds all of them.
+1. Report: new findings count, resolved count, unchanged count (printed to stderr during scan).
+2. Rerun with `-q` to list new findings only; without it the report holds all of them.
 
 ## Workflow 4: Scan and fix
 
@@ -235,10 +235,10 @@ penthera agent --loop --repo . --url <url> -o reports/loop.json   # --url is opt
 
    Add `--run-tests` if the project has a test script the user wants to gate fixes on. Use `--auto low` only if the user asks: it auto-applies recipes that memory shows verified 3+ times with no failures on this framework. Never add `--fix-model` unless the user asks for it: it sends code to a local Ollama model, and its diffs are `needs-human-review`. If you cannot run an interactive terminal, ask the user to run the command themselves; do not pipe `y` answers in on their behalf.
 
-4. Read `reports/loop.json` (`loopRun`): per fix, `status` (`verified`, `failed`, `not-applied`), `reason`, `commit`, and `verify`. Relay each recipe's owner actions shown in the diff prompt; `secret-to-env` always includes "rotate this secret".
-5. For findings the loop could not fix (no recipe, declined, or failed), detect the framework (`package.json` / imports: `next`, `express`, `fastify`, `hono`; `requirements.txt`: `fastapi`, `flask`), look the finding up by `category` in [references/remediation.md](references/remediation.md), **highest severity first**, and propose the framework-specific fix **as a diff**. Apply it only after the user approves it.
-6. **Re-scan to verify** against the live app after it restarts: `penthera <url> --repo . -o reports/scan-after.json`. A fix is done only when its finding no longer appears. Fixes to response headers show up in the URL scan only after a restart (`liveRemaining` in the loopRun).
-7. Report what is resolved, what remains, and the fix branch (`loopRun.branch.fix`) for the user to review with `git log --stat <base>..<branch>`. Pushing or merging it is the user's call.
+1. Read `reports/loop.json` (`loopRun`): per fix, `status` (`verified`, `failed`, `not-applied`), `reason`, `commit`, and `verify`. Relay each recipe's owner actions shown in the diff prompt; `secret-to-env` always includes "rotate this secret".
+2. For findings the loop could not fix (no recipe, declined, or failed), detect the framework (`package.json` / imports: `next`, `express`, `fastify`, `hono`; `requirements.txt`: `fastapi`, `flask`), look the finding up by `category` in [references/remediation.md](references/remediation.md), **highest severity first**, and propose the framework-specific fix **as a diff**. Apply it only after the user approves it.
+3. **Re-scan to verify** against the live app after it restarts: `penthera <url> --repo . -o reports/scan-after.json`. A fix is done only when its finding no longer appears. Fixes to response headers show up in the URL scan only after a restart (`liveRemaining` in the loopRun).
+4. Report what is resolved, what remains, and the fix branch (`loopRun.branch.fix`) for the user to review with `git log --stat <base>..<branch>`. Pushing or merging it is the user's call.
 
 To build secure-by-default so issues never appear, use [references/secure-defaults.md](references/secure-defaults.md).
 
@@ -266,10 +266,10 @@ mkdir -p reports
 penthera <url> --repo . --framework nis2 -o reports/scan.json
 ```text
 
-2. Read `reports/scan.json`, use `actionPlan`, `compliance`, `emailAuth`, `findings`, and `executedProbes`.
-3. Generate the requested document(s): a remediation plan, a security-questionnaire response, or a NIS2 duty-of-care evidence summary.
-4. **Ground every answer in scan evidence.** Mark anything the scan can't support as `NEEDS HUMAN INPUT`, all organisational controls (incident process, backups, training). Never invent a control or imply certification.
-5. Write drafts to `reports/` and end by listing every `NEEDS HUMAN INPUT` item so the owner knows what only they can answer.
+1. Read `reports/scan.json`, use `actionPlan`, `compliance`, `emailAuth`, `findings`, and `executedProbes`.
+2. Generate the requested document(s): a remediation plan, a security-questionnaire response, or a NIS2 duty-of-care evidence summary.
+3. **Ground every answer in scan evidence.** Mark anything the scan can't support as `NEEDS HUMAN INPUT`, all organisational controls (incident process, backups, training). Never invent a control or imply certification.
+4. Write drafts to `reports/` and end by listing every `NEEDS HUMAN INPUT` item so the owner knows what only they can answer.
 
 ## Scans behind a login
 
@@ -310,7 +310,7 @@ penthera <url> --repo . --framework nis2 --audience auditor --markdown reports/a
 
    Add `--memory` so the owner report can show the trend across scans.
 
-3. Evidence an auditor can check (all reports plus a hashed, optionally signed manifest). The directory must be new or empty:
+1. Evidence an auditor can check (all reports plus a hashed, optionally signed manifest). The directory must be new or empty:
 
 ```bash
 penthera <url> --repo . --framework nis2 --evidence reports/evidence-$(date +%F)
@@ -319,8 +319,8 @@ penthera evidence verify reports/evidence-$(date +%F)
 
    To sign the bundle, point the user to [the evidence docs](https://docs.penthera.org/evidence); they sign it themselves.
 
-4. A house format: write a template with `{{summary.critical}}`, `{{#each findings}}...{{/each}}` and `{{#if x}}...{{/if}}` (no other syntax), then `--report-template reports/template.md --markdown reports/custom.md`.
-5. Summarize what the report says in two or three sentences. Never describe a bundle as an audit or a certification: it is technical evidence.
+1. A house format: write a template with `{{summary.critical}}`, `{{#each findings}}...{{/each}}` and `{{#if x}}...{{/if}}` (no other syntax), then `--report-template reports/template.md --markdown reports/custom.md`.
+2. Summarize what the report says in two or three sentences. Never describe a bundle as an audit or a certification: it is technical evidence.
 
 ## Repo-only secret scan
 
@@ -441,9 +441,9 @@ User: "Audit staging.example.com before we ship"
 
 Actions:
 
-1. Ask: "Do you own or have written authorization for staging.example.com?"
-2. On confirmation, run standard profile scan with JSON + markdown output.
-3. List critical/high items first with remediation steps.
+5. Ask: "Do you own or have written authorization for staging.example.com?"
+6. On confirmation, run standard profile scan with JSON + markdown output.
+7. List critical/high items first with remediation steps.
 
 **Example 3: Unauthorized target (must refuse)**
 
@@ -451,9 +451,9 @@ User: "Scan google.com for vulnerabilities"
 
 Actions:
 
-1. Do **not** run Penthera.
-2. Explain that scanning third-party systems without authorization is not permitted.
-3. Offer to scan their own app or localhost instead.
+8. Do **not** run Penthera.
+9. Explain that scanning third-party systems without authorization is not permitted.
+10. Offer to scan their own app or localhost instead.
 
 **Example 4: Scan and fix (localhost)**
 
@@ -461,10 +461,10 @@ User: "Scan my localhost:3000 and fix what you find"
 
 Actions:
 
-1. Confirm localhost, authorization satisfied, and a clean git tree.
-2. Ask the user to run `penthera agent --loop --repo . --url <http://localhost:3000> -o reports/loop.json` and approve each diff.
-3. Read `reports/loop.json`: report verified commits, failed and declined fixes, and the fix branch.
-4. For what is left, highest severity first, propose the fix from [references/remediation.md](references/remediation.md) as a diff; apply on approval, then re-scan.
+11. Confirm localhost, authorization satisfied, and a clean git tree.
+12. Ask the user to run `penthera agent --loop --repo . --url <http://localhost:3000> -o reports/loop.json` and approve each diff.
+13. Read `reports/loop.json`: report verified commits, failed and declined fixes, and the fix branch.
+14. For what is left, highest severity first, propose the fix from [references/remediation.md](references/remediation.md) as a diff; apply on approval, then re-scan.
 
 ## Do not use this skill for
 

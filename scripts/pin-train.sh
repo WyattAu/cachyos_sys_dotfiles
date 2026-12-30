@@ -1,5 +1,5 @@
 #!/bin/bash
-# pin-train — weekly cooldown-due pin dispatcher (EP-8: opens PRs, never merges).
+# pin-train - weekly cooldown-due pin dispatcher (EP-8: opens PRs, never merges).
 # Reads estate-audit drift findings (offline cache), applies the OMNI-CORE 11d
 # cooldown calendar (majors 30d / minors 7d / patches 3d), opens ONE PR on
 # WyattAu/estate-integration with all due bumps. PIN_TRAIN_DRY=1 computes and
@@ -78,7 +78,7 @@ for entry in "${DUE[@]}"; do
     old_line="${crate} = \"=${old}\""
     new_line="${crate} = \"=${new}\""
     # Verify the old pin exists before substituting (stale-cache entries
-    # point at pins already bumped elsewhere — skip, don't miscount).
+    # point at pins already bumped elsewhere - skip, don't miscount).
     if grep -qF "$old_line" "$WORK/Cargo.toml" \
        && sed -i "s|^${crate} = \"=${old}\"|${crate} = \"=${new}\"|" "$WORK/Cargo.toml" \
        && grep -qF "$new_line" "$WORK/Cargo.toml"; then

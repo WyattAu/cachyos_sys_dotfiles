@@ -56,7 +56,7 @@
     - telemetry-ship.sh
     - repo-lease
 
-- name: Enable disk-janitor user timer (best effort — skipped where user systemd is unavailable)
+- name: Enable disk-janitor user timer (best effort - skipped where user systemd is unavailable)
   ansible.builtin.systemd:
     name: disk-janitor.timer
     enabled: true
@@ -68,7 +68,7 @@
   environment:
     XDG_RUNTIME_DIR: "/run/user/{{ ansible_user_uid | default(1000) }}"
 
-- name: Enable estate-pipeline-scan user timer (best effort — skipped where user systemd is unavailable)
+- name: Enable estate-pipeline-scan user timer (best effort - skipped where user systemd is unavailable)
   ansible.builtin.systemd:
     name: estate-pipeline-scan.timer
     enabled: true
@@ -80,7 +80,7 @@
   environment:
     XDG_RUNTIME_DIR: "/run/user/{{ ansible_user_uid | default(1000) }}"
 
-- name: Enable cargo-config-janitor user timer (best effort — skipped where user systemd is unavailable)
+- name: Enable cargo-config-janitor user timer (best effort - skipped where user systemd is unavailable)
   ansible.builtin.systemd:
     name: cargo-config-janitor.timer
     enabled: true
@@ -92,7 +92,7 @@
   environment:
     XDG_RUNTIME_DIR: "/run/user/{{ ansible_user_uid | default(1000) }}"
 
-- name: Enable estate-concept-lint user timer (best effort — skipped where user systemd is unavailable)
+- name: Enable estate-concept-lint user timer (best effort - skipped where user systemd is unavailable)
   ansible.builtin.systemd:
     name: estate-concept-lint.timer
     enabled: true
@@ -105,7 +105,7 @@
     XDG_RUNTIME_DIR: "/run/user/{{ ansible_user_uid | default(1000) }}"
     HOME: "/home/{{ user }}"
 
-- name: Enable disk-alert user timer (best effort — skipped where user systemd is unavailable)
+- name: Enable disk-alert user timer (best effort - skipped where user systemd is unavailable)
   ansible.builtin.systemd:
     name: disk-alert.timer
     enabled: true

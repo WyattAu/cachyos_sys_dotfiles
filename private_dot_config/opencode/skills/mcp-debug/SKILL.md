@@ -30,9 +30,9 @@ tail -c 200000 ~/.local/share/opencode/log/opencode.log | \
 
 The log tells you exactly which step failed:
 
-- **spawning process** → the command was launched
-- **mcp connect failed** → the process started but didn't complete the handshake
-- **mcp transport error** → the connection was established but broke
+- **spawning process** -> the command was launched
+- **mcp connect failed** -> the process started but didn't complete the handshake
+- **mcp transport error** -> the connection was established but broke
 
 ### Step 2: Classify the failure
 

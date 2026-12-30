@@ -1,12 +1,12 @@
 # Estate registries (L0 pointers)
 
-Canon: `~/dev/src/github.com/WyattAu/estate-registries` — policy EP-1..EP-8 in
+Canon: `~/dev/src/github.com/WyattAu/estate-registries` - policy EP-1..EP-8 in
 `policy/EXTRACTION-POLICY.md`; full contracts in the `estate-registries` skill.
 Published map: raw URL in the canon README (pin by commit for CI).
 
 - **Lessons → records, never prose (EP-5):** new incidents go into
 
-  `tools/mk_incidents.py` + `./build.sh` in the canon repo — never as
+  `tools/mk_incidents.py` + `./build.sh` in the canon repo - never as
   narrative in AGENTS.md or instruction files.
 
 - **Terms resolve via the ontology (EP-6):** `ontology/terms.json`

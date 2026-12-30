@@ -18,7 +18,7 @@ Components import tokens, never raw values. Consequences:
 
 Ousterhout's rule, applied to components: the best component hides a large
 amount of complexity behind a small contract. A component you must understand
-internally to use safely is shallow — fix the interface, not the call sites.
+internally to use safely is shallow - fix the interface, not the call sites.
 
 Symptoms of shallow components:
 
@@ -29,7 +29,7 @@ Symptoms of shallow components:
 ## Contract first
 
 Before styling a component, write its contract: props (with types), events
-emitted, slots/composition points, and its states — **default, hover,
+emitted, slots/composition points, and its states - **default, hover,
 focus-visible, active, disabled, loading, empty, error, overflow**. The
 states are part of the contract; a button without a loading state is an
 unfinished API.
@@ -71,9 +71,9 @@ consumes.
 
 ## Module boundaries
 
-- `tokens/` → `primitives/` (Button, Input) → `patterns/` (FormField, Card)
+- `tokens/` -> `primitives/` (Button, Input) -> `patterns/` (FormField, Card)
 
-  → `features/`. Dependencies point one direction: features may use
+  -> `features/`. Dependencies point one direction: features may use
   patterns; patterns never import features.
 
 - Each layer testable without the layer above it.

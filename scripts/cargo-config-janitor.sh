@@ -1,11 +1,11 @@
 #!/bin/bash
-# cargo-config-janitor — auto-revert clobbered .cargo/config.toml files.
+# cargo-config-janitor - auto-revert clobbered .cargo/config.toml files.
 #
 # The clobber signature (seen 2026-12-15 ×9, recurred 2026-12-16 ×8):
 # an agent writes `.cargo/config.toml` with a workstation-absolute
 # target-dir into a repo whose HEAD copy is clean (aliases etc.).
 # sys-check detects hourly; the fleet pre-commit hook blocks commits;
-# this janitor closes the loop by restoring HEAD when — and only when —
+# this janitor closes the loop by restoring HEAD when - and only when -
 # the exact signature matches:
 #   - .cargo/config.toml tracked at HEAD
 #   - worktree copy contains a /home/ absolute path
@@ -22,7 +22,7 @@ for d in "$DEV_TREE"/*/; do
     # signature: worktree has /home/, HEAD does not
     grep -q "/home/" "$d/$f" 2>/dev/null || continue
     if git -C "$d" show "HEAD:$f" 2>/dev/null | grep -q "/home/"; then
-        continue  # committed violation — hook territory, not janitor
+        continue  # committed violation - hook territory, not janitor
     fi
     if git -C "$d" checkout -- "$f" 2>/dev/null; then
         echo "$(date -u +%FT%TZ) reverted clobber in $(basename "$d")" | systemd-cat -t "$LOG_TAG" -p info 2>/dev/null || echo "$(date -u +%FT%TZ) reverted $d"

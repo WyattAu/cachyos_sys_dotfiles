@@ -1,5 +1,5 @@
 #!/bin/bash
-# nas-backup.sh — nightly rsync of irreplaceable state to TrueNAS (192.168.0.110).
+# nas-backup.sh - nightly rsync of irreplaceable state to TrueNAS (192.168.0.110).
 # flock-guarded so the nightly timer never overlaps a running manual sync.
 set -uo pipefail
 LOCK=/tmp/opencode/nas-backup.lock

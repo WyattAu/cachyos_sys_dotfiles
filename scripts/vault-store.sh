@@ -1,5 +1,5 @@
 #!/bin/bash
-# vault-store — Store common secrets in Vault
+# vault-store - Store common secrets in Vault
 # Run after vault-init. Reads existing secrets from system and stores them.
 set -e
 
@@ -38,7 +38,7 @@ if [ -n "$GH_TOKEN" ]; then
         token="$GH_TOKEN" 2>/dev/null
     echo "  ✓ GitHub token stored"
 else
-    echo "  ⚠ No GitHub token — run: gh auth login -h github.com"
+    echo "  ⚠ No GitHub token - run: gh auth login -h github.com"
     echo "    then re-run vault-store.sh"
 fi
 

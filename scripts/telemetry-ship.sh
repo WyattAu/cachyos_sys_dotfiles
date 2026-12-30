@@ -1,5 +1,5 @@
 #!/bin/bash
-# telemetry-ship — daily: push estate runtime state to the hosting01
+# telemetry-ship - daily: push estate runtime state to the hosting01
 # telemetry lake (ADR round-13 item 1: continuous observability surface).
 set -uo pipefail
 HOST_TAG="$(hostname)"

@@ -13,8 +13,11 @@ Steps (do when no session is doing important work - this restarts serve):
 
 3. systemctl --user start opencode-serve
 4. Reopen sessions - they all connect to the supervised serve.
-5. Verify: systemctl --user show opencode-serve -p Slice   -> agents.slice
+5. Verify:
 
-          systemctl --user is-active opencode-serve       -> active
+   ```bash
+   systemctl --user show opencode-serve -p Slice   -> agents.slice
+   systemctl --user is-active opencode-serve       -> active
+   ```
 
 Rollback: stop opencode-serve, launch `opencode serve` by hand again.

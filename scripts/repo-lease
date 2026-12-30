@@ -58,7 +58,7 @@ is_live() {
 
 who() { cat "$(d_of "$1")/holder.json" 2>/dev/null | tr -d '\n' | head -c 120 || echo '(unknown)'; }
 
-claim() {  # repo ttl — caller ensured dir gone or fresh
+claim() {  # repo ttl - caller ensured dir gone or fresh
   local d; d=$(d_of "$1")
   printf '{"pid":%s,"session":"%s","ttl_min":%s}\n' "$$" "$SESSION" "$2" > "$d/holder.json"
 }
@@ -77,7 +77,7 @@ acquire() {
     rm -rf "$d"
     if mkdir "$d" 2>/dev/null; then claim "$repo" "$ttl"; echo "lease: acquired $repo (stolen)"; return 0; fi
   fi
-  echo "lease: BUSY $repo — held by: $(who "$repo")" >&2
+  echo "lease: BUSY $repo - held by: $(who "$repo")" >&2
   return 1
 }
 

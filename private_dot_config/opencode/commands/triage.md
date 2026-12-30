@@ -8,18 +8,18 @@ sandboxed there). If it's not, copy it first:
 
 Use the re-triage skill workflow (4 phases, never skip Phase 1):
 
-Phase 1 — Identify (all of these, in order):
+Phase 1 - Identify (all of these, in order):
   Radare2_open_file → Radare2_analyze → Radare2_list_functions →
   Radare2_list_imports → Radare2_list_strings → Radare2_list_sections →
   Radare2_list_entrypoints
 
-Phase 2 — Capability detection:
+Phase 2 - Capability detection:
   run_capa → run_capa_quick → unpack if packed
 
-Phase 3 — IOC extraction:
+Phase 3 - IOC extraction:
   extract_iocs → cross-reference against known-good
 
-Phase 4 — Decision:
+Phase 4 - Decision:
   Benign / Suspicious / Malicious, with evidence for each classification.
 
 Decision rules:

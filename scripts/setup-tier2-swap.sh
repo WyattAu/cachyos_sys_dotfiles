@@ -1,10 +1,10 @@
 #!/bin/bash
-# setup-tier2-swap.sh — permanent 32G disk swap at lower priority than zram.
+# setup-tier2-swap.sh - permanent 32G disk swap at lower priority than zram.
 #
 # Purpose: on machines whose working set exceeds physical RAM, zram hits 100%
 # and the box thrashes (kswapd churn, load spike, lag). With a tier-2 disk
 # swap at priority 50 (below zram's 100), the kernel keeps hot pages in
-# compressed zram and parks cold pages on disk — zram stops saturating.
+# compressed zram and parks cold pages on disk - zram stops saturating.
 #
 # The swapfile lives in /home (subvolume @home), which is NOT covered by the
 # snapper root-snapshot config, so snapshots never interact with it.

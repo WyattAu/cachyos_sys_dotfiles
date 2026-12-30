@@ -1,5 +1,5 @@
 #!/bin/bash
-# drain-zram.sh — empty a full zram swap device WITHOUT rebooting.
+# drain-zram.sh - empty a full zram swap device WITHOUT rebooting.
 #
 # How: create a temporary disk swapfile, swapoff the zram (the kernel migrates
 # every swapped page into RAM + the swapfile), swapon a fresh zram, then pull
@@ -34,7 +34,7 @@ echo ">> creating ${file_g}G swapfile at $SWFILE (btrfs: NOCOW + fully allocated
 mkswap -L drain "$SWFILE" >/dev/null
 swapon -v "$SWFILE" || { rm -f "$SWFILE"; echo "could not activate swapfile"; exit 1; }
 
-echo ">> swapoff $ZRAM — this migrates all swapped pages; takes a few minutes"
+echo ">> swapoff $ZRAM - this migrates all swapped pages; takes a few minutes"
 if ! swapoff "$ZRAM"; then
   echo "swapoff failed - leaving swapfile active as fallback"; exit 1
 fi

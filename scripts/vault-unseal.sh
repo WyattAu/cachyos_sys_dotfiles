@@ -1,5 +1,5 @@
 #!/bin/bash
-# vault-unseal — Auto-unseal Vault on boot
+# vault-unseal - Auto-unseal Vault on boot
 # Called by vault-unseal.service after vault.service starts
 set -e
 

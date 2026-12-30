@@ -21,9 +21,9 @@ the right audience. Each output type has a different structure, tone,
 ### Blog post
 
 - **Audience**: practitioners who will use the thing
-- **Structure**: problem → why existing solutions don't work → your
+- **Structure**: problem -> why existing solutions don't work -> your
 
-  approach → how it works (with code) → limitations (honest) → link
+  approach -> how it works (with code) -> limitations (honest) -> link
 
 - **Tone**: direct, no fluff, no "in today's fast-paced world"
 - **Code**: real code, not pseudocode; every snippet must compile/run
@@ -59,9 +59,9 @@ the right audience. Each output type has a different structure, tone,
 
   this specific feature
 
-- **Structure**: what it does → prerequisites → steps → what success
+- **Structure**: what it does -> prerequisites -> steps -> what success
 
-  looks like → what to do if it fails
+  looks like -> what to do if it fails
 
 ## Rules
 

@@ -59,6 +59,7 @@ Derived, not hand-written: every number below comes from a live probe at
 generation time. Re-run \`scripts/estate-status.sh\` to refresh.
 
 Sources:
+
 - VM/VL health + vmalert rules: services01 (192.168.0.136:8428/:9428/:8880)
 - Watchdogs: estate-watchdog.timer on services01 (system) and on the
   workstation (user, LAN probe of the same endpoints)
@@ -71,8 +72,8 @@ Sources:
 
 | Check | Result |
 |---|---|
-| VictoriaMetrics ($VM_URL) | HTTP $vm |
-| VictoriaLogs ($VL_URL) | HTTP $vl |
+| VictoriaMetrics (`$VM_URL`) | HTTP $vm |
+| VictoriaLogs (`$VL_URL`) | HTTP $vl |
 | Forgejo healthz | HTTP $forgejo |
 | vmalert rule groups | $ngroups (errors: $nerrs, absent_signals: $absent) |
 | Alerts | $nfiring firing, $npending pending |

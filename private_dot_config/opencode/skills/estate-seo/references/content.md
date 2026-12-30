@@ -1,14 +1,14 @@
-# Content — briefs, intent, on-page rules
+# Content - briefs, intent, on-page rules
 
-## Keyword → intent clustering
+## Keyword -> intent clustering
 
 Collect queries (Search Console, sales/support logs, competitor pages),
 cluster by intent, keep the strongest cluster per page:
 
-- informational ("what is X") → guide/definition page
-- comparative ("X vs Y", "best X for Z") → comparison page with a table
-- transactional ("X pricing", "buy X") → product/pricing page
-- navigational → make sure the official page ranks, nothing more
+- informational ("what is X") -> guide/definition page
+- comparative ("X vs Y", "best X for Z") -> comparison page with a table
+- transactional ("X pricing", "buy X") -> product/pricing page
+- navigational -> make sure the official page ranks, nothing more
 
 One page per cluster; two pages competing for one intent cannibalize both.
 
@@ -16,7 +16,7 @@ One page per cluster; two pages competing for one intent cannibalize both.
 
 Target query + intent; the one-sentence answer; section outline (H2/H3);
 entities and subtopics the top-3 competitors cover that we must too;
-internal links in/out (descriptive anchors); the page's unique angle —
+internal links in/out (descriptive anchors); the page's unique angle -
 what we have that they don't (original data, real experience, a method).
 
 ## On-page rules
@@ -38,5 +38,5 @@ correctable, secure site, real contact/policy pages).
 ## Copy quality floor
 
 No filler ("simply", "powerful", "cutting-edge"); specific numbers with
-units and dates; tables for comparisons; short paragraphs (2–4 sentences);
+units and dates; tables for comparisons; short paragraphs (2-4 sentences);
 active voice; the reader's words, not the org chart's.

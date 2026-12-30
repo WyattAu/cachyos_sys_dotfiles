@@ -21,7 +21,7 @@
 #   GhidraMCP              auto-updates: re-downloads when upstream tag changes
 #
 # pacman deps (radare2, rizin, ghidra) are installed by the packages role
-# from host_vars lists — this role assumes they are present.
+# from host_vars lists - this role assumes they are present.
 # =========================================================================
 
 # --- OpenCode binary (official installer, self-contained at ~/.opencode) ---
@@ -41,7 +41,7 @@
     HOME: "/home/{{ user }}"
 
 # --- r2mcp: official radare2 MCP server (r2pm package) ---
-# NOTE: r2pm -l exits 1 when nothing is installed yet — that's the
+# NOTE: r2pm -l exits 1 when nothing is installed yet - that's the
 # "empty list" case, not an error, hence failed_when: false.
 - name: List installed r2pm packages
   command: r2pm -l
@@ -67,7 +67,7 @@
 # net/http HTTP/2 DoS, CVE-2026-97031 TLS ECH DoS). Exposure is MINIMAL:
 # the container is stdio-only (no published ports), so those network
 # CVEs have no listener to attack. Re-scan when hashicorp republishes
-# (latest == 1.3.0 as of this date — no patched build exists yet).
+# (latest == 1.3.0 as of this date - no patched build exists yet).
 - name: Pre-pull Terraform MCP server image
   command: docker image pull {{ opencode_terraform_mcp_image }}
   changed_when: false
@@ -80,7 +80,7 @@
 # entitlement and otherwise fails to authenticate. The token is read
 # from the gh keyring at spawn time, so no secret is stored in dotfiles.
 # Release resolution mirrors GhidraMCP: redirect + expanded-assets page
-# (never the GitHub API — rate limits took the role down once).
+# (never the GitHub API - rate limits took the role down once).
 - name: Read previously installed github-mcp-server asset name
   slurp:
     src: "/home/{{ user }}/.local/share/github-mcp/.resolved-asset"
@@ -172,7 +172,7 @@
     HOME: "/home/{{ user }}"
 
 # --- mcp-doctor: MCP fleet diagnostics (used advisory by sys-check) ---
-- name: Resolve mcp-doctor release tag (redirect — no API)
+- name: Resolve mcp-doctor release tag (redirect - no API)
   shell: |
     set -euo pipefail
     curl -fsSLI -o /dev/null -w '%{url_effective}' \
@@ -304,7 +304,7 @@
                 '/home/' ~ user ~ '/.local/share/ghidra-mcp/.resolved-tag',
                 errors='ignore') | default('', true) | trim }}
 
-- name: Resolve latest GhidraMCP release tag (redirect — no API, rate-limit proof)
+- name: Resolve latest GhidraMCP release tag (redirect - no API, rate-limit proof)
   ansible.builtin.shell: |
     set -o pipefail
     curl -fsSL -o /dev/null -w '%{url_effective}' \
@@ -535,7 +535,7 @@
       - github_mcp_asset_name is not defined or github_mcp_asset.stdout | trim | length > 0
       - reversecore_install is not skipped
     fail_msg: >-
-      OpenCode toolchain incomplete — check the failed tasks above.
+      OpenCode toolchain incomplete - check the failed tasks above.
       Common causes: radare2/rizin/ghidra missing from the packages role,
       no network to github.com, or docker not running on this host.
     success_msg: "OpenCode toolchain verified: binary, r2mcp, GhidraMCP extension, github-mcp-server."

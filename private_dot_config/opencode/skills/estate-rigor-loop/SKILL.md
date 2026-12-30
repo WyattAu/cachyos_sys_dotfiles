@@ -23,9 +23,9 @@ failed.
 
    p50 < 400ms", "no unlabelled node in the AX tree").
 
-3. **Run the cheapest test that could break it.** Cheapest first: compile →
+3. **Run the cheapest test that could break it.** Cheapest first: compile ->
 
-   unit → integration → live system → formal proof.
+   unit -> integration -> live system -> formal proof.
 
 4. **Record the artifact**: command, exit code, decisive line, path, or
 
@@ -35,9 +35,9 @@ failed.
 
    measured facts), `assumed` (neither). Assumptions are allowed but named.
 
-6. **Stop or iterate.** Green with artifact → next task. Red → one
+6. **Stop or iterate.** Green with artifact -> next task. Red -> one
 
-   hypothesis, one change, re-test. Two failed hypotheses → widen the
+   hypothesis, one change, re-test. Two failed hypotheses -> widen the
    evidence (logs, traces, bisect), never guess harder.
 
 ## Verification ladder
@@ -65,7 +65,7 @@ Never claim a higher rung than the artifact supports. "Tests pass" is not
 
   untestable and should be restated.
 
-- **Timebox.** Two failed hypotheses or 20 minutes without new evidence →
+- **Timebox.** Two failed hypotheses or 20 minutes without new evidence ->
 
   stop, summarise what is known, change strategy or escalate.
 

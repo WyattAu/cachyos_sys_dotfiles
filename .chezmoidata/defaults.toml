@@ -48,12 +48,12 @@ kde_compositor_backend = "wayland"
 kde_font = "Noto Sans"
 kde_font_size = 10
 
-# OpenCode MCP servers — per-host overrides in ~/.config/chezmoi/chezmoi.toml:
+# OpenCode MCP servers - per-host overrides in ~/.config/chezmoi/chezmoi.toml:
 #   [data.opencode.mcp]
 #   playwright = false    # e.g. skip browser automation on a tiny VM
 #   terraform = false     # skip docker-based Terraform registry lookups
 # Config template (private_dot_config/opencode) renders only enabled servers.
-# NOTE: this MUST stay at the end of the file — in TOML, every key after a
+# NOTE: this MUST stay at the end of the file - in TOML, every key after a
 # [table] header belongs to that table, so scalars below it would vanish.
 [opencode.mcp]
 context7 = true
@@ -66,14 +66,14 @@ git = true
 duckduckgo = true                  # uvx, zero-config web search
 gh_grep = true                     # grep.app remote literal-code search
 aileron = true                     # estate software; needs ~/dev/src/github.com/WyattAu/aileron checkout
-dbhub = false                     # DBs are project-specific — enable per project (SQLite/PG/MySQL/Oracle…)
-redis = false                     # official Redis MCP (53 tools) — enable per project; --url at your Redis
+dbhub = false                     # DBs are project-specific - enable per project (SQLite/PG/MySQL/Oracle…)
+redis = false                     # official Redis MCP (53 tools) - enable per project; --url at your Redis
 playwright = true
 memory = true
 radare2 = true
 ghidra = true
 terraform = true
-filesystem = true                 # ~/dev sandbox — matches the r2mcp sandbox root
+filesystem = true                 # ~/dev sandbox - matches the r2mcp sandbox root
 codebase_memory = true            # tree-sitter knowledge graph (AUR: codebase-memory-mcp-bin)
 reversecore = true                # RE/malware toolkit: r2 + YARA + CAPA + LIEF + angr (151 tools)
 lean_lsp = true                    # Lean 4 LSP bridge: goal states, diagnostics, mathlib search (clawdius proofs)
@@ -85,21 +85,21 @@ exa = true                         # neural web search (needs EXA_API_KEY in she
 forgejo = true                     # self-hosted forge: git.wyattau.com repos/issues/PRs (54 tools)
 virustotal = true                  # official VT threat intel (remote, OAuth via /mcps)
 osint = true                       # 37 OSINT tools, 21 free keyless (DNS/WHOIS/CT/Wayback/BGP)
-shodan = false                     # needs SHODAN_API_KEY — enable when a key exists
+shodan = false                     # needs SHODAN_API_KEY - enable when a key exists
 # Estate kit servers (Rust, ~/.local/bin): fleet-default OFF because the
 # ansible 'opencode' role does not provision them yet. Hosts that build
 # them flip these to true in ~/.config/chezmoi/chezmoi.toml
 # [data.opencode.mcp]. The template falls back to the third-party
 # equivalent (filesystem, mcp-server-memory, official github-mcp-server)
 # so a false here never breaks a host.
-filesystem_kit = false             # WyattAu/filesystem-kit — drop-in for mcp-server-filesystem
-sentinel = false                   # WyattAu/mcp-sentinel — supply-chain integrity gate
-github_kit = false                 # WyattAu/github-kit — false = official github-mcp-server
-memory_kit = false                 # WyattAu/memory-kit — false = mcp-server-memory (Node)
-fetch_kit = false                  # WyattAu/fetch-kit — drop-in for mcp-server-fetch
-git_kit = false                    # WyattAu/git-kit — drop-in for mcp-server-git
-duckduckgo_kit = false             # WyattAu/duckduckgo-kit — drop-in for duckduckgo-mcp-server
-sequential_thinking_kit = false    # WyattAu/sequential-thinking-kit — drop-in for the scratchpad server
-time_kit = false                   # WyattAu/time-kit — drop-in for mcp-server-time
-sg_mcp = false                     # WyattAu/skygauge — satellite alt-data endpoint (binary fleet-install pending; wyatt's host overrides true)
+filesystem_kit = false             # WyattAu/filesystem-kit - drop-in for mcp-server-filesystem
+sentinel = false                   # WyattAu/mcp-sentinel - supply-chain integrity gate
+github_kit = false                 # WyattAu/github-kit - false = official github-mcp-server
+memory_kit = false                 # WyattAu/memory-kit - false = mcp-server-memory (Node)
+fetch_kit = false                  # WyattAu/fetch-kit - drop-in for mcp-server-fetch
+git_kit = false                    # WyattAu/git-kit - drop-in for mcp-server-git
+duckduckgo_kit = false             # WyattAu/duckduckgo-kit - drop-in for duckduckgo-mcp-server
+sequential_thinking_kit = false    # WyattAu/sequential-thinking-kit - drop-in for the scratchpad server
+time_kit = false                   # WyattAu/time-kit - drop-in for mcp-server-time
+sg_mcp = false                     # WyattAu/skygauge - satellite alt-data endpoint (binary fleet-install pending; wyatt's host overrides true)
 

@@ -16,7 +16,7 @@ license: Apache-2.0
 
 Search and AI-engine visibility is one discipline in 2026: the same crawl,
 the same content, three audiences (Google, AI training crawlers, AI answer
-engines). Optimize all three deliberately — never by accident.
+engines). Optimize all three deliberately - never by accident.
 
 ## The four pillars
 
@@ -62,7 +62,7 @@ Diagnose in pillar order: technical failures mask everything downstream.
 4. `llms.txt` at the root listing canonical docs; AI-crawler policy in
 
    robots.txt is a **decision**, recorded (allow all / block training only
-   / block all — each has product consequences).
+   / block all - each has product consequences).
 
 5. Core Web Vitals within budget: LCP <2.5s, INP <200ms, CLS <0.1 at p75.
 6. Canonical on every page; no duplicate indexable URLs; important pages
@@ -73,31 +73,31 @@ Diagnose in pillar order: technical failures mask everything downstream.
 7. Every image has descriptive alt text; no text baked into images.
 8. Never cloak, never spin, never invent facts for rankings.
 
-## GEO/AEO — being the cited source
+## GEO/AEO - being the cited source
 
 AI engines cite pages that are **self-contained, quantified, and
 structurally parseable**:
 
-- **Answer-first paragraphs**: the answer in sentence one ("X is …", "The
+- **Answer-first paragraphs**: the answer in sentence one ("X is ...", "The
 
   average cost of X is $Y"), support after. No wind-ups.
 
 - **Passage self-containment**: any paragraph must make sense extracted
 
-  alone — AI quotes passages, not pages.
+  alone - AI quotes passages, not pages.
 
 - **Comparison tables** for any 3+-item comparison; tables extract with
 
   high fidelity.
 
 - **Question-based headings** match query forms directly.
-- **Definitions and numbers over vague prose** — "many factors affect" is
+- **Definitions and numbers over vague prose** - "many factors affect" is
 
   uncitable; "$Y at p75, measured on <date>" is citable.
 
 - `llms.txt` gives engines a curated map; keep it current (the estate's
 
-  SPEC-CORE SC-10 projection is this exact artifact — docs and SEO share
+  SPEC-CORE SC-10 projection is this exact artifact - docs and SEO share
   one pipeline).
 
 ## Content and E-E-A-T
@@ -128,5 +128,5 @@ with dates so causality is readable.
 - one-page-one-intent violated (cannibalization).
 - Schema that describes content the page does not contain.
 - Blocking AI crawlers "for safety" without recording the decision.
-- Chasing rankings without measuring citations — the 2026 half-metric.
+- Chasing rankings without measuring citations - the 2026 half-metric.
 - Shipping llms.txt once and letting it rot.

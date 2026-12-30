@@ -1,5 +1,5 @@
 #!/bin/bash
-# vault-backup — Copy Vault recovery material into pika-backup scope
+# vault-backup - Copy Vault recovery material into pika-backup scope
 #
 # ~/.vault-secrets/ holds the unseal key and root token. If the disk dies,
 # Vault contents are unrecoverable without them. This script mirrors them
@@ -7,7 +7,7 @@
 #
 # Threat-model note: this places unseal material on your own NAS, protected
 # by your NAS access controls. For higher assurance, also record the unseal
-# key offline (password manager / printed sheet) — see README 'Secrets Recovery'.
+# key offline (password manager / printed sheet) - see README 'Secrets Recovery'.
 
 set -e
 
@@ -37,7 +37,7 @@ Restore procedure:
   3. Export token:     export VAULT_TOKEN=$(cat "$DEST/token" >/dev/null 2>&1 && echo '<contents of token>')
   4. Verify:           vault kv list secret/
 
-Data itself lives in /opt/vault/data (or VAR path) — restore that
+Data itself lives in /opt/vault/data (or VAR path) - restore that
 directory from system backups if the disk was replaced.
 EOF
 chmod 600 "$DEST/README.txt"

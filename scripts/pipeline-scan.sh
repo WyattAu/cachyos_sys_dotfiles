@@ -1,5 +1,5 @@
 #!/bin/bash
-# estate-pipeline-scan — daily demand-pipeline scan: refresh intel digests,
+# estate-pipeline-scan - daily demand-pipeline scan: refresh intel digests,
 # run the need-radar pipeline, commit outputs locally.
 #
 # Companion to the monetization pipeline

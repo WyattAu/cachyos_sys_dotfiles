@@ -1,6 +1,6 @@
 {
   "$schema": "https://opencode.ai/config.json",
-  // Managed by chezmoi — edit the source repo, not this file.
+  // Managed by chezmoi - edit the source repo, not this file.
   //
   // Shape: native OpenCode V2 (mcp.servers, disabled, timeout {catalog,
   // execution}, providers/settings, agents/permissions). V1-only files must
@@ -58,7 +58,7 @@
     // OpenAI-compatible router on loopback, systemd user service with
     // roster at ~/.config/provider-relay/roster.toml. The relay rewrites
     // Authorization with the roster key, so the client key below is a
-    // dummy — it grants nothing and the listener is loopback-only.
+    // dummy - it grants nothing and the listener is loopback-only.
     // Discovery reads /v1/models every 10 min; explicit models carry
     // catalog limits (models.dev: glm-4.5-flash 131072,
     // glm-4.7-flash 202752).
@@ -73,7 +73,7 @@
       },
       "discovery": { "format": "openai" },
       "models": {
-        "auto": { "name": "Auto — best available (relay)", "limit": { "context": 202752, "output": 131072 } },
+        "auto": { "name": "Auto - best available (relay)", "limit": { "context": 202752, "output": 131072 } },
         "glm-4.5-flash": { "name": "GLM 4.5 Flash (relay)", "limit": { "context": 131072, "output": 98304 } },
         "glm-4.7-flash": { "name": "GLM 4.7 Flash (relay)", "limit": { "context": 202752, "output": 131072 } }
       }
@@ -268,7 +268,7 @@
         "type": "local",
         "command": [
           "/bin/bash", "-c",
-          "export GITHUB_PERSONAL_ACCESS_TOKEN=\"$(gh auth token 2>/dev/null)\"; [ -n \"$GITHUB_PERSONAL_ACCESS_TOKEN\" ] || { echo 'github-mcp: no gh token — run: gh auth login' >&2; exit 1; }; exec github-mcp-server stdio --toolsets repos,issues,pull_requests,actions,code_security"
+          "export GITHUB_PERSONAL_ACCESS_TOKEN=\"$(gh auth token 2>/dev/null)\"; [ -n \"$GITHUB_PERSONAL_ACCESS_TOKEN\" ] || { echo 'github-mcp: no gh token - run: gh auth login' >&2; exit 1; }; exec github-mcp-server stdio --toolsets repos,issues,pull_requests,actions,code_security"
         ],
         "disabled": false,
         "timeout": { "catalog": 15000, "execution": 30000 }
@@ -390,7 +390,7 @@
 {{- end }}
 {{- if $mcp.dbhub }}
       // Disabled globally: DBs are project-specific. In a project's
-      // opencode.jsonc, redefine "dbhub" (same shape) with your DSN —
+      // opencode.jsonc, redefine "dbhub" (same shape) with your DSN -
       // project config replaces this object wholesale.
       // DBHub (bytebase): SQLite/Postgres/MySQL/MariaDB/SQL Server/Oracle
       // behind TWO tools (execute_sql, search_objects) at ~1.4k tokens.
@@ -439,7 +439,7 @@
       //     --with lief --with r2pipe
       // (the 3.12 pin is load-bearing: numpy has no wheel for 3.14 and
       // the meson build fails on this GCC).
-      // Runs with CWD = ~/dev/sandbox — the same sample convention as the
+      // Runs with CWD = ~/dev/sandbox - the same sample convention as the
       // r2mcp sandbox: drop samples there, open them by name.
       "reversecore": {
         "type": "local",
@@ -514,7 +514,7 @@
 {{- end }}
 {{- if $mcp.redis }}
       // ---- Redis (official, project-specific) -------------------------
-      // redis/mcp-redis: 53 tools — data ops, JSON, vector search, server
+      // redis/mcp-redis: 53 tools - data ops, JSON, vector search, server
       // management. Disabled globally: point --url at the project's Redis
       // (localhost for a dev container, or the remote host) by redefining
       // "redis" in the project's opencode.jsonc.
@@ -529,7 +529,7 @@
 {{- end }}
 {{- if $mcp.forgejo }}
       // ---- Self-hosted forge: git.wyattau.com --------------------------
-      // rubicon/forgejo-mcp (Apache-2.0): 54 tools — repos, issues, PRs,
+      // rubicon/forgejo-mcp (Apache-2.0): 54 tools - repos, issues, PRs,
       // files, CI status. Security-first surface: safe additive writes
       // only; no merge/delete/admin (elevated destructive tier exists but
       // is OFF by default in the server itself).
@@ -587,7 +587,7 @@
 {{- end }}
 {{- if $mcp.lean_lsp }}
       // ---- Lean 4 theorem proving (clawdius proofs) --------------------
-      // lean-lsp-mcp (MIT): wraps the Lean LSP — 22 tools: goal states,
+      // lean-lsp-mcp (MIT): wraps the Lean LSP - 22 tools: goal states,
       // per-line diagnostics (no full lake builds), multi-attempt tactics,
       // loogle/leansearch mathlib lookup, proof profiling. Auto-detects
       // the Lean project from CWD. Requires elan (already fleet-wide).
@@ -630,7 +630,7 @@
       // ---- Reverse engineering ---------------------------------------
       // r2mcp: static analysis, decompile, ESIL emulation, live debug.
       // Sandboxed to ~/dev (-s takes ONE dir: repeated flags replace and
-      // colon lists break opening entirely — verified empirically).
+      // colon lists break opening entirely - verified empirically).
       // Samples elsewhere must be copied into ~/dev/sandbox first.
       "radare2": {
         "type": "local",
@@ -643,7 +643,7 @@
       },
 {{- end }}
 {{- if $mcp.ghidra }}
-      // GhidraMCP v2: GUI mode — tools answer while Ghidra runs with a
+      // GhidraMCP v2: GUI mode - tools answer while Ghidra runs with a
       // program open (loopback HTTP backend). Headless alternative:
       //   ghidra-mcp --headless --binary <path>
       "ghidra": {
@@ -675,11 +675,11 @@
   ],
 
   // Subagents: personas with restricted tool access. V2 shape: agents map
-  // + ordered permissions array (a subagent CANNOT use a denied action —
+  // + ordered permissions array (a subagent CANNOT use a denied action -
   // a stronger guarantee than a system prompt asking it not to).
   "agents": {
     "auditor": {
-      "system": "You are a security auditor. Review code, infrastructure, and binaries for security issues. Report findings only — do not modify files. Every finding must include: the evidence (file path, line number, tool output), the severity (CRITICAL/HIGH/MEDIUM/LOW), and the specific fix. Do not report a finding unless you can point to the exact evidence. Do not use write, edit, or bash tools.",
+      "system": "You are a security auditor. Review code, infrastructure, and binaries for security issues. Report findings only - do not modify files. Every finding must include: the evidence (file path, line number, tool output), the severity (CRITICAL/HIGH/MEDIUM/LOW), and the specific fix. Do not report a finding unless you can point to the exact evidence. Do not use write, edit, or bash tools.",
       "disabled": false,
       "permissions": [
         { "action": "edit", "resource": "*", "effect": "deny" },
@@ -710,12 +710,12 @@
     { "action": "webfetch", "resource": "*", "effect": "allow" }
   ],
 
-  // Fleet IaC repo as opt-in supporting context — the agent can pull host
+  // Fleet IaC repo as opt-in supporting context - the agent can pull host
   // inventory, workflows, and service topology from its README on demand.
   "references": {
     "dotfiles": {
       "path": "{{ .chezmoi.homeDir }}/.local/share/chezmoi",
-      "description": "Fleet infrastructure-as-code (chezmoi + ansible): hosts, sys-* workflows, service topology — start at README.md"
+      "description": "Fleet infrastructure-as-code (chezmoi + ansible): hosts, sys-* workflows, service topology - start at README.md"
     }
   }
 }

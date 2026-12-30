@@ -21,10 +21,10 @@ useful at the end of the task.
 | Item | Rough cost | Policy |
 |---|---|---|
 | file read | ~1.3 tokens per line | read windows, not files |
-| test/log dump | 5k–50k tokens | grep counts, tail only |
+| test/log dump | 5k-50k tokens | grep counts, tail only |
 | tool schema prompt | fixed per call | fewer calls, batch independent ones |
 | subagent return | capped by contract | ≤15 lines + pointers |
-| skill load | 300–900 tokens | load one, not five |
+| skill load | 300-900 tokens | load one, not five |
 
 Rule of thumb: no single retrieval may consume more than ~10% of the
 remaining context. If it would, narrow it first.
@@ -43,11 +43,11 @@ remaining context. If it would, narrow it first.
 
 3. **Batch independent calls** in one block. Serialize only real
 
-   dependencies (write → verify, build → test).
+   dependencies (write -> verify, build -> test).
 
 4. **Delegate noise.** Broad searches, huge build logs, multi-repo sweeps,
 
-   binary inspection → subagent. Require a conclusion plus `file:line`
+   binary inspection -> subagent. Require a conclusion plus `file:line`
    pointers, never a transcript.
 
 5. **Durable state lives on disk.** Plan ledger, gate status, evidence
