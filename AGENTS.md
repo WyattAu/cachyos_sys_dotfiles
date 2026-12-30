@@ -78,7 +78,11 @@ Cargo builds/test suites expected to exceed ~5 minutes: offload with
 `/root/src/<name>` on hosting01 (32 threads, 39G RAM, 3.1T scratch,
 rust 1.100), runs the command DETACHED there, and prints tail/scp
 commands for progress and artifacts (`EXIT=n` in offload.log).
-Uncommitted files stay local. Do NOT offload: quick `cargo check`
+Uncommitted files stay local. hosting01 also has nightly + miri
+(added 2026-12-28): the verification lane — miri/loom/property tests,
+CPU-bound and machine-independent — offloads there by default. Only
+timing benchmarks (they measure THIS machine's allocator/hardware)
+stay local. Do NOT offload: quick `cargo check`
 (<1 min), GPU work, interactive prompts; check `free -g` before >8G
 builds (docker01 tenant-prod shares the R730).
 
