@@ -85,4 +85,18 @@ if [ -f "$trend" ]; then
   case "$proj" in *"in ~"*) days=$(echo "$proj" | grep -oE 'in ~[0-9]+ days' | grep -oE '[0-9]+'); \
       [ "${days:-999}" -lt 60 ] && cool drive-replace 604800 && page "💾 DRIVE: $proj" ;; esac
 fi
+
+# 7. local-heavy-build probe: rustc/cargo at nice 19 running >15 min = a
+# workspace test that should have offloaded to hosting01 (offload-build.sh).
+# One line per exceed, 1h cooldown. 2026-12-22.
+sweep=$(ps -eo pid,nice,etime,comm | awk '$2=="rustc" || $2=="cargo" {print}' | awk '$1==19 && strtonum($3) > 900')
+if [ -n "$sweep" ]; then
+  n=$(echo "$sweep" | wc -l)
+  oldest=$(echo "$sweep" | awk '{print $4}' | sort | head -1)
+  key="local-build"; last=$(cat "$STATE/$key" 2>/dev/null || echo 0)
+  now=$(date +%s); [ $((now-last)) -ge 3600 ] && {
+    page "🏗️ LOCAL BUILD: $n rustc/cargo workers >15 min on the workstation — should have offloaded (offload-build.sh)"
+    echo "$now" > "$STATE/$key"
+  }
+fi
 exit 0
