@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# cardinality-report.sh — series/stream ledger for the observability estate.
+# cardinality-report.sh - series/stream ledger for the observability estate.
 #
 # Prints the active-series count of the central VictoriaMetrics, the top
 # metric families and label names by series, and the VictoriaLogs log/stream

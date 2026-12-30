@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# traefik-access-report.sh — mine the proxy access log without a log store.
+# traefik-access-report.sh - mine the proxy access log without a log store.
 #
 # Aggregates the last WINDOW of traefik access log lines on the remote host:
 # request count, status classes, error codes, routers, backends and paths.

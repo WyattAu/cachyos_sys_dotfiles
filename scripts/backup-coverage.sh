@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# backup-coverage.sh — which catalog volumes the estate backup job covers.
+# backup-coverage.sh - which catalog volumes the estate backup job covers.
 #
 # The catalog (estate/service-catalog.json) knows every volume mount on
 # services01. The backup job (SimpleInfrastructureStack stacks/backup) backs

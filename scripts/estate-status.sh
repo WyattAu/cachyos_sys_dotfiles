@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# estate-status.sh — regenerate docs/estate-status.md from the live estate.
+# estate-status.sh - regenerate docs/estate-status.md from the live estate.
 #
 # Probes the monitoring pipeline on services01 (health endpoints, vmalert
 # rule surface, firing/pending alerts), checks the local watchdog timer, and
@@ -53,7 +53,19 @@ wd_lan=$(systemctl --user is-active estate-watchdog.timer 2>/dev/null)
 now=$(date -u '+%Y-%m-%d %H:%M UTC')
 
 cat > "$OUT" <<EOF
-# Estate status — generated $now by scripts/estate-status.sh
+# Estate status - generated $now by scripts/estate-status.sh
+
+Derived, not hand-written: every number below comes from a live probe at
+generation time. Re-run \`scripts/estate-status.sh\` to refresh.
+
+Sources:
+- VM/VL health + vmalert rules: services01 (192.168.0.136:8428/:9428/:8880)
+- Watchdogs: estate-watchdog.timer on services01 (system) and on the
+  workstation (user, LAN probe of the same endpoints)
+- Pin-drift guard: estate-repin-check.timer on services01; script canon at
+  SimpleInfrastructureStack ops/hosting/estate-repin-check.sh
+- Incident background: SIS docs/incident-2026-12-27-monitoring-pipeline-silent-outage.md
+  and docs/watchdog-verify-2026-12-29.md
 
 ## Pipeline health (live probes)
 

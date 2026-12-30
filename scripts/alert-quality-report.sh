@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# alert-quality-report.sh — which alerts actually fire, how often, how long.
+# alert-quality-report.sh - which alerts actually fire, how often, how long.
 #
 # Reads vmalert's own ALERTS series back from VictoriaMetrics over a window
 # and reports per alertname: firing episodes, series-seconds in firing state

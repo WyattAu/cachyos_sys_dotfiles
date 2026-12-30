@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# service-catalog.sh — inventory every compose service deployed on the NAS.
+# service-catalog.sh - inventory every compose service deployed on the NAS.
 #
 # Reads each stack's compose file (over SSH on the NAS, or from a local
 # directory for testing) and emits an estate.data v1 envelope on stdout, or
@@ -119,6 +119,7 @@ env = {
     "ver": 1,
     "kind": "estate.service-catalog",
     "updated_at": stamp,
+    "generated_by": "scripts/service-catalog.sh (chezmoi dotfiles)",
     "data": {"host": sys.argv[2], "stack_root": sys.argv[1], "services": services},
 }
 print(json.dumps(env, sort_keys=True, indent=2))

@@ -1,6 +1,6 @@
 ---
 name: strangler-migration
-description: Replace a running system with a new one without a big-bang cutover — dual-run and compare, switch reads, switch writes, then delete the old path. Use when migrating a service, stack, crate, config, or data store from an old implementation to a new one (e.g. Prometheus→VictoriaMetrics, promtail→Vector, one monitoring stack→another, a legacy crate→a kit), or when asked to plan a migration, write a cutover/rollback plan, or prove a replacement is equivalent before deleting the old thing.
+description: Replace a running system with a new one without a big-bang cutover - dual-run and compare, switch reads, switch writes, then delete the old path. Use when migrating a service, stack, crate, config, or data store from an old implementation to a new one (e.g. Prometheus to VictoriaMetrics, promtail to Vector, one monitoring stack to another, a legacy crate to a kit), or when asked to plan a migration, write a cutover/rollback plan, or prove a replacement is equivalent before deleting the old thing.
 ---
 
 # Strangler Migration
@@ -23,7 +23,7 @@ phase below produces evidence; the next phase is not allowed without it.
 ## Invariants
 
 - **One authoritative writer at any moment.** Dual-write is allowed only in
-  phase 1–2 and only with a bounded window; two writers produce two truths.
+  phase 1-2 and only with a bounded window; two writers produce two truths.
 - **Equivalence is measured, not claimed.** Same input corpus, same
   comparison script, recorded mismatch budget.
 - **Backfill before read switch, verify after.** Row/series counts, checksums,
@@ -37,9 +37,16 @@ phase below produces evidence; the next phase is not allowed without it.
 
 ## Estate examples
 
-- Monitoring convergence: `infra/stacks` VictoriaMetrics is authoritative;
-  the dotfiles `truenas/` copy is the old path to delete after a diff.
-- promtail → Vector: run both against journald, compare line counts per
+- Monitoring convergence (2026-12-21..30): dotfiles `truenas/` stack copy was
+  the old path; `SimpleInfrastructureStack/stacks/monitoring` is canonical.
+  The copy was deleted and its README turned into a pointer.
+- NAS VictoriaMetrics scrape redesign (2026-12-30): the NAS held a 20-job
+  scrape config from before the services01 migration; every container-name
+  target failed (up=0) and vmalert (datasource = NAS) raised 8 phantom Down
+  alerts. Strangler evidence: same target probed from both VMs produced
+  up=1 (services01) vs up=0 (NAS) at identical timestamps -> NAS config cut
+  to self-scrape only. See SIS docs/incident-2026-12-27*.md
+- promtail -> Vector: run both against journald, compare line counts per
   unit, switch the VictoriaLogs sink, then remove promtail.
 - Crate migration: old crate and kit both implement the trait; run the
   conformance suite against both, switch consumers, then deprecate.

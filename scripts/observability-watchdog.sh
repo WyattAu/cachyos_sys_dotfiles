@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# observability-watchdog.sh — external deadman for the monitoring pipeline.
+# observability-watchdog.sh - external deadman for the monitoring pipeline.
 #
 # The pipeline cannot alert on its own death: vmalert, alertmanager and
 # VictoriaMetrics share a fate on one VM. This script runs on that same host
@@ -68,7 +68,7 @@ if curl -fsS --max-time 5 "$VM_QUERY_URL/health" >/dev/null 2>&1; then
         problems+=("no new samples for ${fresh%.*}s (threshold ${FRESH_MAX}s)")
     fi
 else
-    echo "$(date -Is) query URL unreachable ($VM_QUERY_URL) — freshness skipped"
+    echo "$(date -Is) query URL unreachable ($VM_QUERY_URL) - freshness skipped"
 fi
 
 # 3. VictoriaLogs, when configured (LAN-only for now).

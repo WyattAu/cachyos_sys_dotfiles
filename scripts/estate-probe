@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# estate-probe — instrumented test/build run: detached, capped, logged.
+# The pattern used for every hang/deadlock diagnosis: run the suspect
+# command detached (survives session restarts), cap it (no infinite
+# hangs), log everything, print the log path. Diagnose from the log.
+#
+# usage: estate-probe <cap-seconds> <workdir> <command...>
+# example: estate-probe 120 ~/dev/worktrees/sprint1/estate-integration cargo test --test conc_composition
+set -euo pipefail
+CAP=${1:?usage: estate-probe <cap-seconds> <workdir> <command...>}
+DIR=${2:?workdir}
+shift 2
+[ $# -ge 1 ] || { echo "estate-probe: no command" >&2; exit 2; }
+
+STAMP=$(date +%Y%m%d-%H%M%S)
+PROBES="$HOME/dev/worktrees/probes"
+LOG="$PROBES/$STAMP-$(basename "${1%% *}").log"
+mkdir -p "$PROBES"
+cd "$DIR"
+
+printf -v CMD '%q ' "$@"
+setsid nohup sh -c "timeout $CAP $CMD > '$LOG' 2>&1; echo EXIT=\$? >> '$LOG'" >/dev/null 2>&1 &
+echo "estate-probe: detached (cap ${CAP}s)"
+echo "  cmd: $*"
+echo "  log: $LOG"
+echo "  watch: tail -f $LOG"

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# expiry-sweep.sh — pre-emptive expiry report for the estate's public surface.
+# expiry-sweep.sh - pre-emptive expiry report for the estate's public surface.
 #
 # For every domain it reports days-to-expiry of the TLS certificate seen at
 # two places: the Cloudflare edge (what the world talks to) and the NAS

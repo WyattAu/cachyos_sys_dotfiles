@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# break-glass-inventory.sh — what you would still have access to if the
+# break-glass-inventory.sh - what you would still have access to if the
 # normal paths (tunnel, NAS SSH, workstation) disappeared tomorrow.
 #
 # Read-only. Lists access material by NAME/fingerprint only (never contents),

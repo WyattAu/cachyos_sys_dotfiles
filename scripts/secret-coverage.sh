@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# secret-coverage.sh — every ${VAR} a stack references must come from somewhere.
+# secret-coverage.sh - every ${VAR} a stack references must come from somewhere.
 #
 # Scans compose files on a remote host for ${VAR} references, collects the keys
 # defined in each stack's .env (NAMES ONLY, never values), and reports:

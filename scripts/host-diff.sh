@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# host-diff.sh — one bounded probe per host, printed as a matrix.
+# host-diff.sh - one bounded probe per host, printed as a matrix.
 #
 # The compatibility surface of the fleet in one table: kernel, distro, CPU
 # count, memory, root free space, docker/rust versions, Nix presence.

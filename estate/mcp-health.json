@@ -299,6 +299,7 @@
     ]
   },
   "fmt": "estate.data",
+  "generated_by": "mcp-doctor --format json (rerun mcp-doctor to refresh)",
   "kind": "estate.mcp-health",
   "updated_at": "2026-12-23T03:33:13Z",
   "ver": 1
