@@ -46,7 +46,7 @@ done < <(systemctl --user list-units --no-legend --no-pager '*.service' 2>/dev/n
 # 4. local filesystem canaries
 df -h / /fast 2>/dev/null | tail -2 | awk 'NR>0{print $6, $5}' | while read -r target pct; do
   case "$pct" in *%) pct=${pct%\%};; *) continue;; esac
-  [ "$pct" -ge 95 ] 2>/dev/null && cool "fs-$target" 3600 && page "💾 DISK: $target at $pct"
+  [ "$pct" -ge 95 ] 2>/dev/null && cool "fs-${target//\//_}" 3600 && page "💾 DISK: $target at $pct"
 done
 
 # 5. NAS probe every 10 min (ssh per minute is wasteful)
