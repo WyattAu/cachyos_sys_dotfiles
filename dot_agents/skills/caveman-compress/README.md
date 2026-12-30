@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://em-content.zobj.net/source/apple/391/rock_1faa8.png" width="80" />
+  <img src="https://em-content.zobj.net/source/apple/391/rock_1faa8.png" width="80" alt="rock emoji" />
 </p>
 
 <h1 align="center">caveman-compress</h1>
@@ -16,14 +16,16 @@ Claude read `CLAUDE.md` on every session start. If file big, cost big. Caveman m
 
 ## What It Do
 
-```
+```text
 /caveman:compress CLAUDE.md
-```
 
-```
+```text
+
+```text
 CLAUDE.md          ← compressed (Claude reads this - fewer tokens every session)
 CLAUDE.original.md ← human-readable backup (you edit this)
-```
+
+```text
 
 Original never lost. You can read and edit `.original.md`. Run skill again to re-compress after edits.
 
@@ -77,22 +79,26 @@ If you need local files, the compress skill lives at:
 
 ```bash
 caveman-compress/
-```
+
+```text
 
 **Requires:** Python 3.10+
 
 ## Usage
 
-```
+```text
 /caveman:compress <filepath>
-```
+
+```text
 
 Examples:
-```
+
+```text
 /caveman:compress CLAUDE.md
 /caveman:compress docs/preferences.md
 /caveman:compress todos.md
-```
+
+```text
 
 ### What files work
 
@@ -105,7 +111,7 @@ Examples:
 
 ## How It Work
 
-```
+```text
 /caveman:compress CLAUDE.md
         ↓
 detect file type        (no tokens)
@@ -122,7 +128,8 @@ retry up to 2 times
         ↓
 write compressed -> CLAUDE.md
 write original   -> CLAUDE.original.md
-```
+
+```text
 
 Only two things use tokens: initial compression + targeted fix if validation fails. Everything else is local Python.
 
@@ -146,14 +153,15 @@ Caveman compress natural language. It never touch:
 
 Caveman cut that by ~46% on average. Same instructions. Same accuracy. Less waste.
 
-```
+```text
 ┌────────────────────────────────────────────┐
 │  TOKEN SAVINGS PER FILE    █████       46% │
 │  SESSIONS THAT BENEFIT     ██████████ 100% │
 │  INFORMATION PRESERVED     ██████████ 100% │
 │  SETUP TIME                █            1x │
 └────────────────────────────────────────────┘
-```
+
+```text
 
 ## Part of Caveman
 

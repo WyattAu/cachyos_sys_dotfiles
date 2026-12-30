@@ -310,14 +310,14 @@ grep -E "MaxMemAlloc|JvmArgs" ~/.config/PrismLauncher/prismlauncher.cfg
 
 - **Docker** + **docker compose v2** installed via `common_packages` (all hosts).
 - **Portainer** deployed as container at `~/dev/docker/portainer-compose.yml`.
-- Access: `https://localhost:9443` after first `sys-sync`.
+- Access: `<https://localhost:9443>` after first `sys-sync`.
 - Additional compose files go in `~/dev/docker/`.
 
 ## Container Infrastructure
 
 | Service | File | Access |
 |---------|------|--------|
-| Portainer | `~/dev/docker/portainer-compose.yml` | `https://localhost:9443` |
+| Portainer | `~/dev/docker/portainer-compose.yml` | `<https://localhost:9443>` |
 
 ## Toolchains
 
@@ -489,7 +489,7 @@ Key aliases:
 # 1. Install Arch (or CachyOS), create user, log in
 
 # 2. One-liner bootstrap (installs git, ansible, paru, clones repo, provisions system)
-curl -sSf https://raw.githubusercontent.com/WyattAu/cachyos_sys_dotfiles/master/scripts/bootstrap.sh | sudo bash
+curl -sSf <https://raw.githubusercontent.com/WyattAu/cachyos_sys_dotfiles/master/scripts/bootstrap.sh> | sudo bash
 
 # 3. Reboot (activates kernel params if any are configured for this host)
 sudo reboot
@@ -546,7 +546,7 @@ save        # Capture dotfile changes, commit, push to GitHub
 
 ```bash
 # 1. Install Arch (or CachyOS), create user, log in
-# 2. curl -sSf https://raw.githubusercontent.com/WyattAu/cachyos_sys_dotfiles/master/scripts/bootstrap.sh | sudo bash
+# 2. curl -sSf <https://raw.githubusercontent.com/WyattAu/cachyos_sys_dotfiles/master/scripts/bootstrap.sh> | sudo bash
 # 3. Reboot. Done — everything provisioned automatically.
 ```
 
@@ -566,7 +566,7 @@ If the new machine needs custom hardware or tuning, create a new `<hostname>.yml
 ### Recovery Steps (Disk Failure)
 
 1. Install CachyOS/Arch, create user, log in
-2. Run bootstrap: `curl -sSf https://raw.githubusercontent.com/WyattAu/cachyos_sys_dotfiles/master/scripts/bootstrap.sh | sudo bash`
+2. Run bootstrap: `curl -sSf <https://raw.githubusercontent.com/WyattAu/cachyos_sys_dotfiles/master/scripts/bootstrap.sh> | sudo bash`
 3. Reboot
 4. Run `sys-sync` to apply all configs
 5. Mount TrueNAS: `sudo mount -t nfs 192.168.0.110:/mnt/pool_HDD_x2/wyattdesk-backups /mnt/truebackup`
@@ -603,7 +603,7 @@ material to `~/Library/Vault/`, which pika-backup carries to TrueNAS.
 3. Unseal:
    ```bash
    sudo systemctl start vault
-   export VAULT_ADDR=http://127.0.0.1:8200
+   export VAULT_ADDR=<http://127.0.0.1:8200>
    vault operator unseal "$(cat ~/Library/Vault/unseal.key)"
    export VAULT_TOKEN="$(cat ~/Library/Vault/token)"
    vault kv list secret/   # verify
@@ -618,9 +618,9 @@ cryptographically unrecoverable.
 ### Storing New Secrets
 
 ```bash
-export VAULT_ADDR=http://127.0.0.1:8200
+export VAULT_ADDR=<http://127.0.0.1:8200>
 export VAULT_TOKEN="$(cat ~/.vault-secrets/token)"
-vault kv put secret/ocis/credentials url=https://ocis.wyattau.com username=USER password=PASS
+vault kv put secret/ocis/credentials url=<https://ocis.wyattau.com> username=USER password=PASS
 vault-store.sh      # re-captures SSH key + gh token if changed
 vault-backup.sh     # refresh recovery mirror
 ```
@@ -648,6 +648,6 @@ vault-backup.sh     # refresh recovery mirror
 
 ## Repository
 
-- **Remote:** `https://github.com/WyattAu/cachyos_sys_dotfiles.git`
+- **Remote:** `<https://github.com/WyattAu/cachyos_sys_dotfiles.git>`
 - **Branch:** `master`
 - **License:** Personal (no LICENSE file — add one if publishing)

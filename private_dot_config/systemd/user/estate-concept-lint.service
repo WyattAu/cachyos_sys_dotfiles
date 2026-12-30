@@ -1,0 +1,6 @@
+[Unit]
+Description=Estate concept-lint: weekly redundancy candidates queue (EP-8)
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/estate-concept-lint.sh

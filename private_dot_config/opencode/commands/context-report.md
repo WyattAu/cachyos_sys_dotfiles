@@ -6,7 +6,7 @@ Run:
 
 ```bash
 python3 ~/.config/opencode/scripts/context_report.py ${ARGUMENTS:-tools --hours 24}
-```
+```text
 
 Interpretation:
 
@@ -18,7 +18,9 @@ Interpretation:
 | sessions with high output tokens | cut narration; verdict + deltas only |
 
 Rules:
+
 - The report is read-only; never write to the session DB.
 - Quote numbers, not impressions: bytes, tokens, cache hit ratio.
 - If the window is empty, widen `--hours` or check the newest record timestamp
+
   the script prints; the DB path can be overridden with `--db`.

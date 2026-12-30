@@ -1,0 +1,10 @@
+[Unit]
+Description=Run pin train weekly (Mondays, after capability sweep)
+
+[Timer]
+OnCalendar=Mon *-*-* 08:00:00
+RandomizedDelaySec=600
+Persistent=true
+
+[Install]
+WantedBy=timers.target

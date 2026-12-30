@@ -13,7 +13,7 @@ or in a screenshot.
   --font-display: …; --font-body: …; --font-mono: …;
   --space-1: …; --radius-*: …;
 }
-```
+```text
 
 No literal color or `font-family` anywhere past the token block. Theme
 switching = swapping the token block, nothing else.
@@ -24,7 +24,7 @@ switching = swapping the token block, nothing else.
 html, body { overflow-x: clip; }   /* never hidden; never width: 100vw */
 .grid-images { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 h1, h2, h3 { overflow-wrap: break-word; min-width: 0; }
-```
+```text
 
 ## Motion
 
@@ -36,7 +36,7 @@ h1, h2, h3 { overflow-wrap: break-word; min-width: 0; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
-```
+```text
 
 Micro-interaction set (apply once, everywhere, via one layer): linked cards
 lift 2px; photos zoom 1.02–1.03 inside their frame; buttons step on hover
@@ -46,23 +46,32 @@ tabs.
 ## Focus and semantics
 
 - Every interactive element: instant `:focus-visible` style (never
+
   `outline: none` without a replacement).
+
 - Landmarks and headings in order; buttons are `<button>`, links are `<a>`;
+
   icon-only controls carry `aria-label`.
+
 - Content visible with scripting off (no JS-gated first paint).
 
 ## Prohibitions (the tells)
 
 - Purple-to-blue gradient; card inside a card; emoji as an icon; hand-drawn
+
   browser/OS window mockups; decorative status dots.
+
 - Eyebrow labels; tracked capitals or small caps for labels; middle-dot
+
   meta strings ("A · B · C"); `WORD — fragment` labels; arrows glued to
   link text ("Read more →").
+
 - One italic/bold word inside a roman heading.
 - Invented metrics, testimonials, client counts, logo walls.
 - Captions under images; licence credits outside a single footer line.
 - Numbered markers (01/02/03) on content that is not a sequence.
 - Tinted near-black (#0B0B0B, #111) standing in for black; monospace for
+
   small data labels unless data is genuinely tabular.
 
 ## Screenshot pass

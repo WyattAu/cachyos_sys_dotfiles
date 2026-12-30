@@ -18,22 +18,34 @@ Prefer MCP tools over guessing:
 ## Context discipline (always on)
 
 - Locate before read: `grep -n` the symbol, then read ±40 lines. Whole-file
+
   reads only for files new to the task and under ~400 lines.
+
 - Cap every command that can be large: `| head -40`, `| tail -20`, `rg -c`,
+
   `--jq`, `wc -l`. Filter first, widen once if needed.
+
 - Delegate noise (broad searches, huge logs, multi-repo sweeps) to a
+
   subagent; require ≤15 lines plus `file:line` pointers, never a transcript.
+
 - Durable state goes to a plan ledger (task | status | evidence | next),
+
   re-read first after compaction or restart.
+
 - Answers are deltas: verdict first, changed lines + 2 context lines, no
+
   re-pasting. Tables for enumerable facts, prose for causal chains.
+
 - Measure before claiming: `context_report.py` (session token/tool cost),
+
   `skill_audit.py` (skill load cost). Skills: estate-context-economy,
   estate-rigor-loop, estate-plan-ledger, estate-orchestrate.
 
 ## Dogfood first (always on)
 
 - Before writing new code, check whether the WyattAu GitHub estate
+
   already has it: `gh search code --owner WyattAu "<keyword>"`, the
   local dev tree (`~/dev/src/github.com/WyattAu/`, 405 checkouts —
   consult the estate kit catalog first: L0/L1 crates.io kits, see
@@ -42,7 +54,9 @@ Prefer MCP tools over guessing:
   (one implementation, many consumers) instead of forking logic locally;
   prefer estate MCP servers (aileron-agent, osint-kit) over new tool
   surfaces. Say "dogfooded <crate>" in commits that consume estate code.
+
 - External capability discovery is not reactive: the weekly
+
   fleet-capability-sweep timer writes
   `~/.local/share/fleet/discovery/latest.md` (skills.sh + GitHub +
   MCP registries, deduped against installed capabilities). Skim it at
@@ -57,6 +71,7 @@ commands live in the `clawdius`/`crawlkit` skills and repos:
 - code too slow or flaky → clawdius evolve loop (sandboxed, gate-compatible)
 - public site quality/AEO drifting → crawlkit loop (271 analyzers)
 - both write estate.data-enveloped state; `clawdius fleet work` is the
+
   worktree task variant with collect/publish gates.
 
 **Blast-radius triage** (before choosing rigor): classify changes —
@@ -75,31 +90,46 @@ The deeper failure: agents treat "report status" as a deliverable and
 "wait" as an action. Rules:
 
 - **DONE criteria before work**: every task states its concrete
+
   finished artifact (the merged PR, the directory with all files, the
   passing suite). The turn ends when that artifact exists — status
   updates are not deliverables. Tasks without DONE criteria: ask for
   them or define them first.
+
 - **Complete, don't report**: finish the WHOLE task before the turn
+
   ends. Interim reports ("running X", "waiting on Y") are not
   turn-enders.
+
 - **Waiting is work time**: a wait on gate X means starting the next
+
   queued task, never sleep-polling as the only action. Maintain a
   queue: gate-dependent work parks; independent work proceeds.
+
 - **Detach, don't wait**: any verification expected over ~2 min runs
+
   detached (`setsid nohup … > log 2>&1 &`), writing to a log file.
   Poll the log between short slices of other work.
+
 - **Offload long builds**: builds/tests over ~5 min go to hosting01
+
   (see Compute offloading above) via git push + ssh — their env is
   intact and 32-thread.
+
 - **Report DONE or BLOCKED**: turns end with either the finished
+
   artifact or a BLOCKED state naming the exact unblock condition.
   Never "making progress".
+
 - **CI gates are asynchronous by nature**: merge on the
+
   content-relevant subset green (compile + tests + audits for code;
   none of the gates are required for docs-only diffs). Never block a
   turn waiting on a Benchmark/SAST run — the flaky long-runners are
   documented, not content.
+
 - **Watchdogs over hope**: for services that must stay up (gateways,
+
   pollers), install a systemd timer that restarts on missing health
   signals — manual restarts get forgotten. Anything that must happen
   later goes into a timer or a file, never into intention.
@@ -112,17 +142,26 @@ MUST use the estate data envelope, never a bare payload blob:
 
 ```json
 {"fmt":"estate.data","ver":1,"kind":"<crate>.<purpose>","updated_at":"RFC3339","data":{…}}
-```
+```text
 
 - `kind` is a namespaced identifier; loaders validate it (a file of one
+
   kind is never loaded as another).
+
 - `ver` is the payload schema version — bump on breaking payload
+
   changes; loaders reject newer versions than they know.
+
 - Atomic writes (tmp + rename); corrupt/unknown files start empty but
+
   LOUD (log it — state loss is never silent).
+
 - Deterministic serialization: maps as BTreeMap, so equal state equals
+
   equal bytes.
+
 - Rust: use `clawdius-core`'s `datafmt` module (`save`/`load`) — do not
+
   hand-roll serde_json state files. New state files without the
   envelope are review blockers.
 
@@ -170,13 +209,18 @@ a nonstandard hand-maintained layout. For any maintenance cycle or
 agent session working in that repo:
 
 - NEVER add, remove, or bump a dependency version in any Cargo.toml —
+
   vendored-source resolution only accepts vendored versions.
   (`prost-types = "0.14"` was attempted 3 times by 3 different models
   and always failed; the vendored prost line is 0.13.5.)
+
 - If a build/test error names a missing or version-mismatched crate:
+
   revert with `git checkout -- '**/Cargo.toml'`, then output
   `ESCALATION: requires dependency vendoring (human task)` with the
   exact error, and finish. Dependency changes are human tasks — they
   require regenerating the vendor directory.
+
 - Run `cargo fmt` on every file you touch before finishing (the lint
+
   gate fails otherwise).

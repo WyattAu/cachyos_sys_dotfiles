@@ -32,23 +32,36 @@ remaining context. If it would, narrow it first.
 ## Rules
 
 1. **Locate before read.** `grep -n` the symbol, then read ±40 lines around
+
    the hit. Read a whole file only when it is new to the task and under
    ~400 lines.
+
 2. **Cap every command.** `| head -40`, `| tail -20`, `rg -c`, `--jq`,
+
    `wc -l`, `du -sh`, `sort | uniq -c`. Unknown-size output gets filtered
    before it is seen, then widened once if needed.
+
 3. **Batch independent calls** in one block. Serialize only real
+
    dependencies (write → verify, build → test).
+
 4. **Delegate noise.** Broad searches, huge build logs, multi-repo sweeps,
+
    binary inspection → subagent. Require a conclusion plus `file:line`
    pointers, never a transcript.
+
 5. **Durable state lives on disk.** Plan ledger, gate status, evidence
+
    paths, PIDs, log locations. Re-derive from pointers instead of
    re-reading or re-running.
+
 6. **Answers are deltas.** Verdict first, changed lines plus two lines of
+
    context, never re-paste what the user already has. Tables for enumerable
    facts, prose for causal chains.
+
 7. **Compact deliberately.** Before long work, write the state table
+
    (task | status | evidence | next). After compaction or a restart, read
    that table first; not the transcript.
 
@@ -57,7 +70,7 @@ remaining context. If it would, narrow it first.
 | Need | Do not | Do |
 |---|---|---|
 | find a symbol | read the whole file | `grep -n` then a window |
-| test failures | paste the full log | `grep -E "FAILED|error\[" \| head -20` |
+| test failures | paste the full log | `grep -E "FAILED\|error\[" \| head -20` |
 | large JSON | `cat` | `--jq '.[0:5]'` |
 | repo survey | open 50 files | `rg --files \| head`, three targeted greps |
 | verify a claim | assume | run the one command that can falsify it |

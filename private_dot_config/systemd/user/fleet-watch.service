@@ -1,0 +1,5 @@
+[Unit]
+Description=fleet-watch: PSI, crash-loop, and disk-canary guards
+[Service]
+Type=oneshot
+ExecStart=/home/wyatt/.local/bin/fleet-watch.sh

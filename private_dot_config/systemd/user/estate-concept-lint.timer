@@ -1,0 +1,10 @@
+[Unit]
+Description=Run estate concept-lint weekly
+
+[Timer]
+OnCalendar=Mon *-*-* 06:30:00
+RandomizedDelaySec=600
+Persistent=true
+
+[Install]
+WantedBy=timers.target

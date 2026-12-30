@@ -27,23 +27,35 @@ Derive the page's one primary verb and let it sequence the page:
 
 - **try** (app, tool): hero with live demo → how it works → proof → start.
 - **buy** (physical product): product renders → details/specs → offer →
+
   order path.
+
 - **book / visit** (clinic, restaurant, venue): photographs lead → what
+
   awaits (visit block on screen two) → offer → booking/contact.
+
 - **hire** (studio, freelancer): work samples → proof of people → process →
+
   contact.
+
 - **sign up** (software, API): hero → concrete capability → proof → plan.
 - **join** (community, membership): who it is for → what happens inside →
+
   join path.
+
 - **subscribe / attend**: the offer up front → schedule/content → commit.
 
 ## Section discipline
 
 - Hero alone on the first screen; each section one to two screens tall at
+
   1440×900.
+
 - Equal left and right content edges across the page.
 - Variety between sections comes from structure and imagery, not from
+
   per-section effects or animations.
+
 - Every image, at every width, renders — no empty ground, ever.
 
 ## Copy per kind

@@ -24,14 +24,23 @@ switch from them to us (or from us to them)?**
 For each competitor, fill in:
 
 1. **Positioning**; their one-sentence pitch, their target audience,
+
    their #1 selling point
+
 2. **Feature matrix**; what they do that we don't, what we do that
+
    they don't, what neither does (that's the opportunity)
+
 3. **Pricing**; their model (subscription/per-seat/usage/freemium),
+
    their entry price, their enterprise price, their free tier
+
 4. **Switching cost**; what would a user lose by switching?
+
    (data migration, workflow changes, integrations, community)
+
 5. **Weakness**; what users complain about (check reviews, forums,
+
    HN/Reddit threads); this is the wedge
 
 ## Sources
@@ -52,4 +61,5 @@ one-paragraph verdict per competitor: real threat or not, and why.
 - Never copy their feature set; differentiate, don't chase.
 - Never use their marketing copy as truth; check the actual product.
 - Never ignore a competitor because they're smaller; the useful
+
   question is "what do their users see in them?"

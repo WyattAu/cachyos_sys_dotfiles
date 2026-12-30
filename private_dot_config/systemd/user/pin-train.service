@@ -1,0 +1,6 @@
+[Unit]
+Description=Pin train: cooldown-due pin bump dispatcher (EP-8)
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/pin-train.sh

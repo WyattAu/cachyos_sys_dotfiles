@@ -35,7 +35,7 @@ remediation playbook.
 Run a scan to confirm the defaults hold:
 
 ```bash
-penthera https://localhost:3000 --repo .
-```
+penthera <https://localhost:3000> --repo .
+```text
 
 Anything it flags, fix with the [remediation playbook](remediation.md), then re-scan.

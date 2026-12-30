@@ -1,0 +1,15 @@
+# WyattAu fleet dotfiles (chezmoi + ansible)
+
+Fleet infrastructure-as-code: chezmoi user-space configs, Ansible system
+provisioning, systemd timers/scripts (sys-sync, sys-check, sys-save,
+observability-watchdog, estate reports). Canonical hosts/services map:
+SimpleInfrastructureStack. Generated docs: docs/estate-status.md
+(regenerate with scripts/estate-status.sh).
+
+- Architecture: README.md
+- Ansible playbook: ansible/local.yml (roles: packages, toolchains,
+  opencode, directories, hardware, system, vault, monitoring, containers,
+  performance)
+- Fleet workflows: scripts/sys-sync, scripts/sys-check, scripts/sys-save
+- Observability: ansible/roles/monitoring, scripts/observability-watchdog.sh,
+  scripts/cardinality-report.sh, scripts/alert-quality-report.sh

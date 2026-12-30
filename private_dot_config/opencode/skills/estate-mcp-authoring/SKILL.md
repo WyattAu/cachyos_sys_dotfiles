@@ -22,47 +22,74 @@ unless there is a measured reason not to.
 ## The pattern (four data points)
 
 1. **Scaffold**: new repo `WyattAu/<name>-kit`, Cargo with
+
    `serde_json` (+ crates the domain needs), `[profile.release] lto = true`,
    Apache-2.0 LICENSE, README with the tool list and run command.
+
 2. **Framing**: JSON-RPC 2.0, one request per stdin line, one response per
+
    stdout line. stdout is the protocol — diagnostics go to stderr.
+
 3. **Methods**: `initialize` (protocolVersion 2024-11-05, serverInfo),
+
    `notifications/*` ignored, `ping`, `tools/list` (name + description +
    inputSchema per tool), `tools/call` (result = content: [{type:"text",
    text: JSON-stringified payload}], isError on failure).
+
 4. **Dispatch**: one `call_tool(name, args)` returning
+
    `Result<Value, String>` — Ok serializes into content, Err becomes
    isError text. Unknown tool → error.
+
 5. **Config**: register in the opencode template (chezmoi source) as a
+
    local server running the installed binary; never reference target/ paths.
 
 ## Replacement discipline (replacing a third-party server)
 
 1. **Inventory the API first** from the live server (tools/list through
+
    the harness, not from docs): names, argument names, shapes.
+
 2. **Drop-in compatibility**: same tool names, same argument names, same
+
    result semantics — agents must not notice the swap.
+
 3. **Add the guard the third-party one lacks** (memory-kit: nothing;
+
    filesystem-kit: allowed-roots guard; github-kit: shaped responses).
    One improvement per server, shipped, not a redesign.
+
 4. **Test the real workflow live before the swap**: real API/repos/files,
+
    every tool, plus the failure paths (missing entity, denied path,
    HTTP error text surfaced as isError).
+
 5. **Swap in place under the old server key** (namespace stays
+
    `tools.<old-name>.*`) — or register alongside when validating; the
    old entry is retired only after a parity window.
+
 6. **Migrate data with an import command** (`<name>-kit import <file>`),
+
    idempotent, original export untouched, counts reported.
 
 ## Failure-mode hardening (each bit us once)
 
 - `unwrap_or(0)` on execute hides FK/constraint errors: decide explicitly
+
   and enable `PRAGMA foreign_keys=ON` where relations matter.
+
 - External processes (adb, gh) block forever when the peer dies: wrap in
+
   `timeout` (or a bounded wait) — never raw blocking calls.
+
 - Remote HTTP servers: pin tool hashes with mcp-sentinel; un-pinned
+
   remote definitions are a standing supply-chain advisory.
+
 - Response shaping is part of the API: slim objects, excerpted bodies —
+
   tool output is agent context budget (see estate-context-economy).
 
 ## Ship checklist

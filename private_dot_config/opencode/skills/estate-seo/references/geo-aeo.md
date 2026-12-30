@@ -20,13 +20,15 @@ Audit a target page against the rubric, fix the lowest category first.
 Root-level curated map for AI engines (the estate's SPEC-CORE SC-10
 artifact — one pipeline serves both docs and SEO):
 
-```
+```text
 # Site Name
 > One-paragraph summary of what the site is.
 
 ## Docs
+
 - [Page title](url): one-line description
-```
+
+```text
 
 Keep it current in the docs pipeline; a stale llms.txt misleads engines
 about the site's structure.
@@ -37,8 +39,11 @@ about the site's structure.
 - Quantities with units, dates, and measurement method.
 - Direct comparisons as tables or explicit enumerations.
 - FAQ sections only for questions users actually ask; answers 40–60 words,
+
   self-contained.
+
 - Author entity: named, credentialed, linked (same person across pages) —
+
   engines weight source consistency.
 
 ## Measurement

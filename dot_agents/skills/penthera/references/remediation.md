@@ -7,9 +7,13 @@ Step-by-step, framework-aware fixes for the issues Penthera finds. This is the
 
 1. **Scan** and read the findings (each has a `title`, `category`, and `severity`).
 2. **Detect the framework**: check `package.json`/imports for `next`, `express`,
+
    `fastify`, `hono`; check `requirements.txt`/imports for `fastapi`, `flask`.
+
 3. **For each finding**, find the section below that matches its `category`, then
+
    apply the snippet for the detected framework as a reviewable diff.
+
 4. **Re-scan** and confirm the finding is gone.
 
 Rules: work highest severity first, **show the diff and get the user's approval
@@ -40,7 +44,9 @@ after a clean re-scan.
 **Means:** responses lack headers that mitigate clickjacking, MIME sniffing, and content injection.
 
 **Next.js** (`next.config.js`):
+
 ```js
+
 const securityHeaders = [
   { key: "X-Frame-Options", value: "DENY" },
   { key: "X-Content-Type-Options", value: "nosniff" },
@@ -54,19 +60,23 @@ module.exports = {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
 };
-```
+```text
 
 **Express** (the `helmet` package):
+
 ```js
+
 import helmet from "helmet";
 app.use(helmet()); // CSP, X-Frame-Options, HSTS, X-Content-Type-Options, Referrer-Policy
-```
+```text
 
 **Fastify:** `await app.register(import("@fastify/helmet"))`
 **Hono:** `import { secureHeaders } from "hono/secure-headers"; app.use("*", secureHeaders())`
 
 **FastAPI** (middleware):
+
 ```python
+
 @app.middleware("http")
 async def security_headers(request, call_next):
     resp = await call_next(request)
@@ -75,7 +85,7 @@ async def security_headers(request, call_next):
     resp.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
     resp.headers["Content-Security-Policy"] = "default-src 'self'"
     return resp
-```
+```text
 
 **Verify:** re-scan; the "Missing ... header" findings disappear.
 
@@ -87,34 +97,40 @@ async def security_headers(request, call_next):
 **Means:** sensitive routes are reachable without server-side auth, or auth is only enforced in the browser (which is not security).
 
 **Next.js** (`middleware.ts` plus per-route verification):
+
 ```ts
+
 import { NextResponse } from "next/server";
 export function middleware(req) {
   // verifySession: your auth library's check on the request
   if (!verifySession(req)) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 }
 export const config = { matcher: ["/api/:path*"] };
-```
+```text
 
 **Express:**
+
 ```js
+
 function requireAuth(req, res, next) {
   // verifySession: your auth library's check on the request
   if (!verifySession(req)) return res.status(401).json({ error: "Unauthorized" });
   next();
 }
 app.use("/api/admin", requireAuth);
-```
+```text
 
 **FastAPI:**
+
 ```python
+
 from fastapi import Depends, HTTPException
 def require_auth(user = Depends(current_user)):  # your auth library's dependency
     if user is None: raise HTTPException(status_code=401)
 
 @app.get("/api/admin", dependencies=[Depends(require_auth)])
 def admin(): ...
-```
+```text
 
 **Verify:** re-scan; the route returns 401 when not signed in and the "Unauthenticated endpoint" finding clears.
 
@@ -138,16 +154,20 @@ def admin(): ...
 **Fix:** allowlist explicit origins; never reflect a user-supplied origin with credentials.
 
 **Express** (the `cors` package):
+
 ```js
+
 import cors from "cors";
-app.use(cors({ origin: ["https://app.example.com"], credentials: true }));
-```
+app.use(cors({ origin: ["<https://app.example.com">], credentials: true }));
+```text
 
 **FastAPI:**
+
 ```python
+
 from fastapi.middleware.cors import CORSMiddleware
-app.add_middleware(CORSMiddleware, allow_origins=["https://app.example.com"], allow_credentials=True)
-```
+app.add_middleware(CORSMiddleware, allow_origins=["<https://app.example.com">], allow_credentials=True)
+```text
 
 **Next.js / Hono:** set `Access-Control-Allow-Origin` to a fixed allowlist value, not the request `Origin`.
 
@@ -161,10 +181,12 @@ app.add_middleware(CORSMiddleware, allow_origins=["https://app.example.com"], al
 **Fix:** throttle auth and other expensive endpoints.
 
 **Express** (the `express-rate-limit` package):
+
 ```js
+
 import rateLimit from "express-rate-limit";
 app.use("/api/login", rateLimit({ windowMs: 15 * 60 * 1000, max: 10 }));
-```
+```text
 
 **Fastify:** `@fastify/rate-limit`. **Next.js:** an edge limiter such as `@upstash/ratelimit` in `middleware.ts`.
 **FastAPI:** the `slowapi` package with `@limiter.limit("10/15minutes")`.
@@ -177,6 +199,7 @@ app.use("/api/login", rateLimit({ windowMs: 15 * 60 * 1000, max: 10 }));
 
 **Finding:** an API key, token, password, or private key is committed in the repo.
 **Fix (do all three):**
+
 1. Take the value out of the code and load it from configuration that stays out of the repo, such as an environment variable your host sets. The code then names the setting (say, `STRIPE_KEY`), never the value.
 2. **Rotate the secret now**, once committed it is compromised, even after removal.
 3. Add the file to `.gitignore`; if it was pushed, scrub history (`git filter-repo`).
@@ -189,9 +212,11 @@ app.use("/api/login", rateLimit({ windowMs: 15 * 60 * 1000, max: 10 }));
 
 **Findings:** JWT alg:none bypass accepted, Configured JWT is expired.
 **Fix:** pin the signing algorithm and verify expiry on every request.
+
 ```js
+
 jwt.verify(token, publicKey, { algorithms: ["RS256"] }); // never accept "none"
-```
+```text
 
 **Verify:** re-scan; the alg:none and expiry findings clear.
 
@@ -201,10 +226,12 @@ jwt.verify(token, publicKey, { algorithms: ["RS256"] }); // never accept "none"
 
 **Finding:** OAuth open redirect, `redirect_uri` (or a `return`/`next` param) reflects an arbitrary URL.
 **Fix:** validate against an allowlist of exact registered URIs; never redirect to a raw user-supplied URL.
+
 ```js
-const ALLOWED = new Set(["https://app.example.com/callback"]);
+
+const ALLOWED = new Set(["<https://app.example.com/callback">]);
 if (!ALLOWED.has(redirectUri)) return res.status(400).send("Invalid redirect_uri");
-```
+```text
 
 **Verify:** re-scan; the open-redirect finding clears.
 
@@ -237,9 +264,12 @@ if (!ALLOWED.has(redirectUri)) return res.status(400).send("Invalid redirect_uri
 
 **Finding:** a session cookie is missing `Secure`, `HttpOnly`, or `SameSite`.
 **Fix:**
+
 ```js
+
 res.cookie("session", token, { httpOnly: true, secure: true, sameSite: "lax" });
-```
+```text
+
 **Next.js:** `cookies().set("session", token, { httpOnly: true, secure: true, sameSite: "lax" })`.
 
 **Verify:** re-scan; the cookie finding clears.

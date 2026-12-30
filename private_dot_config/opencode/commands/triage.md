@@ -23,6 +23,7 @@ Phase 4 — Decision:
   Benign / Suspicious / Malicious, with evidence for each classification.
 
 Decision rules:
+
 - Multiple entrypoints + high entropy = packed. Unpack first.
 - Networking imports + URLs + no purpose = exfiltration or C2.
 - write_process_memory + create_remote_thread = injection. Always malicious.

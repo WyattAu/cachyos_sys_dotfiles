@@ -1,0 +1,8 @@
+[Unit]
+Description=Dependency split detector (DS-2 oracle, weekly advisory)
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 %h/dev/src/github.com/WyattAu/engineering-standards/scripts/check-dep-splits.py
+# exits 1 on split families — expected while the DS backlog (98 baseline)
+# is open; findings land in ~/.local/state/dep-splits.json + journal

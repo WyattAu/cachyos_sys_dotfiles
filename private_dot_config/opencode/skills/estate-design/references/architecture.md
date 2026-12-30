@@ -11,6 +11,7 @@ Components import tokens, never raw values. Consequences:
 - Theme change (dark mode, client rebrand) is a token-file change.
 - A component hardcoding `#fff` is a defect, not a shortcut.
 - Token names describe **role**, not value: `--color-surface`, not
+
   `--color-white`.
 
 ## Deep modules, shallow interfaces
@@ -20,6 +21,7 @@ amount of complexity behind a small contract. A component you must understand
 internally to use safely is shallow — fix the interface, not the call sites.
 
 Symptoms of shallow components:
+
 - Prop lists mirroring internal DOM structure (`leftIconPaddingClass`).
 - Call sites reaching into internals (CSS overrides per usage).
 - Behavior that changes when usage order changes.
@@ -56,17 +58,25 @@ consumes.
 ## CSS discipline
 
 - One source of truth for specificity: utilities or component classes, not a
+
   mix that cancels itself (`.section` padding vs `.cta` margins fighting).
+
 - Selector order and scope deliberate; no `!important` except reset wars you
+
   inherited and documented.
+
 - Layout properties (grid/flex) on containers; transform/opacity for motion;
+
   never animate layout.
 
 ## Module boundaries
 
 - `tokens/` → `primitives/` (Button, Input) → `patterns/` (FormField, Card)
+
   → `features/`. Dependencies point one direction: features may use
   patterns; patterns never import features.
+
 - Each layer testable without the layer above it.
 - A change should touch one layer; a change that always touches three is a
+
   boundary error.

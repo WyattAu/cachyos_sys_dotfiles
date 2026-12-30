@@ -59,7 +59,7 @@ Penthera is a security tool, so it reads sensitive places and can change code. E
 
 Check before the first scan, from the user's project folder:
 
-1. `node --version` prints v22 or later. If not, ask the user to install Node.js 22+ from https://nodejs.org/ and stop.
+1. `node --version` prints v22 or later. If not, ask the user to install Node.js 22+ from <https://nodejs.org/> and stop.
 2. One of the commands under "Resolve CLI command" below prints a version.
 3. `mkdir -p reports`: reports go there.
 4. The target is `localhost`, `127.0.0.1` or `[::1]`, or the user has confirmed they own it or have written authorization (see Authorization above). If not, stop.
@@ -74,7 +74,7 @@ Use whichever is available:
 penthera --version          # installed (npm install -g penthera@2.4.0, or npm link)
 npx -y penthera@2.4.0 --version   # nothing installed: npx fetches it
 node bin/penthera.js --version   # from a Penthera checkout
-```
+```text
 
 All examples below use `penthera`; substitute `npx -y penthera@2.4.0` or `node bin/penthera.js` when needed.
 
@@ -82,9 +82,9 @@ This skill needs no MCP server: it runs the CLI, and the user approves each run.
 
 ```bash
 claude mcp add penthera -- npx -y penthera@2.4.0 mcp
-```
+```text
 
-For other agents, see https://github.com/danoszz/penthera/blob/main/docs/commands/mcp.md.
+For other agents, see <https://github.com/danoszz/penthera/blob/main/docs/commands/mcp.md.>
 
 To try a release candidate, use only an exact version the user names, written as `npx -y penthera@<the exact rc version> ...`, never a moving tag like `@next` or `@latest`, and run it rather than `npm install` it: an install pins the rc in the lockfile, so it never moves to the final release, and adds a dependency the project did not ask for. If the user does want it installed, use `-D` and point out the pin.
 
@@ -124,7 +124,7 @@ penthera --repo . -o reports/repo.json
 penthera deps . -o reports/deps.json
 penthera agents . -o reports/agents.json
 penthera brief reports/repo.json reports/deps.json reports/agents.json
-```
+```text
 
 The verdict decides how you open. Only `Nothing to fix` is a clean result, and even that isn't proof of safety.
 
@@ -178,8 +178,8 @@ If user asks for "full pentest" or "deep scan", confirm they own the target and 
 
 ```bash
 mkdir -p reports
-penthera https://staging.example.com --profile standard -o reports/scan.json
-```
+penthera <https://staging.example.com> --profile standard -o reports/scan.json
+```text
 
 4. Reply with the agent brief it printed (see **Reply with the brief**).
 5. Recommend concrete fixes per finding.
@@ -195,9 +195,9 @@ penthera https://staging.example.com --profile standard -o reports/scan.json
 
 ```bash
 mkdir -p reports
-penthera https://staging.example.com --repo . --profile standard \
+penthera <https://staging.example.com> --repo . --profile standard \
   -o reports/scan.json --sarif reports/scan.sarif
-```
+```text
 
 4. Summarize URL findings (headers, TLS, CORS, auth) and repo findings (secrets, API routes, trust boundaries).
 5. Offer to upload SARIF via GitHub Actions (see [references/output-and-ci.md](references/output-and-ci.md)).
@@ -211,9 +211,9 @@ penthera https://staging.example.com --repo . --profile standard \
 
 ```bash
 mkdir -p reports
-penthera https://staging.example.com --profile standard \
+penthera <https://staging.example.com> --profile standard \
   -o reports/scan.json --baseline reports/previous.json
-```
+```text
 
 3. Report: new findings count, resolved count, unchanged count (printed to stderr during scan).
 4. Rerun with `-q` to list new findings only; without it the report holds all of them.
@@ -231,9 +231,10 @@ The detect -> fix -> verify loop, run by `penthera agent --loop` on the user's m
 ```bash
 mkdir -p reports
 penthera agent --loop --repo . --url <url> -o reports/loop.json   # --url is optional
-```
+```text
 
    Add `--run-tests` if the project has a test script the user wants to gate fixes on. Use `--auto low` only if the user asks: it auto-applies recipes that memory shows verified 3+ times with no failures on this framework. Never add `--fix-model` unless the user asks for it: it sends code to a local Ollama model, and its diffs are `needs-human-review`. If you cannot run an interactive terminal, ask the user to run the command themselves; do not pipe `y` answers in on their behalf.
+
 4. Read `reports/loop.json` (`loopRun`): per fix, `status` (`verified`, `failed`, `not-applied`), `reason`, `commit`, and `verify`. Relay each recipe's owner actions shown in the diff prompt; `secret-to-env` always includes "rotate this secret".
 5. For findings the loop could not fix (no recipe, declined, or failed), detect the framework (`package.json` / imports: `next`, `express`, `fastify`, `hono`; `requirements.txt`: `fastapi`, `flask`), look the finding up by `category` in [references/remediation.md](references/remediation.md), **highest severity first**, and propose the framework-specific fix **as a diff**. Apply it only after the user approves it.
 6. **Re-scan to verify** against the live app after it restarts: `penthera <url> --repo . -o reports/scan-after.json`. A fix is done only when its finding no longer appears. Fixes to response headers show up in the URL scan only after a restart (`liveRemaining` in the loopRun).
@@ -263,7 +264,7 @@ Turn a scan into documents the owner can act on and send. Full method and templa
 ```bash
 mkdir -p reports
 penthera <url> --repo . --framework nis2 -o reports/scan.json
-```
+```text
 
 2. Read `reports/scan.json`, use `actionPlan`, `compliance`, `emailAuth`, `findings`, and `executedProbes`.
 3. Generate the requested document(s): a remediation plan, a security-questionnaire response, or a NIS2 duty-of-care evidence summary.
@@ -287,7 +288,7 @@ penthera agents .                               # repo: .mcp.json, .claude/, .cu
 penthera agents . --home -o reports/agents.json # + user-level config, plugins, marketplaces
 penthera agents path/to/downloaded-skill        # vet a skill folder before installing it
 penthera agents . --pin                         # write penthera.lock after the user has reviewed everything
-```
+```text
 
 1. Run it, then lead with the verdict line of the brief and any findings under **Act on**. With no terminal on stdout you get the brief, which has no grade; the A-F grade is in the terminal report and in `agents.grade` of the `-o` JSON. If it reports `Nothing to assess`, say that it found no agent config to check. Do not call the setup clean.
 2. Explain each finding in plain words: what the agent would do, and the fix (pin `pkg@x.y.z`, take an inline value out of the config, narrow `Bash(*)`, delete the hidden comment).
@@ -301,17 +302,23 @@ penthera agents . --pin                         # write penthera.lock after the 
 
 1. Confirm authorization, then pick the audience: **auditor** (scope, method, confidence and provenance, suppressions with who and why, NIS2 and OWASP tables), **owner** for a manager (plain language, what to do first, owner actions, trend), or **developer** (file:line, fix recipes, sources).
 2. One report:
+
 ```bash
 mkdir -p reports
 penthera <url> --repo . --framework nis2 --audience auditor --markdown reports/auditor.md
-```
+```text
+
    Add `--memory` so the owner report can show the trend across scans.
+
 3. Evidence an auditor can check (all reports plus a hashed, optionally signed manifest). The directory must be new or empty:
+
 ```bash
 penthera <url> --repo . --framework nis2 --evidence reports/evidence-$(date +%F)
 penthera evidence verify reports/evidence-$(date +%F)
-```
+```text
+
    To sign the bundle, point the user to [the evidence docs](https://docs.penthera.org/evidence); they sign it themselves.
+
 4. A house format: write a template with `{{summary.critical}}`, `{{#each findings}}...{{/each}}` and `{{#if x}}...{{/if}}` (no other syntax), then `--report-template reports/template.md --markdown reports/custom.md`.
 5. Summarize what the report says in two or three sentences. Never describe a bundle as an audit or a certification: it is technical evidence.
 
@@ -323,7 +330,7 @@ No URL authorization needed for local repo analysis:
 
 ```bash
 penthera --repo . -o reports/repo-scan.json
-```
+```text
 
 Summarize secret findings; remind user to rotate any exposed credentials.
 
@@ -339,7 +346,7 @@ penthera deps --base origin/main           # capability diff vs the lockfile on 
 penthera deps --diff ../base-checkout      # diff vs another installed tree
 penthera deps --prod -o reports/deps.json  # skip devDependencies, write JSON + Markdown
 penthera deps --venv path/to/venv          # Python: a virtualenv that is not .venv/venv
-```
+```text
 
 1. Lead with the diff: which packages are **new** or **gained** capabilities (network, shell, install script, whole environment, dynamic code), each with its `file:line` evidence.
 2. Then critical/high risk signals (AI-config writes, AI CLI invocation, GitHub token harvesting, obfuscation, env exfiltration; for Python also `.pth` startup hooks that run risky code, unowned `.pth` files, files changed since install). Open the evidence file and read the lines before calling anything malicious: a capability is what code *can* do, not a verdict.
@@ -355,7 +362,7 @@ penthera deps --venv path/to/venv          # Python: a virtualenv that is not .v
 ```bash
 penthera install <pkg> --dry-run --json   # always start here: report only, nothing changes
 penthera install <pkg> --yes              # install only if nothing breaches the policy
-```
+```text
 
 1. Run `--dry-run` first and summarize: new packages, capabilities gained, new install scripts with their commands, typosquat warnings, and what the policy says.
 2. Exit 1 means blocked: the project is untouched. Never add a package to `allow` in `penthera.policy.json`, or approve install scripts, without the user saying so after seeing the evidence.
@@ -367,7 +374,7 @@ penthera install <pkg> --yes              # install only if nothing breaches the
 
 ```bash
 penthera deps --license-policy permissive --json   # presets: permissive, weak-copyleft-ok, no-agpl
-```
+```text
 
 1. Findings have category `license`: a breach or `UNLICENSED` is high; a missing, custom or non-SPDX license is medium.
 2. Without the flag, the `licenses` section of `penthera.policy.json` applies if present. Never add packages to `allowPackages` without the user's say-so; that is a legal decision, not a technical one.
@@ -380,7 +387,7 @@ penthera deps --license-policy permissive --json   # presets: permissive, weak-c
 penthera init --dry-run --yes   # show the plan: detected items, checks, files it would write
 penthera init --yes             # code, deps and AI tooling checks offline; hook, workflow, .gitignore
 penthera init                   # the interactive wizard, in the user's terminal
-```
+```text
 
 1. Run `--dry-run --yes` first and show the user the plan. `--yes` never scans a URL, never runs the fix loop and never opens the dashboard; it installs the pre-commit hook, writes `.github/workflows/penthera.yml` when the repo has a `package-lock.json`, `.github/workflows/penthera-agents.yml` when it has agent config, and adds `reports/` to `.gitignore`. Steps already done, or not applicable, are skipped. Ask before running it if the user only asked a question.
 2. Reports land in `reports/penthera-<date>/`; read `summary.md` and walk the user through the "Fix first" items.
@@ -393,7 +400,7 @@ penthera init                   # the interactive wizard, in the user's terminal
 ```bash
 penthera hook install   # .git/hooks/pre-commit; an existing hook is kept and runs first
 penthera hook run       # check what is staged now (exit 1 = blocked)
-```
+```text
 
 1. It checks staged content only: secrets and AI provider keys, `penthera agents` rules on staged agent config, and the capability diff plus license policy when `package-lock.json` is staged. Blocks on high and critical by default (`hook.blockOn` in `penthera.policy.json`).
 2. If `core.hooksPath` is set (husky, lefthook), do not use `--force`; add `npx --no-install penthera hook run` to that tool's pre-commit config instead.
@@ -407,7 +414,7 @@ penthera hook run       # check what is staged now (exit 1 = blocked)
 penthera ui --open                                   # this folder, reports in ./reports
 penthera ui --project <dir> --reports <dir> --open   # other folders
 penthera ui --demo --open                            # fake data, to look around first
-```
+```text
 
 1. Start it in the user's terminal (it keeps running until Ctrl-C). It binds 127.0.0.1 on a random port and prints a one-time URL: tell the user to open that link (or add `--open`). Never paste that link anywhere else.
 2. It reads only the `--project` folders, the reports folder and `~/.penthera`. If the screens are empty, scan with `-o reports/<name>.json` first (and `penthera deps -o reports/deps.json`, `penthera agents . -o reports/agents.json`).
@@ -422,9 +429,10 @@ See [docs/dashboard.md](https://github.com/danoszz/penthera/blob/main/docs/dashb
 User: "Scan my localhost app on port 3000"
 
 Actions:
+
 1. Confirm localhost, authorization satisfied.
 2. Run the preflight checks above.
-3. `penthera http://localhost:3000 --profile quick -o reports/scan.json`
+3. `penthera <http://localhost:3000> --profile quick -o reports/scan.json`
 4. Reply with the brief.
 
 **Example 2: Staging before deploy**
@@ -432,6 +440,7 @@ Actions:
 User: "Audit staging.example.com before we ship"
 
 Actions:
+
 1. Ask: "Do you own or have written authorization for staging.example.com?"
 2. On confirmation, run standard profile scan with JSON + markdown output.
 3. List critical/high items first with remediation steps.
@@ -441,6 +450,7 @@ Actions:
 User: "Scan google.com for vulnerabilities"
 
 Actions:
+
 1. Do **not** run Penthera.
 2. Explain that scanning third-party systems without authorization is not permitted.
 3. Offer to scan their own app or localhost instead.
@@ -450,8 +460,9 @@ Actions:
 User: "Scan my localhost:3000 and fix what you find"
 
 Actions:
+
 1. Confirm localhost, authorization satisfied, and a clean git tree.
-2. Ask the user to run `penthera agent --loop --repo . --url http://localhost:3000 -o reports/loop.json` and approve each diff.
+2. Ask the user to run `penthera agent --loop --repo . --url <http://localhost:3000> -o reports/loop.json` and approve each diff.
 3. Read `reports/loop.json`: report verified commits, failed and declined fixes, and the fix branch.
 4. For what is left, highest severity first, propose the fix from [references/remediation.md](references/remediation.md) as a diff; apply on approval, then re-scan.
 

@@ -10,13 +10,19 @@ the scan's JSON, grounded in what the scan actually found and tested.
 You are drafting from technical evidence, not certifying compliance.
 
 - **Only claim what the scan supports.** If a finding or `executedProbes` entry
+
   backs an answer, cite it. If it doesn't, mark the answer **`NEEDS HUMAN INPUT`**
 , never invent a control, a policy, or a "yes".
+
 - **Organisational questions are not answerable from a scan.** Incident-response
+
   process, staff training, backups, vendor contracts, data-retention policy ->
   always `NEEDS HUMAN INPUT`. Say so plainly.
+
 - **Never state or imply certification.** Penthera produces evidence toward a
+
   duty of care; it does not certify anything. Keep the disclaimer in every doc.
+
 - Prefer "as of <scan date>, an automated scan found..." phrasing over absolutes.
 
 ## The data you have
@@ -25,7 +31,7 @@ Run a scan with JSON + framework mapping, then read the report object:
 
 ```bash
 penthera <url> --repo . --framework nis2 -o reports/scan.json
-```
+```text
 
 Key fields in `reports/scan.json`:
 
@@ -45,11 +51,16 @@ The scan's Markdown report already contains an **Action plan** section built fro
 to a developer:
 
 For each `actionPlan[]` item, in order:
+
 1. **What & why**, from `action` + `why`.
 2. **How**, from `fix`, made specific to their stack (detect Next.js/Express/
+
    Fastify/FastAPI from `package.json`/imports and give the exact config).
+
 3. **Owner vs developer**, if `ownerAction` is true, call it out (rotate secret,
+
    renew cert, change DNS): the owner must do it; a developer/agent cannot.
+
 4. **Verify**, "re-scan with `--baseline` to confirm this finding is gone."
 
 Offer to apply the developer-side fixes via **Workflow 4** (scan -> fix -> verify).
@@ -77,7 +88,7 @@ column from scan data; mark anything unbacked `NEEDS HUMAN INPUT`.
 | 7 | Do you have an incident-response process? | NEEDS HUMAN INPUT | organisational |
 | 8 | Do you run regular backups / DR tests? | NEEDS HUMAN INPUT | organisational |
 | 9 | Is staff security-trained? | NEEDS HUMAN INPUT | organisational |
-```
+```text
 
 Map each questionnaire item to evidence where it exists; be conservative. A
 "Yes" needs a backing probe/finding; otherwise "Partial" (with the gap) or
@@ -101,7 +112,7 @@ its per-scan status and the evidence, plus the standard disclaimer.
 | (from compliance.measures: id, title, status, findings, note) |
 
 **Testable measures exercised this scan:** <compliance.summary.coveredThisScan>/<compliance.summary.testable>.
-```
+```text
 
 Fill each row from `compliance.measures[]`. For `planned` / `out-of-scope` /
 `evidence` measures, say so honestly rather than implying coverage.

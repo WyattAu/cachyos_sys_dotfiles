@@ -42,7 +42,7 @@ description: |
 allowed-tools: read, grep, bash
 license: Apache-2.0
 ---
-```
+```text
 
 The description is the retrieval key. Name the *situations*, not the
 philosophy: "use when a Docker build fails on a missing system lib" beats
@@ -63,13 +63,16 @@ router with a "read this when" table.
 ## Writing rules
 
 1. **Rules must be checkable.** "Be careful" is noise; "cap output at 40
+
    lines" is a rule.
+
 2. **Decision table over prose** for enumerable choices.
 3. **Anti-patterns section**; the mistakes the model actually makes.
 4. **One canonical term** per concept; no synonyms for the same step.
 5. **No restating the system prompt.** Skills add, they do not repeat.
 6. **Examples are short and real**: command in, decisive output out.
 7. **Progressive disclosure**: SKILL.md answers "should I load more, and
+
    which file?"; never dump every detail at load time.
 
 ## Eval before shipping
@@ -80,7 +83,7 @@ the skill on 4/5 positives, rewrite the description, not the body.
 
 ```bash
 python3 scripts/skill_audit.py ~/.config/opencode/skills   # structure + cost
-```
+```text
 
 ## Deduplication
 

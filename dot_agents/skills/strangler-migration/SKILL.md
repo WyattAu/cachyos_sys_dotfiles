@@ -23,32 +23,50 @@ phase below produces evidence; the next phase is not allowed without it.
 ## Invariants
 
 - **One authoritative writer at any moment.** Dual-write is allowed only in
+
   phase 1-2 and only with a bounded window; two writers produce two truths.
+
 - **Equivalence is measured, not claimed.** Same input corpus, same
+
   comparison script, recorded mismatch budget.
+
 - **Backfill before read switch, verify after.** Row/series counts, checksums,
+
   and a spot query from each consumer.
+
 - **The old path is deleted in the same effort.** A migration that leaves
+
   the old stack running has doubled the estate, not migrated it.
+
 - **Every phase has a rollback that takes minutes**, not a restore from
+
   yesterday's backup.
+
 - **Gate on outcomes, not intentions**: the canary's error rate, not the
+
   PR's approval.
 
 ## Estate examples
 
 - Monitoring convergence (2026-12-21..30): dotfiles `truenas/` stack copy was
+
   the old path; `SimpleInfrastructureStack/stacks/monitoring` is canonical.
   The copy was deleted and its README turned into a pointer.
+
 - NAS VictoriaMetrics scrape redesign (2026-12-30): the NAS held a 20-job
+
   scrape config from before the services01 migration; every container-name
   target failed (up=0) and vmalert (datasource = NAS) raised 8 phantom Down
   alerts. Strangler evidence: same target probed from both VMs produced
   up=1 (services01) vs up=0 (NAS) at identical timestamps -> NAS config cut
   to self-scrape only. See SIS docs/incident-2026-12-27*.md
+
 - promtail -> Vector: run both against journald, compare line counts per
+
   unit, switch the VictoriaLogs sink, then remove promtail.
+
 - Crate migration: old crate and kit both implement the trait; run the
+
   conformance suite against both, switch consumers, then deprecate.
 
 ## Database migrations: expand-contract
@@ -71,5 +89,7 @@ test runs restore-then-migrate, not migrate-on-empty.
 - "Temporary" dual-write that outlives the migration.
 - Comparing dashboards instead of raw outputs.
 - Deleting the old path before the new one has run a full cycle
+
   (a week, a month-end, a reboot).
+
 - Migrating two things at once, so a failure has two possible causes.

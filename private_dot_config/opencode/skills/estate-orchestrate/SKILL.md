@@ -34,13 +34,13 @@ do it inline.
 
 ## Task contract (every dispatch)
 
-```
+```text
 goal:        one sentence, verifiable
 inputs:      exact paths/commands, no "the repo"
 constraints: what must not change (files, services, credentials)
 return:      <format>; ≤15 lines, file:line pointers, no transcripts
 stop:        when the goal is met or the budget is spent
-```
+```text
 
 Vague goal → vague result → re-work, which costs more than doing it
 inline.
@@ -48,16 +48,22 @@ inline.
 ## Parallelism rules
 
 - Dispatch only truly independent work: different files, different
+
   services, no shared mutable state.
+
 - Read-only exploration parallelizes cleanly; concurrent writers do not.
+
   For write work, one agent per worktree.
+
 - Batch the dispatches in one turn; do not stagger 30 seconds apart.
 - Integrate results yourself: verify claims against the artifact, then
+
   commit once.
 
 ## Return contract
 
 Demand, and pass through, only:
+
 1. verdict (one line),
 2. evidence pointers (file:line, command, hash),
 3. what changed,

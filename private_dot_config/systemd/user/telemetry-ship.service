@@ -1,0 +1,6 @@
+[Unit]
+Description=Telemetry ship: daily estate state push to hosting01 lake
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/telemetry-ship.sh

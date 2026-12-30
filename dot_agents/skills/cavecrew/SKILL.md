@@ -47,9 +47,11 @@ What main thread can rely on per agent:
 
 ```text
 <Header>:
+
 - path:line; `symbol`; short note
+
 totals: <counts>.
-```
+```text
 
 Or `No match.` Always file-path-first, line-number-attached, backticked
 symbols. Safe to grep with `path:\d+`.
@@ -59,7 +61,7 @@ symbols. Safe to grep with `path:\d+`.
 ```text
 <path:line-range>; <change ≤10 words>.
 verified: <re-read OK | mismatch @ path:line>.
-```
+```text
 
 Or one of: `too-big.` / `needs-confirm.` / `ambiguous.` / `regressed.`
 (terminal first token).
@@ -69,7 +71,7 @@ Or one of: `too-big.` / `needs-confirm.` / `ambiguous.` / `regressed.`
 ```text
 path:line: <emoji> <severity>: <problem>. <fix>.
 totals: N🔴 N🟡 N🔵 N❓
-```
+```text
 
 Or `No issues.` Findings sorted file -> line ascending.
 
@@ -91,12 +93,19 @@ Skip investigator. Hand exact path:line to `cavecrew-builder` directly.
 ## What NOT to do
 
 - Don't use `cavecrew-builder` when you don't already know the file. Spawn
+
   investigator first or main thread will eat tokens passing context.
+
 - Don't chain `cavecrew-investigator -> cavecrew-builder` for a 5-file
+
   refactor. Builder will return `too-big.` and you'll have wasted a turn.
+
 - Don't ask `cavecrew-reviewer` for "general feedback"; it returns findings
+
   only, no architecture opinions. Use `Code Reviewer` for that.
+
 - Don't expect prose. Cavecrew output is structured, sometimes terse to the
+
   point of cryptic. If a human will read it directly, paraphrase.
 
 ## Auto-clarity (inherited)

@@ -30,24 +30,33 @@ from memory: the API you remember may be two majors behind.
 ## Retrieval protocol
 
 1. **One concept per query.** "How to configure X in vN"; not "X, Y, Z
+
    and best practices".
+
 2. **Resolve the source first** (library ID, RFC number, repo path), then
+
    query the specific concept.
+
 3. **Prefer code in the wild** to invent syntax: search real usage in
+
    maintained repos.
+
 4. **Read the decisive section only.** Fetch with a length cap or grep the
+
    page; do not ingest whole docs sites.
+
 5. **Record what you read**: URL, version/date, section. An uncited claim
+
    is an assumption and must be labelled as one.
 
 ## Decision record
 
-```
+```text
 decision:  <what we will do>
 because:   <tier-1 source or measurement>
 rejected:  <alternative>; <why>
 revisit:   <trigger: new version, benchmark, failure>
-```
+```text
 
 Design docs and yellow papers carry this block per non-obvious choice.
 Preferences ("we like X") are allowed but named as preferences.
@@ -55,12 +64,19 @@ Preferences ("we like X") are allowed but named as preferences.
 ## Research before building
 
 - New dependency: check licence, maintenance, last release, open CVEs,
+
   binary size, and whether the estate already has a crate for it.
+
 - New protocol: read the spec section on failure modes before the happy
+
   path.
+
 - Perf claim: measure the baseline first, then the change, same machine
+
   and method.
+
 - Bug in a dependency: read the upstream source and issues before
+
   working around.
 
 ## Anti-patterns

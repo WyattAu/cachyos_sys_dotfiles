@@ -21,7 +21,9 @@ dependencies that need attention.
 ## Workflow
 
 1. **Estate audit**; run `python3 scripts/estate-audit.py` from the
+
    engineering-standards repo. This checks:
+
    - manifest vs GitHub (does every repo in estate.yml exist?)
    - manifest vs crates.io (are published versions current?)
    - consumer pins (are exact pins still valid?)
@@ -33,6 +35,7 @@ dependencies that need attention.
    - DORMANT; mark dormant or set an exemption
 3. **CI health**; check the latest run status for each active repo
 4. **Cross-repo dependencies**; for each repo that `lemmas_from` or
+
    otherwise depends on another, verify the dependency is green
 
 ## Output
@@ -50,6 +53,9 @@ Then a prioritized action list (ERROR first, DRIFT second, DEBT third).
 ## What NOT to do
 
 - Never mark a repo as `dormant` without checking if it has consumers
+
   that pin it; dormancy without a consumer check breaks the audit.
+
 - Never delete a repo without archiving it first (the code may be
+
   referenced by other estate docs).

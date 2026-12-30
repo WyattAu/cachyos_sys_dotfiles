@@ -14,16 +14,25 @@
 ## Rules
 
 1. **Same method every time.** A metric whose method changes is a new
+
    metric; note the method in every report.
+
 2. **Annotate before you measure outcomes**: every ship that could move
+
    rankings (content, schema, robots policy, CWV work) gets a dated entry
    in the report, so deltas have candidate causes.
+
 3. **Report deltas with dates**: "+3 positions on cluster X since the
+
    schema ship on <date>" — not absolute numbers without baselines.
+
 4. **Both KPI families**: classic (positions, sessions, conversions) and
+
    AI-era (citation share, AI-referral sessions). Ranking without citations
    is half the picture in 2026.
+
 5. **Distinguish volatility from movement**: one-week swings are noise;
+
    judge on 4-week windows unless the change was major (site migration,
    robots policy change).
 

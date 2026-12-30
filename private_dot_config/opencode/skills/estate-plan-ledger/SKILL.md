@@ -28,6 +28,7 @@ status: active | blocked | done
 updated: <ISO date>  rev: <n>
 
 ## State
+
 | # | Task | Status | Evidence | Next |
 |---|------|--------|----------|------|
 | 1 | extract crate core | done | `git log -1` abc123 |; |
@@ -37,27 +38,43 @@ updated: <ISO date>  rev: <n>
 <one sentence, executable now>
 
 ## Blocked
+
 - <gate>: <external dependency>; <what unblocks it>
 
 ## Log
+
 - <date> <what changed> <artifact>
-```
+
+```text
 
 ## Rules
 
 1. **Update the table before the work, not after.** Status changes are
+
    written when they happen; the log entry lands with the artifact.
+
 2. **Evidence is a pointer**, never a transcript: commit hash, file:line,
+
    log path, test name.
+
 3. **One next action.** If two are possible, the first is the next action
+
    and the second is a row.
+
 4. **Bounded resume**: on restart read the table + next action only. Do not
+
    replay the log unless a decision depends on it.
+
 5. **Blocked is a first-class status**, with the external dependency named.
+
    Never let a blocked item disappear into "in progress".
+
 6. **Append-only log.** Corrections are new entries; history is not
+
    rewritten.
+
 7. **Handoff block** when another agent or session continues:
+
    state table, next action, files that changed, commands that are safe to
    re-run, and what must not be touched.
 

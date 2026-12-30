@@ -15,8 +15,8 @@
 | Scan failed (exception) | Network timeout, parse error | Retry with `--verbose`; increase `--timeout` |
 
 ```bash
-penthera https://example.com --verbose --timeout 30000
-```
+penthera <https://example.com> --verbose --timeout 30000
+```text
 
 ## Node.js not found or wrong version
 
@@ -26,7 +26,7 @@ penthera https://example.com --verbose --timeout 30000
 
 ```bash
 node -v   # should be v22.x or higher
-```
+```text
 
 ## Penthera CLI not found
 
@@ -41,7 +41,7 @@ node bin/penthera.js --version
 # Global install
 cd /path/to/penthera && npm link
 penthera --version
-```
+```text
 
 ## Pages behind a login were not checked
 
@@ -75,14 +75,15 @@ behind a login.
 ```bash
 ls reports/previous.json
 # Or run initial scan first:
-penthera https://example.com -o reports/previous.json
-```
+penthera <https://example.com> -o reports/previous.json
+```text
 
 ## SARIF upload fails in CI
 
 **Symptoms:** GitHub Actions SARIF upload error
 
 **Checks:**
+
 - `reports/scan.sarif` was generated (`--sarif` flag used)
 - the `github/codeql-action/upload-sarif` step has `if: always()`
 - Repository has code scanning enabled
@@ -94,6 +95,6 @@ Run each preflight check in SKILL.md by hand, from the project folder:
 ```bash
 node --version      # v22 or later
 mkdir -p reports
-```
+```text
 
 Then run the `--version` line from "Resolve CLI command" in SKILL.md. Fix each one that fails before scanning.

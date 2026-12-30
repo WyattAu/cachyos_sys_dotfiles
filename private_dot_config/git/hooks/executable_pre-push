@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# estate lease guard (fleet): refuse pushes without an active session lease.
+# Protects repos from concurrent agent sessions on this host. Bypass for
+# deliberate one-offs: git push --no-verify. Lease CLI: repo-lease(1).
+repo=$(basename "$(git rev-parse --show-toplevel)" 2>/dev/null)
+if [ -n "$repo" ] && command -v repo-lease >/dev/null 2>&1; then
+  if ! repo-lease held "$repo" 2>/dev/null; then
+    # Auto-acquire (2026-12-23): the manual acquire step was forgotten
+    # three times in one session, so the gate now satisfies itself with a
+    # 5-minute TTL that self-expires. A live lease held by ANOTHER
+    # session still refuses (acquire prints BUSY and exits non-zero).
+    if ! repo-lease acquire "$repo" 5 >/dev/null 2>&1; then
+      echo "REFUSED (estate lease): '$repo' is held by another live session." >&2
+      echo "  status: repo-lease status $repo" >&2
+      echo "  bypass (deliberate): git push --no-verify" >&2
+      exit 1
+    fi
+  fi
+fi

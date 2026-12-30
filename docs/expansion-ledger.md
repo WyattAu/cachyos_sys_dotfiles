@@ -161,6 +161,7 @@ path, command, or log.
 Status: `[x]` done, `[~]` partial/exists, `[ ]` next, `[!]` blocked.
 
 From today's evidence:
+
 - [ ] 92 coredump triage: group by binary/build-id, auto-file incidents
 - [ ] 93 heterogeneous-fabric guard: stamp compile host + CPU features, refuse cross-CPU reuse
 - [ ] 94 flap-aware gates: one delayed retry before red
@@ -173,6 +174,7 @@ From today's evidence:
 - [ ] 101 secrets migration map: keys/ -> Vault, one at a time
 
 Rigor & robustness:
+
 - [x] 102 ShellCheck/shfmt ratchet: `scripts/shell-lint.sh` + `.shellcheck-baseline` (15 known)
 - [ ] 103 Bats fixture tests for the gate scripts
 - [ ] 104 one estate.data conformance validator
@@ -185,6 +187,7 @@ Rigor & robustness:
 - [ ] 111 cross-host doctor diff
 
 Performance & memory:
+
 - [ ] 112 swap policy experiment (31G zram + 95G disk swap)
 - [ ] 113 cgroup v2 io.weight for janitor/builds
 - [ ] 114 MemoryMax audit for always-on user units
@@ -197,6 +200,7 @@ Performance & memory:
 - [ ] 121 boot-time budget per boot
 
 Complexity & modularization:
+
 - [ ] 122 split ansible/local.yml into roles
 - [ ] 123 shared envelope helper library
 - [ ] 124 duplicate shell-function inventory
@@ -209,6 +213,7 @@ Complexity & modularization:
 - [ ] 131 dead compose project reaping
 
 Migrations & estate:
+
 - [ ] 132 hand-written units into chezmoi with EnvironmentFile secrets
 - [ ] 133 collapse ~/.vault and ~/.vault-secrets
 - [ ] 134 sys-check as a check registry with per-check codes
@@ -221,6 +226,7 @@ Migrations & estate:
 - [ ] 141 Tailscale vs Headscale consolidation
 
 Metaprogramming & meta-level:
+
 - [ ] 142 capability manifest per repo
 - [ ] 143 incident -> replay test synthesis
 - [ ] 144 llms.txt for the dotfiles repo
@@ -232,6 +238,7 @@ Metaprogramming & meta-level:
 - [ ] 150 generated JSON Schema for the graph
 
 Gates & parallelization:
+
 - [ ] 151 parallelize sys-check (4m24s, mostly serial SSH)
 - [ ] 152 per-check timeout budgets
 - [ ] 153 network checks from hosting01, local checks locally
@@ -240,6 +247,7 @@ Gates & parallelization:
 - [ ] 156 parallel multi-host drift via the host-diff table
 
 Infrastructure reshaping:
+
 - [ ] 157 firewall zone policy for the three subnets
 - [ ] 158 decide the router role (forwarding + nftables, or retire 192.168.1.1)
 - [ ] 159 wired-vs-wifi uplink decision
@@ -262,6 +270,7 @@ Infrastructure reshaping:
 Markers: `[x]` done, `[~]` partial, `[ ]` next.
 
 Coordination and canon:
+
 - [ ] 165 lease-aware work queue (claim before editing)
 - [ ] 166 lease telemetry (wait/hold times)
 - [ ] 167 lease store health probe
@@ -274,6 +283,7 @@ Coordination and canon:
 - [ ] 174 canon restore drill
 
 Fleet operations:
+
 - [ ] 175 fleet task ledger
 - [ ] 176 lane dashboards
 - [ ] 177 replay failed fleet tasks
@@ -286,6 +296,7 @@ Fleet operations:
 - [ ] 184 lane SLOs
 
 Memory and context:
+
 - [ ] 185 decision snapshots at compaction
 - [ ] 186 context telemetry per task class
 - [ ] 187 skill load-cost dashboard
@@ -294,6 +305,7 @@ Memory and context:
 - [ ] 190 prompt compiler (minimal context bundle)
 
 Verification and process:
+
 - [ ] 191 failure-to-ledger automation
 - [ ] 192 flap quarantine
 - [ ] 193 deterministic environment snapshot
@@ -306,6 +318,7 @@ Verification and process:
 - [ ] 200 meta-lint the gates
 
 Data and inventory:
+
 - [x] 201 graph history: fleet-graph keeps the last 48 snapshots
 - [ ] 202 package drift (host_vars vs pacman -Q)
 - [ ] 203 port ownership map
@@ -318,6 +331,7 @@ Data and inventory:
 - [ ] 210 IP reservation hygiene
 
 Performance and memory:
+
 - [ ] 211 compile-fabric attribution
 - [ ] 212 target-dir GC by cost
 - [ ] 213 linker benchmark
@@ -330,6 +344,7 @@ Performance and memory:
 - [ ] 220 disk swap priority experiment
 
 Complexity and modularization:
+
 - [ ] 221 extract lib/estate.sh
 - [ ] 222 crate name-similarity dedup
 - [ ] 223 workspace consolidation candidates
@@ -342,6 +357,7 @@ Complexity and modularization:
 - [ ] 230 script orphan detection
 
 Meta and metaprogramming:
+
 - [ ] 231 status pages from the ledger
 - [ ] 232 skill router with hit rate
 - [ ] 233 executable runbooks
@@ -352,6 +368,7 @@ Meta and metaprogramming:
 - [ ] 238 gate cost benchmark
 
 Infrastructure reshaping:
+
 - [ ] 239 tailnet-first NAS access
 - [ ] 240 canon repo backups
 - [ ] 241 disaster-recovery runbook
@@ -368,6 +385,7 @@ Infrastructure reshaping:
 Markers: `[x]` done, `[~]` partial, `[ ]` next.
 
 Long-session durability:
+
 - [ ] 249 crash-safe tool state (resumable markers)
 - [ ] 250 turn checkpoints to a scratch branch
 - [ ] 251 durable background jobs as systemd-run units
@@ -377,6 +395,7 @@ Long-session durability:
 - [ ] 255 session replay index (session -> ledger -> worktree)
 
 NAS truth and recovery:
+
 - [ ] 256 read-only NAS mode while degraded
 - [ ] 257 layer-store inventory before reinit
 - [ ] 258 NAS config backup before repair
@@ -387,6 +406,7 @@ NAS truth and recovery:
 - [ ] 263 copy census per canonical repo
 
 services01 and containers:
+
 - [ ] 264 PVE snapshot retention policy
 - [ ] 265 image digest pinning
 - [ ] 266 compose lint
@@ -397,6 +417,7 @@ services01 and containers:
 - [ ] 271 Traefik route inventory
 
 Observability and SLOs:
+
 - [ ] 272 SLOs with error budgets
 - [ ] 273 synthetic transactions
 - [ ] 274 alert path tests
@@ -405,6 +426,7 @@ Observability and SLOs:
 - [ ] 277 metrics retention policy
 
 Verification and supply chain:
+
 - [ ] 278 gate gap analysis (sys-check vs doctor)
 - [ ] 279 gate redundancy detector
 - [ ] 280 gate ownership metadata
@@ -417,6 +439,7 @@ Verification and supply chain:
 - [ ] 287 error-message lint
 
 Performance:
+
 - [ ] 288 build time per crate
 - [ ] 289 incremental vs clean benchmark
 - [ ] 290 page-cache hit rate during tests
@@ -427,6 +450,7 @@ Performance:
 - [ ] 295 binary size budget
 
 Dependency hygiene:
+
 - [ ] 296 maintenance score across the dev tree
 - [ ] 297 duplicate crate versions
 - [ ] 298 yanked/unmaintained detector
@@ -436,6 +460,7 @@ Dependency hygiene:
 - [ ] 302 dead dependency detection (udeps)
 
 Meta and efficiency:
+
 - [ ] 303 task templates for recurring session shapes
 - [ ] 304 context pruning by content hash
 - [ ] 305 tool-level token attribution
@@ -445,6 +470,7 @@ Meta and efficiency:
 - [ ] 309 self-critique checklist before delivery
 
 Gate orchestration:
+
 - [ ] 310 fast/slow gate split
 - [ ] 311 pre-warmed SSH ControlMasters
 - [ ] 312 run gates on m710q/hosting01
@@ -453,6 +479,7 @@ Gate orchestration:
 - [ ] 315 timeout escalation policy
 
 Network and infrastructure:
+
 - [ ] 316 mDNS/avahi policy
 - [ ] 317 Wi-Fi power-save audit
 - [ ] 318 Wake-on-LAN for m710q

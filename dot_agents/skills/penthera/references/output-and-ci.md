@@ -11,10 +11,10 @@
 | SARIF | `--sarif file.sarif` | GitHub Security / Code Scanning |
 
 ```bash
-penthera https://example.com -o reports/scan.json
+penthera <https://example.com> -o reports/scan.json
 # -> reports/scan.json  (machine-readable)
 # -> reports/scan.md    (human-readable)
-```
+```text
 
 Reports should go in `reports/` (gitignored). Do not write scan artifacts into `skills/penthera/`.
 
@@ -31,17 +31,18 @@ A firewall's refusal isn't a failed scan: the verdict is `Site not read`, and th
 Use exit codes in CI to fail builds on severe findings:
 
 ```yaml
+
 - run: node bin/penthera.js "$PENTEST_URL" --profile standard -o reports/scan.json
 # Exit 1 fails the step when critical/high findings exist
-```
+```text
 
 ## Baseline diff
 
 Compare current scan against a previous JSON report:
 
 ```bash
-penthera https://example.com -o reports/scan.json --baseline reports/previous.json
-```
+penthera <https://example.com> -o reports/scan.json --baseline reports/previous.json
+```text
 
 Output includes: new findings count, resolved count, unchanged count. Use for weekly regression checks.
 

@@ -19,6 +19,7 @@ Why over what.
 
 - `<type>(<scope>): <imperative summary>`; `<scope>` optional
 - Types: `feat`, `fix`, `refactor`, `perf`, `docs`, `test`, `chore`, `build`,
+
   `ci`, `style`, `revert`
 
 - Imperative mood: "add", "fix", "remove"; not "added", "adds", "adding"
@@ -30,6 +31,7 @@ Why over what.
 
 - Skip entirely when subject is self-explanatory
 - Add body only for: non-obvious *why*, breaking changes, migration notes,
+
   linked issues
 
 - Wrap at 72 chars

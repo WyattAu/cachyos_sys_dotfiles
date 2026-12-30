@@ -7,7 +7,9 @@ NOT `lake env lean` single-file checks (30s+ each).
 
 1. `lean_goal` at the proof position — see the exact goal state
 2. `lean_multi_attempt` with candidate tactics — test in-place:
+
    ["simp", "omega", "decide", "exact Or.inl rfl", "induction x"]
+
 3. If a tactic works, edit and verify with `lean_diagnostic_messages`
 4. If nothing works:
    - `lean_local_search` (local declarations)
@@ -17,6 +19,7 @@ NOT `lake env lean` single-file checks (30s+ each).
 5. Verify with `lean_verify` (axiom check — catches unsound axioms)
 
 Rules (from clawdius AGENTS.md):
+
 - No sorry, ever
 - decide needs CLOSED goals (unfold defs first)
 - _ wildcard in cases leaves the variable ABSTRACT

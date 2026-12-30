@@ -8,8 +8,11 @@ Order matters: crawl → index → render → rank. Fix in that order.
 - XML sitemap: submitted, canonical URLs only, <50k URLs / <50MB per file.
 - Important pages within 3 clicks of the homepage; no orphan pages.
 - No accidental `noindex` (check rendered DOM, not just source — JS can
+
   inject it).
+
 - Large sites (>10k pages): watch crawl stats; 5xx/slow responses back off
+
   the crawler automatically — there is no manual crawl-rate control
   (removed 2024). Influence crawling via sitemaps and server speed.
 
@@ -43,10 +46,14 @@ or block all — record it in robots.txt comments and the repo README.
 
 - JSON-LD is the primary format (Google's stated preference).
 - Sitewide: `Organization` (with logo, sameAs). Per page type: `Article`
+
   (with author, dates), `Product` (offers, ratings — only if real),
   `FAQPage` (only for real visible FAQs), `HowTo`, `BreadcrumbList`.
+
 - Validate before ship (Rich Results Test or schema validator); never
+
   mark up content not visible on the page.
+
 - Keep JSON-LD inside the first 2MB.
 
 ## International

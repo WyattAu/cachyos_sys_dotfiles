@@ -4,12 +4,18 @@ Derived, not hand-written: every number below comes from a live probe at
 generation time. Re-run `scripts/estate-status.sh` to refresh.
 
 Sources:
+
 - VM/VL health + vmalert rules: services01 (192.168.0.136:8428/:9428/:8880)
 - Watchdogs: estate-watchdog.timer on services01 (system) and on the
+
   workstation (user, LAN probe of the same endpoints)
+
 - Pin-drift guard: estate-repin-check.timer on services01; script canon at
+
   SimpleInfrastructureStack ops/hosting/estate-repin-check.sh
+
 - Incident background: SIS docs/incident-2026-12-27-monitoring-pipeline-silent-outage.md
+
   and docs/watchdog-verify-2026-12-29.md
 
 ## Pipeline health (live probes)
