@@ -1,4 +1,4 @@
-# Estate status — generated 2026-12-30 02:34 UTC by scripts/estate-status.sh
+# Estate status — generated 2026-12-30 02:36 UTC by scripts/estate-status.sh
 
 ## Pipeline health (live probes)
 
@@ -11,6 +11,7 @@
 | Alerts | 6 firing, 5 pending |
 | Watchdog on services01 | active |
 | Watchdog on workstation (LAN probe) | active |
+| Pin-drift guard (estate-repin-check) | active |
 
 ## Standing degraded items (verify each visit)
 

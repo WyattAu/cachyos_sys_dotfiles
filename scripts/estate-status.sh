@@ -63,6 +63,7 @@ cat > "$OUT" <<EOF
 | Alerts | $nfiring firing, $npending pending |
 | Watchdog on services01 | $wd_srv |
 | Watchdog on workstation (LAN probe) | $wd_lan |
+| Pin-drift guard (estate-repin-check) | $(ssh -i "$SIS_KEY" -o BatchMode=yes -o ConnectTimeout=10 "$SIS_HOST" 'systemctl is-active estate-repin-check.timer' 2>/dev/null) |
 
 ## Standing degraded items (verify each visit)
 
