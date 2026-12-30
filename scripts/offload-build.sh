@@ -27,7 +27,15 @@ branch=$(git branch --show-current)
 [ -n "$branch" ] || { echo "detached HEAD - commit to a branch first"; exit 1; }
 dirty=$(git status --porcelain | wc -l)
 [ "$dirty" -eq 0 ] || echo "note: $dirty uncommitted files stay LOCAL (commit for full fidelity)"
-git push -q origin "$branch"
+expected_head=$(git rev-parse "$branch")
+git push -q origin "$branch" || { echo "OFFLOAD ABORT: push failed"; exit 1; }
+current_head=$(git rev-parse "$branch")
+if [ "$current_head" != "$expected_head" ]; then
+    echo "OFFLOAD ABORT: branch $branch moved during the pre-push gate"
+    echo "(expected $expected_head, now $current_head) - the remote may now"
+    echo "hold a stale ref; re-run the offload from the current HEAD."
+    exit 1
+fi
 
 $SSH "mkdir -p /root/src/$name"
 if $SSH "test -d /root/src/$name/.git"; then
