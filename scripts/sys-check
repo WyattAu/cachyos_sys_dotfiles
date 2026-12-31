@@ -714,7 +714,7 @@ if ping -c 1 -W 2 192.168.0.110 >/dev/null 2>&1; then
         ERRORS=$((ERRORS + 1))
     fi
 fi
-# Compile fabric receivers (hosting01 distccd) — a dead receiver
+# Compile fabric receivers (hosting01 distccd) - a dead receiver
 # silently degrades every build via distcc fallback.
 # Board 192.168.1.191 decommissioned 2026-12-31 (offline since 2026-11-04).
 for recv in 192.168.0.120; do
