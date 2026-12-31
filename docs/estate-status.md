@@ -34,10 +34,11 @@ Sources:
   node-exporter v1.9.1, textfile dir mounted, port 9100); services01 VM
   scrapes it as nas-node-exporter. sis_backup_last_success + offsite now
   flow (backup ran 03:00, offsite push OK per ferro-backup log).
-- security-cf-workers-bouncer: RUNNING but crash-looping on Cloudflare KV
-  provisioning (namespace not found 10013). Config mount + YAML schema
-  bugs fixed (token belongs at account level). Blocked: CF API token lacks
-  Workers KV edit - operator task in the Cloudflare dashboard.
+- security-cf-workers-bouncer: FIXED AND RUNNING (2026-12-31). Full chain
+  root-caused: missing /etc/crowdsec/bouncers mount, token YAML schema
+  (account-level, not zones-nested), and lost CrowdSec bouncer registration
+  (cscli bouncers add + fresh key). Up 4+ min, 0 fatals, registered and
+  pulling via api-key. See SIS docs/incident-2026-12-30-* bouncer section.
 - docker01 (192.168.0.127) and docker02 (.129) are UP (ping + cadvisor
   scrape green). m710q/gpu-lab still down (expected).
 - swap on services01: 8G swapfile ACTIVE since 12-30 (another session
