@@ -28,6 +28,15 @@ psi10=${psi10:-0}
 awk -v p="$psi10" 'BEGIN{exit !(p+0>10)}' && cool psi 600 && \
   page "⚠️ MEMORY PRESSURE: PSI some avg10=${psi10}% - batch thrash, desktop at risk"
 
+# 1b. negative-nice demotion: any user process at nice < 0 (except the
+# desktop) gets reniced to 0 within a minute of spawning. The legacy -4
+# applier re-strikes on every boot and every spawn; hourly janitor sweeps
+# left a window. NEVER SIGSTOP by nice class (inc-mass-sigstop-desktop-freeze)
+# - renice only changes priority, it never freezes.
+for pid in $(ps -eo uid,pid,nice,comm | awk '$1 == 1000 && $3 + 0 < 0 && $4 !~ /^(kwin_wayland|kwin_wayland_wr|plasmashell|Xwayland|Xorg|systemd|ksplash|fleet-watch)/ {print $2}'); do
+  renice -n 0 -p "$pid" >/dev/null 2>&1 && echo "demoted pid $pid -> 0"
+done
+
 # 2. crash-loop: >=3 coredumps of the same exe in the last 10 minutes
 recent=$(coredumpctl list --since "-10 min" --no-pager 2>/dev/null | awk '{print $7}' | sort | uniq -c | sort -rn | head -1)
 rc=$(echo "${recent:-0}" | awk '{print $1}')
