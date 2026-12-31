@@ -1,6 +1,6 @@
 {
   "data": {
-    "host": "services01",
+    "host": "truenas",
     "services": [
       {
         "container_name": "accounting-mariadb-akaunting",
@@ -27,26 +27,29 @@
       {
         "container_name": "accounting-mariadb-exporter",
         "env_files": [],
-        "image": "prom/mysqld-exporter:v0.19.0",
+        "image": "ghcr.io/wyattau/evergreenimageregistry/mysqld-exporter:v0.19.0",
         "ports": [],
         "service": "mariadb-exporter",
         "stack": "accounting",
         "volumes": []
       },
       {
-        "container_name": "authbox",
-        "env_files": [
-          ".env"
-        ],
-        "image": "ghcr.io/wyattau/authbox:0.2.0",
-        "ports": [
-          "9005:9005"
-        ],
-        "service": "authbox",
-        "stack": "authbox",
-        "volumes": [
-          "${DATA_BASE_PATH}/authbox:/var/lib/authbox"
-        ]
+        "container_name": "backup-restic",
+        "env_files": [],
+        "image": "ghcr.io/wyattau/evergreenimageregistry/restic:0.18.1",
+        "ports": [],
+        "service": "backup-restic",
+        "stack": "backup",
+        "volumes": []
+      },
+      {
+        "container_name": "backup-cron-trigger",
+        "env_files": [],
+        "image": "",
+        "ports": [],
+        "service": "backup-cron-trigger",
+        "stack": "backup",
+        "volumes": []
       },
       {
         "container_name": "calibre-web",
@@ -58,6 +61,20 @@
         "volumes": [
           "${BOOKS_DATA_DIR}:/config",
           "${BOOKS_LIBRARY_DIR}:/books"
+        ]
+      },
+      {
+        "container_name": "calibre-web",
+        "env_files": [],
+        "image": "ghcr.io/wyattau/evergreenimageregistry/calibre-web:0.6.26",
+        "ports": [
+          "8083:8083"
+        ],
+        "service": "calibre-web",
+        "stack": "calibre-web",
+        "volumes": [
+          "/mnt/pool_HDD_x2/tank/datasources/sis/appdata/books/calibre-web:/config",
+          "/mnt/pool_HDD_x2/tank/datasources/sis/appdata/books/calibre-library:/books"
         ]
       },
       {
@@ -74,10 +91,8 @@
       {
         "container_name": "collaboration-postgres",
         "env_files": [],
-        "image": "postgres:18-alpine",
-        "ports": [
-          "5433:5432"
-        ],
+        "image": "ghcr.io/wyattau/evergreenimageregistry/postgres:17.10",
+        "ports": [],
         "service": "postgres-collab",
         "stack": "collaboration",
         "volumes": [
@@ -198,6 +213,39 @@
         ]
       },
       {
+        "container_name": "dogfood-flagsd",
+        "env_files": [],
+        "image": "ghcr.io/wyattau/flagsd:0.1.1",
+        "ports": [],
+        "service": "flagsd",
+        "stack": "dogfood",
+        "volumes": [
+          "${DATA_BASE_PATH:-/mnt/pool_HDD_x2/tank/datasources/sis/appdata}/flagsd:/var/lib/flagsd"
+        ]
+      },
+      {
+        "container_name": "dogfood-eventbusd",
+        "env_files": [],
+        "image": "ghcr.io/wyattau/eventbusd:0.1.0",
+        "ports": [],
+        "service": "eventbusd",
+        "stack": "dogfood",
+        "volumes": [
+          "${DATA_BASE_PATH:-/mnt/pool_HDD_x2/tank/datasources/sis/appdata}/eventbusd:/var/lib/eventbusd"
+        ]
+      },
+      {
+        "container_name": "dogfood-authbox",
+        "env_files": [],
+        "image": "ghcr.io/wyattau/authbox:0.2.0",
+        "ports": [],
+        "service": "authbox",
+        "stack": "dogfood",
+        "volumes": [
+          "${DATA_BASE_PATH:-/mnt/pool_HDD_x2/tank/datasources/sis/appdata}/authbox:/var/lib/authbox"
+        ]
+      },
+      {
         "env_files": [],
         "image": "frappe/erpnext:v${ERPNEXT_VERSION}",
         "ports": [],
@@ -302,7 +350,7 @@
       {
         "container_name": "ferro-server",
         "env_files": [],
-        "image": "ghcr.io/wyattau/ferro:latest",
+        "image": "ghcr.io/wyattau/ferro:prod-20260905",
         "ports": [
           "8081:8080"
         ],
@@ -311,8 +359,7 @@
         "volumes": [
           "${DATA_BASE_PATH}/ferro/data:/data",
           "${DATA_BASE_PATH}/ferro/cedar_policies.cedar:/etc/ferro/cedar_policies.cedar:ro",
-          "/opt/stacks/ferro/space_members.json:/etc/ferro/space_members.json:ro",
-          "${DATA_BASE_PATH}/ferro/ui-dist:/ui:ro"
+          "/mnt/pool_HDD_x2/infra/stacks/stacks/ferro/cedar_space_members.json:/etc/ferro/space_members.json:ro"
         ]
       },
       {
@@ -338,19 +385,6 @@
         "volumes": []
       },
       {
-        "container_name": "operations-postgres-forgejo",
-        "env_files": [],
-        "image": "postgres:17-alpine",
-        "ports": [
-          "5434:5432"
-        ],
-        "service": "postgres-forgejo",
-        "stack": "forgejo",
-        "volumes": [
-          "${DATA_BASE_PATH}/operations/postgres-forgejo:/var/lib/postgresql/data"
-        ]
-      },
-      {
         "container_name": "headscale-server",
         "env_files": [],
         "image": "ghcr.io/wyattau/evergreenimageregistry/headscale:0.29.2",
@@ -366,7 +400,7 @@
       {
         "container_name": "headscale-postgres",
         "env_files": [],
-        "image": "postgres:17-alpine",
+        "image": "ghcr.io/wyattau/evergreenimageregistry/postgres:17-alpine",
         "ports": [],
         "service": "headscale-postgres",
         "stack": "headscale",
@@ -409,9 +443,7 @@
         "container_name": "monitoring-victoriametrics",
         "env_files": [],
         "image": "ghcr.io/wyattau/evergreenimageregistry/victoriametrics:v1.143.0",
-        "ports": [
-          "8428:8428"
-        ],
+        "ports": [],
         "service": "victoriametrics",
         "stack": "monitoring",
         "volumes": [
@@ -422,7 +454,7 @@
       {
         "container_name": "monitoring-vmalert",
         "env_files": [],
-        "image": "victoriametrics/vmalert:v1.143.0",
+        "image": "ghcr.io/wyattau/evergreenimageregistry/vmalert:1.143.0",
         "ports": [],
         "service": "vmalert",
         "stack": "monitoring",
@@ -449,7 +481,9 @@
         "container_name": "monitoring-victorialogs",
         "env_files": [],
         "image": "ghcr.io/wyattau/evergreenimageregistry/victoria-logs:1.50.0",
-        "ports": [],
+        "ports": [
+          "9428:9428"
+        ],
         "service": "victorialogs",
         "stack": "monitoring",
         "volumes": [
@@ -544,7 +578,7 @@
       {
         "container_name": "monitoring-postgres-exporter",
         "env_files": [],
-        "image": "prometheuscommunity/postgres-exporter:v0.17.1",
+        "image": "ghcr.io/wyattau/evergreenimageregistry/postgres-exporter:0.19.1",
         "ports": [],
         "service": "postgres-exporter",
         "stack": "monitoring",
@@ -587,10 +621,8 @@
       {
         "container_name": "operations-postgres-forgejo",
         "env_files": [],
-        "image": "postgres:17-alpine",
-        "ports": [
-          "5434:5432"
-        ],
+        "image": "ghcr.io/wyattau/evergreenimageregistry/postgres:17-alpine",
+        "ports": [],
         "service": "postgres-forgejo",
         "stack": "operations",
         "volumes": [
@@ -600,7 +632,7 @@
       {
         "container_name": "photos-server",
         "env_files": [],
-        "image": "ghcr.io/immich-app/immich-server:v2.7.5",
+        "image": "ghcr.io/immich-app/immich:v2.7.5",
         "ports": [],
         "service": "immich-server",
         "stack": "photos",
@@ -698,7 +730,7 @@
       {
         "container_name": "project-management-back",
         "env_files": [],
-        "image": "taigaio/taiga-back:latest",
+        "image": "ghcr.io/taigaio/taiga-back:latest",
         "ports": [],
         "service": "taiga-back",
         "stack": "project-management",
@@ -711,7 +743,7 @@
       {
         "container_name": "project-management-async",
         "env_files": [],
-        "image": "taigaio/taiga-back:latest",
+        "image": "ghcr.io/taigaio/taiga-back:latest",
         "ports": [],
         "service": "taiga-async",
         "stack": "project-management",
@@ -724,7 +756,7 @@
       {
         "container_name": "project-management-front",
         "env_files": [],
-        "image": "taigaio/taiga-front:latest",
+        "image": "ghcr.io/taigaio/taiga-front:latest",
         "ports": [],
         "service": "taiga-front",
         "stack": "project-management",
@@ -733,7 +765,7 @@
       {
         "container_name": "project-management-events",
         "env_files": [],
-        "image": "taigaio/taiga-events:latest",
+        "image": "ghcr.io/taigaio/taiga-events:latest",
         "ports": [],
         "service": "taiga-events",
         "stack": "project-management",
@@ -742,7 +774,7 @@
       {
         "container_name": "project-management-protected",
         "env_files": [],
-        "image": "taigaio/taiga-protected:latest",
+        "image": "ghcr.io/taigaio/taiga-protected:latest",
         "ports": [],
         "service": "taiga-protected",
         "stack": "project-management",
@@ -773,15 +805,6 @@
         ]
       },
       {
-        "container_name": "proxy-cf-ddns",
-        "env_files": [],
-        "image": "favonia/cloudflare-ddns:1",
-        "ports": [],
-        "service": "cf-ddns",
-        "stack": "proxy",
-        "volumes": []
-      },
-      {
         "container_name": "proxy-traefik",
         "env_files": [],
         "image": "ghcr.io/wyattau/evergreenimageregistry/traefik:3.7.3",
@@ -808,14 +831,6 @@
         "volumes": []
       },
       {
-        "env_files": [],
-        "image": "nginx:alpine",
-        "ports": [],
-        "service": "qh-web",
-        "stack": "questhive",
-        "volumes": []
-      },
-      {
         "container_name": "rss-db-init",
         "env_files": [],
         "image": "busybox:1.37.0",
@@ -829,7 +844,7 @@
       {
         "container_name": "rss-postgres",
         "env_files": [],
-        "image": "postgres:16-alpine",
+        "image": "ghcr.io/wyattau/evergreenimageregistry/postgres:16-alpine",
         "ports": [],
         "service": "postgres-rss",
         "stack": "rss",
@@ -921,16 +936,24 @@
         "volumes": []
       },
       {
-        "container_name": "infra-tunnel",
+        "container_name": "updater-docker-socket-proxy",
         "env_files": [],
-        "image": "cloudflare/cloudflared:2026.9.1",
+        "image": "tecnativa/docker-socket-proxy:0.3.0",
         "ports": [],
-        "service": "cloudflared",
-        "stack": "tunnel",
+        "service": "docker-socket-proxy",
+        "stack": "updater",
         "volumes": [
-          "./config.yml:/etc/cloudflared/config.yml:ro",
-          "./credentials.json:/etc/cloudflared/credentials.json:ro"
+          "/var/run/docker.sock:/var/run/docker.sock:ro"
         ]
+      },
+      {
+        "container_name": "updater-watchtower",
+        "env_files": [],
+        "image": "containrrr/watchtower:${WATCHTOWER_VERSION}",
+        "ports": [],
+        "service": "watchtower",
+        "stack": "updater",
+        "volumes": []
       },
       {
         "container_name": "utility-homepage",
@@ -966,12 +989,49 @@
           "${DATA_BASE_PATH}/vpn/config:/config",
           "/lib/modules:/lib/modules:ro"
         ]
+      },
+      {
+        "container_name": "infra-webhook",
+        "env_files": [
+          "[list]"
+        ],
+        "image": "infra-webhook:latest",
+        "ports": [],
+        "service": "webhook",
+        "stack": "webhook",
+        "volumes": [
+          "${REPO_DIR:-/mnt/pool_HDD_x2/infra/stacks}:/mnt/pool_HDD_x2/infra/stacks",
+          "/mnt/pool_HDD_x2/infra/stacks/stacks/webhook/deploy.lock:/var/run/infra-deploy.lock",
+          "/mnt/pool_HDD_x2/infra/bin:/mnt/pool_HDD_x2/infra/bin:ro",
+          "/var/run/docker.sock:/var/run/docker.sock",
+          "/root/.config/sops/age:/root/.config/sops/age:ro",
+          "./ssh:/root/.ssh:ro",
+          "./deploy.sh:/opt/webhook/deploy.sh:ro",
+          "./hooks.yaml.tmpl:/opt/webhook/hooks.yaml.tmpl:ro",
+          "/var/log/infra-deploy.log:/var/log/infra-deploy.log"
+        ]
+      },
+      {
+        "container_name": "infra-webhook-rs",
+        "env_files": [],
+        "image": "ghcr.io/wyattau/deploy-webhook-rs:0.2.1",
+        "ports": [],
+        "service": "webhook-rs",
+        "stack": "webhook",
+        "volumes": [
+          "${REPO_DIR:-/mnt/pool_HDD_x2/infra/stacks}:/mnt/pool_HDD_x2/infra/stacks",
+          "/mnt/pool_HDD_x2/infra/stacks/stacks/webhook/deploy.lock:/var/run/infra-deploy.lock",
+          "/mnt/pool_HDD_x2/infra/stacks/stacks/webhook/deploy.sh:/opt/webhook/deploy.sh:ro",
+          "./ssh:/root/.ssh:ro",
+          "/var/log/infra-deploy.log:/var/log/infra-deploy.log"
+        ]
       }
     ],
-    "stack_root": "/opt/stacks"
+    "stack_root": "/mnt/pool_HDD_x2/infra/stacks/stacks"
   },
   "fmt": "estate.data",
+  "generated_by": "scripts/service-catalog.sh (chezmoi dotfiles)",
   "kind": "estate.service-catalog",
-  "updated_at": "2026-12-22T13:03:26Z",
+  "updated_at": "2026-12-31T10:41:49Z",
   "ver": 1
 }

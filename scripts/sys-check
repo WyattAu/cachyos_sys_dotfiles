@@ -714,9 +714,10 @@ if ping -c 1 -W 2 192.168.0.110 >/dev/null 2>&1; then
         ERRORS=$((ERRORS + 1))
     fi
 fi
-# Compile fabric receivers (board + hosting01 distccd) - a dead receiver
-# silently degrades every build via distcc fallback
-for recv in 192.168.1.191 192.168.0.120; do
+# Compile fabric receivers (hosting01 distccd) — a dead receiver
+# silently degrades every build via distcc fallback.
+# Board 192.168.1.191 decommissioned 2026-12-31 (offline since 2026-11-04).
+for recv in 192.168.0.120; do
     if timeout 3 bash -c "echo > /dev/tcp/$recv/3632" 2>/dev/null; then
         echo "  ✓ distcc receiver $recv:3632 reachable"
     else
