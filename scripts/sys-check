@@ -764,6 +764,22 @@ if [ -n "$NAS_PCT" ]; then
 else
     echo "  - NAS pool capacity check skipped (ssh failed; reachability flagged above)"
 fi
+# services01 root disk — ENOSPC history: Dec-22 rsyslog fill + 122G->251G
+# growth the week of 2026-12-27 (legit data stores: forgejo 42G, ferro 34G,
+# ocis 18G; build-cache pruned, journald capped 500M on 2026-12-31).
+S01_PCT=$(timeout 12 ssh -o BatchMode=yes -o ConnectTimeout=6 \
+    -i "$HOME/.config/opencode/keys/hosting01-deploy-ed25519" \
+    wyatt@192.168.0.136 'df --output=pcent /' 2>/dev/null | tail -1 | tr -dc '0-9')
+if [ -n "$S01_PCT" ]; then
+    if [ "$S01_PCT" -ge 90 ]; then
+        echo "  ✗ services01 root disk ${S01_PCT}% full (watermark 90) — prune docker build cache / old stacks"
+        ERRORS=$((ERRORS + 1))
+    else
+        echo "  ✓ services01 root disk at ${S01_PCT}% (watermark 90)"
+    fi
+else
+    echo "  - services01 root disk check skipped (ssh failed; reachability flagged above)"
+fi
 # pika-backup target: /mnt/truebackup must be a mounted NFS share of the NAS
 # (~/.config/pika-backup/config.ini backup-location). A bare or missing dir
 # means the hourly backups fail or land on the root filesystem.
