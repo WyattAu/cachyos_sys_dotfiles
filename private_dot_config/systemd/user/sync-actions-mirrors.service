@@ -1,0 +1,7 @@
+[Unit]
+Description=Sync Forgejo actions/* mirrors from GitHub monthly
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/sync-actions-mirrors.sh
+Nice=15

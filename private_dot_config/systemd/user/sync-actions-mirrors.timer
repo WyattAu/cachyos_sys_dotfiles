@@ -1,0 +1,10 @@
+[Unit]
+Description=Monthly actions-mirror sync (first Monday 09:00, after fleet sweep)
+
+[Timer]
+OnCalendar=Mon *-*-01..07 09:00
+Persistent=true
+RandomizedDelaySec=300
+
+[Install]
+WantedBy=timers.target
