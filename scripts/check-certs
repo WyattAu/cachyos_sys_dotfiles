@@ -1,0 +1,40 @@
+#!/bin/bash
+# check-certs - TLS expiry sweep for fleet endpoints (round item 18).
+# Reads ~/.config/fleet/certs.txt: one host:port per line, '#' comments ok.
+# Prints a HOST:PORT / DAYS / EXPIRES table for every endpoint.
+# Exit 0: every cert has >= 14 days left.
+# Exit 1: any cert under 14 days (or unreachable - cannot verify).
+# sys-check runs this WARN-only/non-fatal so the hourly gate never breaks
+# on transient network issues; run standalone for the full table.
+set -uo pipefail
+CERTS_FILE="${1:-$HOME/.config/fleet/certs.txt}"
+WARN_DAYS=14
+
+if [[ ! -f "$CERTS_FILE" ]]; then
+    echo "check-certs: no cert list at $CERTS_FILE" >&2
+    exit 0
+fi
+command -v openssl >/dev/null 2>&1 || { echo "check-certs: openssl not found" >&2; exit 0; }
+
+printf '%-42s %6s  %s\n' "HOST:PORT" "DAYS" "EXPIRES"
+fail=0
+while IFS= read -r line; do
+    line="${line%%#*}"
+    line="${line//[[:space:]]/}"
+    [[ -z "$line" ]] && continue
+    host="${line%%:*}"
+    port="${line##*:}"
+    [[ -z "$host" || -z "$port" ]] && continue
+    enddate=$(echo | timeout 15 openssl s_client -connect "$host:$port" -servername "$host" 2>/dev/null \
+        | openssl x509 -noout -enddate 2>/dev/null | cut -d= -f2)
+    if [[ -z "$enddate" ]]; then
+        printf '%-42s %6s  %s\n' "$host:$port" "ERR" "unreachable"
+        fail=1
+        continue
+    fi
+    days=$(( ( $(date -d "$enddate" +%s) - $(date +%s) ) / 86400 ))
+    printf '%-42s %6s  %s\n' "$host:$port" "$days" "$enddate"
+    [ "$days" -lt "$WARN_DAYS" ] && fail=1
+done < "$CERTS_FILE"
+
+exit $fail

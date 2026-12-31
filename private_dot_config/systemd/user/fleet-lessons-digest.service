@@ -1,0 +1,7 @@
+[Unit]
+Description=Weekly fleet lessons digest (Mondays 06:30, before the capability-sweep window)
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/fleet-lessons-digest
+TimeoutStartSec=5min

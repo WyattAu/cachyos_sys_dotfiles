@@ -1,0 +1,62 @@
+#!/bin/bash
+# fleet-lessons-digest - weekly flywheel digest (round item 62).
+# Collects: newest 20 incident records from the estate-registries canon
+# (names only), the concept-lint candidate count, and any local lesson
+# notes under ~/.local/share/fleet/lessons/*.md - then writes the digest
+# to ~/.local/share/fleet/lessons/latest.md (overwrites each run).
+# Run by fleet-lessons-digest.timer (Mondays 06:30). Read-only on sources;
+# the only write is the digest file itself. Never exits nonzero for a
+# missing optional source - a partial digest beats no digest.
+set -uo pipefail
+REG_DIR="$HOME/dev/src/github.com/WyattAu/estate-registries"
+INCIDENTS_DIR="$REG_DIR/incidents/records"
+CANDIDATES_FILE="$REG_DIR/lint/candidates.json"
+LESSONS_DIR="$HOME/.local/share/fleet/lessons"
+OUT="$LESSONS_DIR/latest.md"
+
+mkdir -p "$LESSONS_DIR"
+{
+    echo "# fleet lessons digest"
+    echo "_generated $(date -u '+%Y-%m-%d %H:%M UTC') by fleet-lessons-digest_"
+    echo
+
+    echo "## Newest incident records (registry canon, names only)"
+    if [[ -d "$INCIDENTS_DIR" ]]; then
+        newest=$(ls -t "$INCIDENTS_DIR" | head -20)
+        if [[ -n "$newest" ]]; then
+            echo "$newest" | nl -ba
+        else
+            echo "_none_"
+        fi
+    else
+        echo "_incidents dir missing ($INCIDENTS_DIR) - registry not checked out?_"
+    fi
+    echo
+
+    echo "## Concept-lint candidates (lint proposes; operator extracts - EP-8)"
+    if [[ -f "$CANDIDATES_FILE" ]]; then
+        count=$(jq -r '.data.candidates | length' "$CANDIDATES_FILE" 2>/dev/null || echo "?")
+        echo "candidate count: $count (triage queue: lint/candidates.json)"
+    else
+        echo "_candidates.json missing_"
+    fi
+    echo
+
+    echo "## Local lesson notes (~/.local/share/fleet/lessons/*.md, excl. this digest)"
+    shopt -s nullglob
+    found=0
+    for f in "$LESSONS_DIR"/*.md; do
+        [[ "$(basename "$f")" == "latest.md" ]] && continue
+        echo "### $(basename "$f")"
+        head -20 "$f"
+        echo
+        found=1
+    done
+    shopt -u nullglob
+    if [[ $found -eq 0 ]]; then
+        echo "_no local lesson notes yet_"
+    fi
+} > "$OUT"
+
+echo "digest written: $OUT ($(wc -l < "$OUT") lines)"
+exit 0

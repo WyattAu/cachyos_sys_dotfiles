@@ -1,0 +1,10 @@
+[Unit]
+Description=Weekly fleet lessons digest (Mondays 06:30, before the capability-sweep window)
+
+[Timer]
+OnCalendar=Mon *-*-* 06:30:00
+RandomizedDelaySec=600
+Persistent=true
+
+[Install]
+WantedBy=timers.target

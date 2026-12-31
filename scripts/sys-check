@@ -790,6 +790,38 @@ else
     ERRORS=$((ERRORS + 1))
 fi
 
+# Swap guard (WARN-only): >80% swap used means real memory pressure (the
+# class that preceded the mass-freeze incidents). Same idiom as the
+# runaway-process check - warn, never page the hourly gate on a burst.
+SWAP_TOTAL=$(awk '/^SwapTotal:/ {print $2}' /proc/meminfo)
+SWAP_FREE=$(awk '/^SwapFree:/ {print $2}' /proc/meminfo)
+if [ -n "$SWAP_TOTAL" ] && [ "$SWAP_TOTAL" -gt 0 ]; then
+    SWAP_USED_PCT=$(( (SWAP_TOTAL - SWAP_FREE) * 100 / SWAP_TOTAL ))
+    if [ "$SWAP_USED_PCT" -gt 80 ]; then
+        echo "  ⚠ swap ${SWAP_USED_PCT}% used (watermark 80) - memory pressure; inspect: ps -eo pid,rss,args --sort=-rss | head -15"
+    else
+        echo "  ✓ swap at ${SWAP_USED_PCT}% (watermark 80)"
+    fi
+else
+    echo "  - no swap configured"
+fi
+
+# TLS cert expiry sweep - only enforced where ~/.config/fleet/certs.txt
+# exists, and entirely non-fatal: a network hiccup or openssl absence
+# must not break the hourly gate (WARN-only by design).
+CERTS_FILE="$HOME/.config/fleet/certs.txt"
+if [[ -f "$CERTS_FILE" ]]; then
+    echo "TLS certs:"
+    if CERT_OUT=$(bash "$HOME/.local/share/chezmoi/scripts/check-certs" 2>/dev/null); then
+        echo "$CERT_OUT" | sed 's/^/  /'
+    else
+        echo "  ⚠ cert sweep flagged issues (expiring <14d or unreachable):"
+        echo "$CERT_OUT" | sed 's/^/  /'
+    fi
+else
+    echo "  - cert sweep skipped (no ~/.config/fleet/certs.txt)"
+fi
+
 if [[ $ERRORS -eq 0 ]]; then
     echo ">> All checks passed."
 else

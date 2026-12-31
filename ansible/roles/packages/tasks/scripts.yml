@@ -55,6 +55,9 @@
     - pin-train.sh
     - telemetry-ship.sh
     - repo-lease
+    - check-certs
+    - fleet-jobs
+    - fleet-lessons-digest
 
 - name: Enable disk-janitor user timer (best effort - skipped where user systemd is unavailable)
   ansible.builtin.systemd:

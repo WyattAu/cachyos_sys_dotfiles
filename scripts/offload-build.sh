@@ -4,6 +4,12 @@
 #   default command: cargo build --release
 # Flow: push current branch -> sync on hosting01 (/root/src/<name>) -> run detached
 #       there -> watch with the printed tail command. Never blocks this workstation.
+# Memory admission control (round item 12): before dispatching, probes hosting01
+#   `free -m`; refuses (exit 2) when MemAvailable < 8192 MB or SwapUsed > 20%
+#   (hosting01 also hosts PVE VMs - docker01 tenant-prod shares the R730).
+#   Bypass: append --force anywhere in the args, or export OFFLOAD_ADMIT=0.
+#   An unreachable hosting01 fails OPEN for the probe (warns, continues) -
+#   the dispatch itself will fail anyway if the host is truly down.
 set -euo pipefail
 K=~/.config/opencode/keys/hosting01-deploy-ed25519
 H=root@192.168.0.120
@@ -19,6 +25,29 @@ fi
 repo=${1:?usage: offload-build.sh <local-repo> [command...]}
 shift || true
 cmd=${*:-cargo build --release}
+
+# -- admission control: fail-closed on measured memory pressure, fail-open
+# -- on probe failure. Bypass: --force arg or OFFLOAD_ADMIT=0 (see header).
+force=false
+for a in "$@"; do [ "$a" = "--force" ] && force=true; done
+if [ "${OFFLOAD_ADMIT:-1}" = "0" ] || [ "$force" = true ]; then
+    echo "admission control bypassed (--force / OFFLOAD_ADMIT=0)"
+else
+    FREE_OUT=$($SSH "free -m" 2>/dev/null || true)
+    if [ -n "$FREE_OUT" ]; then
+        AVAIL=$(awk '/MemAvailable/ {print $2}' <<<"$FREE_OUT")
+        read -r SW_TOTAL SW_USED <<< "$(awk '/^Swap:/ {print $2, $3}' <<<"$FREE_OUT")"
+        SW_PCT=0
+        [ -n "${SW_TOTAL:-0}" ] && [ "$SW_TOTAL" -gt 0 ] && SW_PCT=$(( SW_USED * 100 / SW_TOTAL ))
+        if [ -n "$AVAIL" ] && { [ "$AVAIL" -lt 8192 ] || [ "$SW_PCT" -gt 20 ]; }; then
+            echo "memory admission control: hosting01 under pressure (MemAvailable=${AVAIL}MB, SwapUsed=${SW_PCT}%)"
+            echo "bypass with: offload-build.sh <repo> --force [command...] or OFFLOAD_ADMIT=0"
+            exit 2
+        fi
+    else
+        echo "note: hosting01 admission probe failed (unreachable?) - continuing"
+    fi
+fi
 
 cd "$repo"
 toplevel=$(git rev-parse --show-toplevel)
