@@ -98,6 +98,8 @@ stay local. Do NOT offload: quick `cargo check`
 (<1 min), GPU work, interactive prompts; check `free -g` before >8G
 builds (docker01 tenant-prod shares the R730).
 
+**NEVER run workspace-scale jobs on the workstation** (2026-12-22, inc-workstation-batch-saturation): no `cargo test --workspace`, `cargo test --all-features`, `cargo build --workspace`, `cargo bench`, `miri`, or `loom` runs that spawn more than ~4 workers. This box has 6 cores shared by N concurrent sessions - workspace-scale jobs saturate it for hours. Before ANY cargo test/build/bench: estimate the duration. Over ~5 minutes or spawning more than ~4 workers - offload-build.sh. Single-crate targeted tests stay local.
+
 ## Known-state notes (Oct 2026)
 
 - GhidraMCP extension (12.1.4-built) is verified compatible with Arch

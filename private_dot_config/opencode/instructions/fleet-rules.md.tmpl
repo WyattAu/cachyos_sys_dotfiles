@@ -8,6 +8,12 @@
 - Long builds/tests (>5 min) offload to hosting01 (32 threads) with
   `~/.local/bin/offload-build.sh <repo> [cmd]` - push+sync+run detached,
   never blocking this machine. Details in AGENTS.md Compute offloading.
+- **NEVER run workspace-scale jobs on the workstation** (2026-12-22,
+  inc-workstation-batch-saturation): no `cargo test --workspace`,
+  `cargo build --workspace`, `cargo bench`, `miri`, or `loom` with more
+  than ~4 workers. Six cores serve N concurrent sessions; one
+  workspace-scale job saturates the box for hours. Offload-build takes
+  30 seconds to launch.
 - `chezmoi apply --force` may be needed if KDE wrote to a managed file (plasmanotifyrc).
 - Validation ladder: chezmoi apply --dry-run → targeted checks → full apply.
 - The dev tree at ~/dev/src/github.com/WyattAu/ FLAPS (invisible windows on the btrfs).
