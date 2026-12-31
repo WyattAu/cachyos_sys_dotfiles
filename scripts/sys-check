@@ -780,6 +780,16 @@ if [ -n "$S01_PCT" ]; then
 else
     echo "  - services01 root disk check skipped (ssh failed; reachability flagged above)"
 fi
+# vm.wyattau.com remote-write edge (POST /api/v1/write): 401 without creds
+# = auth enforced + backend alive (2026-12-31 repair: empty VM_REMOTE_WRITE_AUTH
+# made the middleware 404 everything since deploy; route/auth now enforced).
+VM_CODE=$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 -X POST "https://vm.wyattau.com/api/v1/write" 2>/dev/null || echo "000")
+if [ "$VM_CODE" = "401" ]; then
+    echo "  ✓ vm.wyattau.com write edge: auth enforced (401)"
+else
+    echo "  ✗ vm.wyattau.com write edge: HTTP $VM_CODE (want 401; 404/502 = middleware or tunnel broken)"
+    ERRORS=$((ERRORS + 1))
+fi
 # pika-backup target: /mnt/truebackup must be a mounted NFS share of the NAS
 # (~/.config/pika-backup/config.ini backup-location). A bare or missing dir
 # means the hourly backups fail or land on the root filesystem.
