@@ -16,7 +16,9 @@ sysctl_tuning:
 
 # Central monitoring (TrueNAS VictoriaMetrics via vm.wyattau.com tunnel).
 # NOTE: these basic-auth creds only protect the metrics WRITE endpoint
-# (low sensitivity). Migrate to per-host SOPS if that changes.
+# (low sensitivity). Password lives outside the repo per the estate-keys
+# pattern: 0600 file ~/.config/opencode/keys/vmagent-write-pass, read via
+# lookup at playbook parse time (migrated from plaintext 2026-12-31).
 monitoring_remote_write_url: "https://vm.wyattau.com/api/v1/write"
 monitoring_remote_write_user: "vmagent"
-monitoring_remote_write_pass: "DFNVooEZBsGhqy3tDoxX5yU"
+monitoring_remote_write_pass: "{{ lookup('file', lookup('env', 'HOME') + '/.config/opencode/keys/vmagent-write-pass') }}"
