@@ -1,0 +1,16 @@
+[Unit]
+Description=Estate durable event bus (eventbusd, workstation instance)
+# Publishes onto localhost:9004; producers (scrapers, sweeps) POST
+# manifests here per SIGNAL-STANDARD SIG-4. Token via EnvironmentFile
+# (0600 key file, estate-keys pattern - never inline in the unit).
+
+[Service]
+ExecStart=%h/.local/bin/eventbusd
+Environment=EVENTS_DB=%h/.local/share/eventbusd/events.db
+Environment=LISTEN=127.0.0.1:9004
+EnvironmentFile=-%h/.config/opencode/keys/eventbusd.env
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

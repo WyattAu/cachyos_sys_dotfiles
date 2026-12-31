@@ -1,0 +1,6 @@
+[Unit]
+Description=eventbusd health watchdog (restart on missing healthz)
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/eventbusd-health.sh

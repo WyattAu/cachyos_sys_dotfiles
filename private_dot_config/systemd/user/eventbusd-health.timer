@@ -1,0 +1,9 @@
+[Unit]
+Description=Probe eventbusd healthz every 5 minutes; restart the bus when it stops answering
+
+[Timer]
+OnBootSec=3min
+OnUnitActiveSec=5min
+
+[Install]
+WantedBy=timers.target
