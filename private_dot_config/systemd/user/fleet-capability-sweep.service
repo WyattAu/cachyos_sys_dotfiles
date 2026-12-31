@@ -4,4 +4,5 @@ Description=Weekly fleet capability sweep (skills.sh + GitHub + MCP registries)
 [Service]
 Type=oneshot
 ExecStart=%h/.local/bin/capability-sweep.sh
+Environment=EVENTBUSD_URL=http://127.0.0.1:9004
 TimeoutStartSec=30min
