@@ -1,0 +1,7 @@
+[Unit]
+Description=Weekly skill synthesis drafts from EP-5 lint candidates (Mondays 07:10)
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/skill-synthesis
+TimeoutStartSec=10min

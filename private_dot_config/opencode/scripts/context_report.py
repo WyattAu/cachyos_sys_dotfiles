@@ -33,19 +33,6 @@ def connect(path):
     return con
 
 
-def load_messages(con, since_ms):
-    for row in con.execute(
-        "select session_id, data from message where time_created >= ?", (since_ms,)
-    ):
-        try:
-            d = json.loads(row["data"])
-        except json.JSONDecodeError:
-            continue
-        if d.get("role") != "assistant":
-            continue
-        yield row["session_id"], d
-
-
 def session_titles(con):
     titles = {}
     try:
@@ -56,21 +43,45 @@ def session_titles(con):
     return titles
 
 
+def load_sessions(con, since_ms):
+    # OpenCode V2 store (verified 2026-12-31): per-session token/cost
+    # aggregates live in session_v2 COLUMNS. The legacy `message`/`part`
+    # tables stopped receiving rows ~68 days ago (max age 1640h) — do not
+    # read them.
+    for row in con.execute(
+        "select id, tokens_input, tokens_output, tokens_reasoning, "
+        "tokens_cache_read, tokens_cache_write, cost from session_v2 "
+        "where time_updated >= ?",
+        (since_ms,),
+    ):
+        yield row["id"], row
+
+
+def load_msgs(con, since_ms):
+    counts = {}
+    for row in con.execute(
+        "select session_id, count(*) n from session_message "
+        "where time_created >= ? group by session_id",
+        (since_ms,),
+    ):
+        counts[row["session_id"]] = row["n"]
+    return counts
+
+
 def cmd_sessions(con, since_ms, limit):
     agg = {}
-    for sid, d in load_messages(con, since_ms):
-        t = d.get("tokens") or {}
+    msgs = load_msgs(con, since_ms)
+    for sid, r in load_sessions(con, since_ms):
         a = agg.setdefault(sid, {"in": 0, "out": 0, "reason": 0,
                                  "cache_r": 0, "cache_w": 0, "cost": 0.0,
                                  "msgs": 0})
-        a["in"] += t.get("input", 0)
-        a["out"] += t.get("output", 0)
-        a["reason"] += t.get("reasoning", 0)
-        cache = t.get("cache") or {}
-        a["cache_r"] += cache.get("read", 0)
-        a["cache_w"] += cache.get("write", 0)
-        a["cost"] += d.get("cost", 0) or 0
-        a["msgs"] += 1
+        a["in"] += r["tokens_input"] or 0
+        a["out"] += r["tokens_output"] or 0
+        a["reason"] += r["tokens_reasoning"] or 0
+        a["cache_r"] += r["tokens_cache_read"] or 0
+        a["cache_w"] += r["tokens_cache_write"] or 0
+        a["cost"] += r["cost"] or 0
+        a["msgs"] += msgs.get(sid, 0)
     titles = session_titles(con)
     print(f"{'session':26s} {'msgs':>5s} {'in':>9s} {'cache_r':>9s} "
           f"{'out':>8s} {'cost$':>7s}  title")
@@ -86,8 +97,10 @@ def cmd_sessions(con, since_ms, limit):
 
 def cmd_tools(con, since_ms, limit):
     stats = {}
-    q = ("select p.session_id, p.data from part p where p.time_created >= ? "
-         "and p.data like '%\"type\":\"tool\"%'")
+    # V2 store: session_part rows; tool name in `name`, output bytes in
+    # state.content[].text (state.output does not exist in V2).
+    q = ("select p.session_id, p.data from session_part p "
+         "where p.time_created >= ? and p.data like '%\"type\":\"tool\"%'")
     for row in con.execute(q, (since_ms,)):
         try:
             d = json.loads(row["data"])
@@ -95,11 +108,16 @@ def cmd_tools(con, since_ms, limit):
             continue
         if d.get("type") != "tool":
             continue
-        tool = d.get("tool", "?")
+        tool = d.get("name", "?")
         state = d.get("state") or {}
-        out = state.get("output")
-        if not isinstance(out, str):
-            out = json.dumps(out or "")
+        content = state.get("content")
+        if isinstance(content, list):
+            out = "\n".join(c.get("text", "") for c in content
+                            if isinstance(c, dict))
+        else:
+            out = state.get("output")
+            if not isinstance(out, str):
+                out = json.dumps(out or "")
         s = stats.setdefault(tool, {"calls": 0, "bytes": 0, "max": 0})
         s["calls"] += 1
         s["bytes"] += len(out.encode())
@@ -115,7 +133,7 @@ def cmd_tools(con, since_ms, limit):
 
 def cmd_call(con, session_id, top):
     rows = []
-    q = ("select data from part where session_id = ? "
+    q = ("select data from session_part where session_id = ? "
          "and data like '%\"type\":\"tool\"%' order by time_created")
     for row in con.execute(q, (session_id,)):
         try:
@@ -126,9 +144,14 @@ def cmd_call(con, session_id, top):
             continue
         state = d.get("state") or {}
         inp = state.get("input") or {}
-        out = state.get("output")
-        if not isinstance(out, str):
-            out = json.dumps(out or "")
+        content = state.get("content")
+        if isinstance(content, list):
+            out = "\n".join(c.get("text", "") for c in content
+                            if isinstance(c, dict))
+        else:
+            out = state.get("output")
+            if not isinstance(out, str):
+                out = json.dumps(out or "")
         rows.append((len(out.encode()), d.get("tool", "?"),
                      str(inp)[:110], out[:160].replace("\n", " ")))
     rows.sort(reverse=True)

@@ -1,0 +1,7 @@
+#!/bin/bash
+# skill-synthesis — weekly EP-5 prose-lesson → draft-skill loop (wave-3 item 54).
+# Wrapper around the estate-expansion job script; scheduling lives in
+# skill-synthesis.timer (user, Mondays 07:10). The job writes DRAFTS ONLY —
+# it never installs a skill and never touches the canon (EP-8: the lint
+# proposes; the operator extracts).
+exec /usr/bin/bash "$HOME/estate-expansion/tools/skill-synthesis-job.sh"

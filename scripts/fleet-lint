@@ -1,0 +1,7 @@
+#!/bin/bash
+# fleet-lint — weekly re-run of every estate-registries lint census
+# (wave-3 items 62/5). `all` runs every subcommand over one shared tree
+# walk; reports land in ~/estate-expansion/reports/*.json. Output also
+# appends to ~/.local/share/fleet/fleet-lint.log via the .unit's
+# StandardOutput=append:.
+exec /usr/bin/python3 "$HOME/dev/src/github.com/WyattAu/estate-registries/tools/fleet_lint.py" all

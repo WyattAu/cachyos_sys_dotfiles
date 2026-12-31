@@ -58,6 +58,8 @@
     - check-certs
     - fleet-jobs
     - fleet-lessons-digest
+    - skill-synthesis
+    - fleet-lint
 
 - name: Enable disk-janitor user timer (best effort - skipped where user systemd is unavailable)
   ansible.builtin.systemd:

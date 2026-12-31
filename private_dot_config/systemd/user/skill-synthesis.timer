@@ -1,0 +1,10 @@
+[Unit]
+Description=Weekly skill synthesis drafts (Mondays 07:10, after fleet-lessons-digest)
+
+[Timer]
+OnCalendar=Mon *-*-* 07:10:00
+RandomizedDelaySec=600
+Persistent=true
+
+[Install]
+WantedBy=timers.target

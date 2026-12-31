@@ -1,0 +1,9 @@
+[Unit]
+Description=Weekly estate-registries lint sweep — every subcommand (Saturdays 05:40)
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/fleet-lint
+TimeoutStartSec=15min
+StandardOutput=append:%h/.local/share/fleet/fleet-lint.log
+StandardError=append:%h/.local/share/fleet/fleet-lint.log

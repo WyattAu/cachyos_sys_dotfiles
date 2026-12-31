@@ -1,0 +1,10 @@
+[Unit]
+Description=Weekly estate-registries lint sweep (Saturdays 05:40)
+
+[Timer]
+OnCalendar=Sat *-*-* 05:40:00
+RandomizedDelaySec=600
+Persistent=true
+
+[Install]
+WantedBy=timers.target
