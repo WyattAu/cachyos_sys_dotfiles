@@ -123,3 +123,34 @@ fi
 
 ln -sfn "$OUT" "$LATEST"
 echo "fleet-capability-sweep: wrote $OUT ($(wc -l < "$OUT") lines)"
+
+# --- estate.data manifest + batch signal (SIGNAL-STANDARD SIG-1..SIG-5) ------
+# The manifest is the durable batch record (verifiable against the report
+# file); the bus POST is best-effort: no EVENTBUSD_URL means spool-only.
+MANIFEST="$OUT.manifest.json"
+REPORT_SHA="$(sha256sum "$OUT" | cut -d' ' -f1)"
+REPORT_LINES="$(wc -l < "$OUT")"
+NOW="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+TMP_MANIFEST="$MANIFEST.tmp"
+cat > "$TMP_MANIFEST" <<EOF
+{"data": {"as_of": "$TODAY", "file": "$(basename "$OUT")", "notes": "weekly skills.sh + GitHub + MCP capability sweep", "producer": "fleet-capability-sweep", "records": $REPORT_LINES, "sha256": "$REPORT_SHA"}, "fmt": "estate.data", "kind": "fleet.raw.manifest", "updated_at": "$NOW", "ver": 1}
+EOF
+mv "$TMP_MANIFEST" "$MANIFEST"
+echo "fleet-capability-sweep: manifest $MANIFEST (sha256 $REPORT_SHA)"
+
+if [ -n "${EVENTBUSD_URL:-}" ]; then
+  TOKEN=""
+  TOKEN_FILE="${EVENTBUS_TOKEN_FILE:-$HOME/.config/opencode/keys/eventbus-token}"
+  [ -r "$TOKEN_FILE" ] && TOKEN="$(tr -d '\r\n' < "$TOKEN_FILE")"
+  CURL_FLAGS=(-sf -X POST --max-time 10)
+  [ -n "$TOKEN" ] && CURL_FLAGS+=(-H "Authorization: Bearer $TOKEN")
+  TOPIC="data.fleet.capabilities"
+  if curl "${CURL_FLAGS[@]}" "$EVENTBUSD_URL/publish/$TOPIC" \
+      -H "Content-Type: application/json" --data-binary @"$MANIFEST" 2>/dev/null; then
+    echo "fleet-capability-sweep: published $TOPIC"
+  else
+    echo "fleet-capability-sweep: WARNING bus publish failed (manifest on disk remains the record)" >&2
+  fi
+else
+  echo "fleet-capability-sweep: EVENTBUSD_URL unset; batch stays spool-only"
+fi
