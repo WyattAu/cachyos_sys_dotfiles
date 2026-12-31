@@ -1,4 +1,4 @@
-# Estate status - generated 2026-12-30 16:51 UTC by scripts/estate-status.sh
+# Estate status - generated 2026-12-31 11:13 UTC by scripts/estate-status.sh
 
 Derived, not hand-written: every number below comes from a live probe at
 generation time. Re-run `scripts/estate-status.sh` to refresh.
@@ -21,15 +21,24 @@ Sources:
 | VictoriaLogs (from http://192.168.0.136:9428) | HTTP 200 |
 | Forgejo healthz | HTTP 200 |
 | vmalert rule groups | 30 (errors: 0, absent_signals: yes) |
-| Alerts | 0 firing, 7 pending |
+| Alerts | 0 firing, 5 pending |
 | Watchdog on services01 | active |
 | Watchdog on workstation (LAN probe) | active |
 | Pin-drift guard (estate-repin-check) | active |
 
-## Standing degraded items (verify each visit)
+## Standing degraded items (verified 2026-12-31)
 
-- backup textfile metric absent (NAS restic job unreachable while NAS SSH is down)
-- security-cf-workers-bouncer stopped (binary + CF token missing)
-- services01 has no swap (zram pending)
-- NAS SSH key rejected since 2026-12-21 (operator console task)
-- docker01/docker02/m710q/gpu-lab powered off (verify quarterly)
+- NAS SSH: FIXED (ferro_test key works again; cause unknown - possibly
+  transient sshd state). Service catalog ran against the NAS successfully.
+- backup metrics: FIXED. NAS node_exporter container deployed (prom
+  node-exporter v1.9.1, textfile dir mounted, port 9100); services01 VM
+  scrapes it as nas-node-exporter. sis_backup_last_success + offsite now
+  flow (backup ran 03:00, offsite push OK per ferro-backup log).
+- security-cf-workers-bouncer: RUNNING but crash-looping on Cloudflare KV
+  provisioning (namespace not found 10013). Config mount + YAML schema
+  bugs fixed (token belongs at account level). Blocked: CF API token lacks
+  Workers KV edit - operator task in the Cloudflare dashboard.
+- docker01 (192.168.0.127) and docker02 (.129) are UP (ping + cadvisor
+  scrape green). m710q/gpu-lab still down (expected).
+- swap on services01: 8G swapfile ACTIVE since 12-30 (another session
+  added it; zram unnecessary now).
